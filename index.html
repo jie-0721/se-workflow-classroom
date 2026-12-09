@@ -46,13 +46,14 @@
           <div class="brand-titles">
             <h1 class="brand-name">SE Workflow</h1>
             <span class="brand-sep" aria-hidden="true">/</span>
-            <span class="brand-subtitle">软件工程工作台 · 课堂作业 1–3</span>
+            <span class="brand-subtitle">软件工程课堂工作台</span>
           </div>
         </div>
         <nav class="workspace-nav soft-toggle" id="workspace-nav" aria-label="工作区" hidden>
           <span class="pill-thumb" aria-hidden="true"></span>
           <button id="workspace-plan" type="button" aria-controls="workspace" aria-pressed="true">规格与编排</button>
           <button id="workspace-discussion" type="button" aria-controls="discussion-panel" aria-pressed="false">讨论与共识</button>
+          <button id="workspace-router" type="button" aria-controls="router-panel" aria-pressed="false">协调 Router</button>
         </nav>
       </div>
       <div class="mast-actions" id="mast-actions" hidden>
@@ -126,6 +127,93 @@
           <p class="distill-hint">作业一「讨论 → 决策表 D-xx」的一屏结论：明确意见、待确认项、立场与 G2 门控。</p>
           <div class="distill-body" id="distill-rail-body"></div>
         </aside>
+      </div>
+    </section>
+
+    <section class="panel router-panel" id="router-panel" aria-labelledby="router-title" hidden>
+      <div class="panel-head router-head">
+        <div>
+          <h2 id="router-title">项目协调 Router</h2>
+          <p class="panel-sub">导入人工确认的设计规格，按跨模块依赖调度 Worker，并登记变更决策。</p>
+        </div>
+        <div class="router-actions">
+          <label class="upload replay replay-btn">
+            <span>导入已确认规格 JSON</span>
+            <input type="file" id="router-import" accept=".json,application/json">
+          </label>
+          <button id="router-example" type="button">载入课堂示例</button>
+        </div>
+      </div>
+
+      <div class="router-body">
+        <div class="router-toolbar">
+          <div class="router-project-select" id="router-project-select" hidden>
+            <label for="router-project">已保存的项目</label>
+            <select id="router-project"></select>
+            <button id="router-new-example" type="button" hidden>新建示例运行</button>
+          </div>
+          <p id="router-message" class="hint" role="status"></p>
+        </div>
+        <p id="router-error" class="error" role="alert"></p>
+        <details class="router-draft" id="router-draft" hidden>
+          <summary>确认工作台中的设计规格</summary>
+          <form id="router-draft-form" class="router-change-form">
+            <label for="router-draft-json">设计规格 JSON</label>
+            <p class="hint" id="router-draft-hint">使用模块编号填写每个模块的 dependencies。确无前置模块时保留空数组。检查接口约定与编号化验收条件后提交。</p>
+            <textarea id="router-draft-json" rows="12" required spellcheck="false" aria-describedby="router-draft-hint"></textarea>
+            <label class="router-confirm"><input id="router-draft-confirm" type="checkbox" required> 我已核对并确认设计规格和跨模块依赖</label>
+            <button type="submit">确认并加入调度</button>
+          </form>
+        </details>
+        <div class="router-empty" id="router-empty">
+          <h3>等待导入设计规格</h3>
+          <p>请选择已确认的规格 JSON，或载入课堂示例查看依赖等待与变更恢复。</p>
+        </div>
+
+        <div id="router-workspace" hidden>
+          <div class="router-project-head">
+            <div>
+              <h3 id="router-project-name"></h3>
+              <p id="router-project-summary"></p>
+            </div>
+            <span class="router-tag" id="router-project-status"></span>
+          </div>
+          <div class="router-grid">
+            <section class="router-card" aria-labelledby="router-modules-title">
+              <div class="router-card-head">
+                <div>
+                  <h3 id="router-modules-title">模块调度</h3>
+                  <p id="router-modules-summary" class="hint"></p>
+                </div>
+                <button id="router-step" class="btn-solid" type="button">运行一次模拟 Worker</button>
+              </div>
+              <div id="router-modules" class="router-modules"></div>
+            </section>
+            <div class="router-side">
+              <section class="router-card" aria-labelledby="router-change-title">
+                <div class="router-card-head">
+                  <h3 id="router-change-title">人工变更决策</h3>
+                </div>
+                <form id="router-change-form" class="router-change-form">
+                  <label for="router-change-module">变更模块</label>
+                  <select id="router-change-module" required></select>
+                  <label for="router-change-reason">变更原因</label>
+                  <input id="router-change-reason" type="text" required maxlength="500">
+                  <label for="router-change-contract">修改后的接口约定</label>
+                  <textarea id="router-change-contract" rows="3" required maxlength="4000"></textarea>
+                  <button type="submit">提交变更</button>
+                </form>
+                <div id="router-changes" class="router-changes"></div>
+              </section>
+              <section class="router-card" aria-labelledby="router-activity-title">
+                <div class="router-card-head">
+                  <h3 id="router-activity-title">协调记录</h3>
+                </div>
+                <ol id="router-events" class="router-events"></ol>
+              </section>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 

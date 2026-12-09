@@ -76,6 +76,823 @@
     }
   ];
 
+  // examples/router-spec.json
+  var router_spec_default = {
+    project: "\u6821\u56ED\u6D3B\u52A8\u62A5\u540D\uFF082 \u53F7\u4EA4\u63A5\u6F14\u793A\uFF09",
+    summary: "\u4F9D\u636E\u5DE5\u4F5C\u53F0\u5DF2\u6709\u6821\u56ED\u6D3B\u52A8\u62A5\u540D\u6848\u4F8B\u6574\u7406\u7684\u6A21\u62DF\u786E\u8BA4\u7A3F\u3002\u6D3B\u52A8\u7BA1\u7406\u63D0\u4F9B\u540D\u989D\u5951\u7EA6\uFF0C\u62A5\u540D\u7BA1\u7406\u6D88\u8D39\u8BE5\u5951\u7EA6\u3002\u8FD9\u91CC\u53EA\u9A8C\u8BC1\u8C03\u5EA6\u548C\u4EA4\u63A5\u3002",
+    confirmed: true,
+    modules: [
+      {
+        id: "D1",
+        title: "\u6D3B\u52A8\u7BA1\u7406",
+        design: "\u7EC4\u7EC7\u8005\u914D\u7F6E\u6D3B\u52A8\u6807\u9898\u3001\u5F00\u59CB\u65F6\u95F4\u4E0E\u540D\u989D\u3002\u6D3B\u52A8\u8BE6\u60C5\u9875\u663E\u793A\u5F00\u59CB\u65F6\u95F4\u548C\u5269\u4F59\u540D\u989D\u3002",
+        contract: "quota.v1\uFF1AreadQuota(activityId) \u8FD4\u56DE { remaining: \u975E\u8D1F\u6574\u6570 }\u3002reserveSeat(activityId, studentId) \u539F\u5B50\u5360\u7528\u540D\u989D\uFF0C\u8FD4\u56DE reserved\u3001duplicate \u6216 full\u3002",
+        dependencies: [],
+        acceptance: [
+          "AC-01 \u8BE6\u60C5\u9875\u663E\u793A\u6D3B\u52A8\u6807\u9898\u3001\u5F00\u59CB\u65F6\u95F4\u548C\u5269\u4F59\u540D\u989D\u3002",
+          "AC-02 \u4E24\u4EBA\u540C\u65F6\u7533\u8BF7\u6700\u540E\u4E00\u4E2A\u540D\u989D\u65F6\uFF0CreserveSeat \u6700\u591A\u8FD4\u56DE\u4E00\u6B21 reserved\u3002"
+        ]
+      },
+      {
+        id: "D2",
+        title: "\u62A5\u540D\u7BA1\u7406",
+        design: "\u5B66\u751F\u63D0\u4EA4\u62A5\u540D\u3002\u6210\u529F\u540E\u8BB0\u5F55\u5B66\u53F7\u548C\u62A5\u540D\u65F6\u95F4\uFF0C\u91CD\u590D\u62A5\u540D\u6216\u6EE1\u5458\u65F6\u5728\u9875\u9762\u663E\u793A\u539F\u56E0\u3002\u7EC4\u7EC7\u8005\u53EF\u67E5\u770B\u672C\u6D3B\u52A8\u62A5\u540D\u540D\u5355\u5E76\u5BFC\u51FA CSV\u3002",
+        contract: "\u62A5\u540D\u670D\u52A1\u5411\u6D3B\u52A8\u7BA1\u7406\u67E5\u8BE2\u5E76\u5360\u7528\u540D\u989D\u3002\u4EC5\u5728 reserved \u65F6\u767B\u8BB0\u62A5\u540D\uFF0Cduplicate \u548C full \u5206\u522B\u663E\u793A\u5DF2\u62A5\u540D\u548C\u540D\u989D\u5DF2\u6EE1\u3002\u540D\u5355\u63A5\u53E3\u4EC5\u5141\u8BB8\u672C\u6D3B\u52A8\u7EC4\u7EC7\u8005\u8BFB\u53D6\u3002",
+        dependencies: [
+          "D1"
+        ],
+        acceptance: [
+          "AC-03 \u540C\u4E00\u5B66\u751F\u91CD\u590D\u63D0\u4EA4\u540C\u4E00\u6D3B\u52A8\u53EA\u4EA7\u751F\u4E00\u6761\u6210\u529F\u62A5\u540D\u8BB0\u5F55\u3002",
+          "AC-04 \u6EE1\u5458\u65F6\u63D0\u793A\u540D\u989D\u5DF2\u6EE1\uFF0C\u4E0D\u65B0\u589E\u8BB0\u5F55\u3002",
+          "AC-05 \u7EC4\u7EC7\u8005\u53EF\u5BFC\u51FA\u542B\u5B66\u53F7\u53CA\u62A5\u540D\u65F6\u95F4\u7684 CSV\uFF0C\u975E\u7EC4\u7EC7\u8005\u8BBF\u95EE\u88AB\u62D2\u7EDD\u3002"
+        ]
+      }
+    ]
+  };
+
+  // project-router.mjs
+  function check(condition, message) {
+    if (!condition) throw new Error(message);
+  }
+  function requiredText(value, label) {
+    check(typeof value === "string" && value.trim(), `${label}\u4E0D\u80FD\u4E3A\u7A7A`);
+    return value.trim();
+  }
+  function normalizeSpec(spec2) {
+    check(spec2?.confirmed === true, "\u8BF7\u5148\u786E\u8BA4\u8BBE\u8BA1\u89C4\u683C");
+    const project = requiredText(spec2.project, "\u9879\u76EE\u540D\u79F0");
+    const summary = requiredText(spec2.summary, "\u603B\u4F53\u8BBE\u8BA1");
+    check(Array.isArray(spec2.modules) && spec2.modules.length, "\u8BBE\u8BA1\u89C4\u683C\u81F3\u5C11\u9700\u8981\u4E00\u4E2A\u6A21\u5757");
+    const ids = /* @__PURE__ */ new Set();
+    const criteriaById = /* @__PURE__ */ new Map();
+    const modules = spec2.modules.map((module) => {
+      const id = requiredText(module?.id, "\u6A21\u5757\u7F16\u53F7");
+      check(/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(id) && !ids.has(id), `\u6A21\u5757\u7F16\u53F7\u65E0\u6548\u6216\u91CD\u590D\uFF1A${id}`);
+      ids.add(id);
+      check(Array.isArray(module.dependencies), `${id} \u7684\u4F9D\u8D56\u9700\u4F7F\u7528\u6570\u7EC4`);
+      const dependencies = module.dependencies.map((value) => requiredText(value, `${id} \u7684\u4F9D\u8D56\u7F16\u53F7`));
+      check(new Set(dependencies).size === dependencies.length, `${id} \u7684\u4F9D\u8D56\u7F16\u53F7\u91CD\u590D`);
+      check(Array.isArray(module.acceptance) && module.acceptance.length, `${id} \u7F3A\u5C11\u9A8C\u6536\u6807\u51C6`);
+      const acceptanceIds = /* @__PURE__ */ new Set();
+      const acceptance = module.acceptance.map((value) => {
+        const criterion = requiredText(value, `${id} \u7684\u9A8C\u6536\u6807\u51C6`);
+        const match = /^(AC-0*[1-9]\d*|R[1-9]\d*)(?=[\s:：·.．、–—|｜-])(.+)$/s.exec(criterion);
+        const description = match?.[2].replace(/^[\s:：·.．、–—|｜-]+/, "");
+        check(description, `${id} \u7684\u9A8C\u6536\u6807\u51C6\u9700\u8981\u7F16\u53F7\u548C\u6B63\u6587\uFF0C\u4F8B\u5982 AC-01 \u6216 R1`);
+        const criterionId = match[1].replace(/^AC-0+/, "AC-");
+        check(!acceptanceIds.has(criterionId), `${id} \u7684\u9A8C\u6536\u6807\u51C6\u7F16\u53F7\u91CD\u590D\uFF1A${match[1]}`);
+        check(
+          !criteriaById.has(criterionId) || criteriaById.get(criterionId) === description,
+          `\u9A8C\u6536\u6807\u51C6 ${match[1]} \u5728\u4E0D\u540C\u6A21\u5757\u4E2D\u7684\u5185\u5BB9\u51B2\u7A81`
+        );
+        acceptanceIds.add(criterionId);
+        criteriaById.set(criterionId, description);
+        return criterion;
+      });
+      return {
+        id,
+        title: requiredText(module.title, `${id} \u7684\u540D\u79F0`),
+        design: requiredText(module.design, `${id} \u7684\u8BBE\u8BA1`),
+        contract: requiredText(module.contract, `${id} \u7684\u63A5\u53E3\u7EA6\u5B9A`),
+        dependencies,
+        acceptance
+      };
+    });
+    const modulesById = new Map(modules.map((module) => [module.id, module]));
+    const visiting = /* @__PURE__ */ new Set();
+    const visited = /* @__PURE__ */ new Set();
+    function visit(id) {
+      check(modulesById.has(id), `\u4F9D\u8D56\u6A21\u5757 ${id} \u4E0D\u5B58\u5728`);
+      check(!visiting.has(id), `\u6A21\u5757 ${id} \u5B58\u5728\u5FAA\u73AF\u4F9D\u8D56`);
+      if (visited.has(id)) return;
+      visiting.add(id);
+      modulesById.get(id).dependencies.forEach(visit);
+      visiting.delete(id);
+      visited.add(id);
+    }
+    modules.forEach((module) => visit(module.id));
+    return { project, summary, confirmed: true, modules };
+  }
+  function recordEvent(state, event) {
+    return { ...state, events: [...state.events, { id: state.events.length + 1, at: (/* @__PURE__ */ new Date()).toISOString(), ...event }] };
+  }
+  function currentEvidence(module) {
+    return module?.status === "completed" && module.evidence?.revision === module.revision && module.evidence.acceptance?.length === module.acceptance.length && module.acceptance.every((criterion) => module.evidence.acceptance.some((item) => item.criterion === criterion && item.result === "passed"));
+  }
+  function recalculateReadiness(state) {
+    const modulesById = new Map(state.modules.map((module) => [module.id, module]));
+    const modules = state.modules.map((module) => {
+      if (!["ready", "waiting"].includes(module.status)) return module;
+      const status = module.dependencies.every((id) => currentEvidence(modulesById.get(id))) ? "ready" : "waiting";
+      return status === module.status ? module : { ...module, status };
+    });
+    return { ...state, modules };
+  }
+  function getModule(state, id) {
+    const module = state.modules.find((item) => item.id === id);
+    check(module, `\u6A21\u5757 ${id} \u4E0D\u5B58\u5728`);
+    return module;
+  }
+  function replaceModule(state, module) {
+    return { ...state, modules: state.modules.map((item) => item.id === module.id ? module : item) };
+  }
+  function createProjectRouter(spec2) {
+    const normalized = normalizeSpec(spec2);
+    const modules = normalized.modules.map((module) => ({
+      ...structuredClone(module),
+      status: "waiting",
+      revision: 1,
+      attempts: 0,
+      evidence: null,
+      error: null
+    }));
+    const state = { runId: globalThis.crypto.randomUUID(), spec: normalized, modules, changes: [], events: [] };
+    return recordEvent(recalculateReadiness(state), {
+      type: "spec_confirmed",
+      detail: `\u5DF2\u63A5\u6536 ${normalized.project} \u7684\u786E\u8BA4\u7248\u8BBE\u8BA1\u89C4\u683C\uFF0C\u5171 ${modules.length} \u4E2A\u6A21\u5757\u3002`
+    });
+  }
+  function beginModuleDispatch(state, moduleId, { executor = "mock", allowMockInputs = false } = {}) {
+    check(["mock", "agent"].includes(executor), "DEV \u6267\u884C\u65B9\u5F0F\u65E0\u6548");
+    const module = getModule(state, moduleId);
+    check(["ready", "failed"].includes(module.status), `${module.id} \u5F53\u524D\u72B6\u6001\u65E0\u6CD5\u8C03\u5EA6`);
+    const inputs = module.dependencies.map((id) => {
+      const upstream = getModule(state, id);
+      check(currentEvidence(upstream), `${id} \u5C1A\u65E0\u5F53\u524D\u7248\u672C\u7684\u9A8C\u6536\u901A\u8FC7\u8BC1\u636E`);
+      return { moduleId: id, revision: upstream.revision, contract: upstream.contract, evidence: upstream.evidence };
+    });
+    const inputProvenance = (input) => input.evidence.provenance ?? (input.evidence.executor === "mock" ? "mock" : void 0);
+    if (executor === "agent" && allowMockInputs !== true) {
+      const blocked = inputs.filter((input) => inputProvenance(input) !== "agent");
+      check(!blocked.length, `\u771F\u5B9E DEV \u4EC5\u63A5\u6536\u771F\u5B9E\u524D\u7F6E\u8BC1\u636E\u3002${blocked.map((input) => input.moduleId).join("\u3001")} \u542B\u6A21\u62DF\u3001\u6DF7\u5408\u6216\u6765\u6E90\u672A\u8BB0\u5F55\u7684\u8BC1\u636E\u3002`);
+    }
+    const provenance = inputs.every((input) => inputProvenance(input) === executor) ? executor : "mixed";
+    const running = { ...module, status: "running", attempts: module.attempts + 1, evidence: null, error: null };
+    const job = structuredClone({
+      runId: state.runId,
+      project: state.spec.project,
+      module: running,
+      inputs,
+      attempt: running.attempts,
+      executor,
+      provenance
+    });
+    const detail2 = inputs.length ? `\u5DF2\u4F20\u5165\u76F4\u63A5\u4F9D\u8D56\uFF1A${inputs.map((input) => `${input.moduleId} v${input.revision}`).join("\u3001")}\u3002` : "\u65E0\u524D\u7F6E\u6A21\u5757\u3002";
+    const next = recordEvent(replaceModule(state, running), {
+      type: "module_dispatched",
+      moduleId,
+      attempt: running.attempts,
+      executor,
+      provenance,
+      revision: module.revision,
+      detail: detail2
+    });
+    return { state: next, job };
+  }
+  function normalizeEvidence(value, module, { executor, provenance }) {
+    const summary = requiredText(value?.summary, "\u4EA4\u4ED8\u6458\u8981");
+    check(Array.isArray(value.files) && value.files.length, "DEV \u9700\u63D0\u4EA4\u4EA4\u4ED8\u6587\u4EF6");
+    const paths = /* @__PURE__ */ new Set();
+    const files = value.files.map((file2) => {
+      const path = requiredText(file2?.path, "\u4EA4\u4ED8\u6587\u4EF6\u8DEF\u5F84");
+      const content = file2?.content;
+      check(/^[A-Za-z0-9_-][A-Za-z0-9_.-]*(\/[A-Za-z0-9_-][A-Za-z0-9_.-]*)*$/.test(path) && !paths.has(path.toLowerCase()), `\u4EA4\u4ED8\u6587\u4EF6\u8DEF\u5F84\u65E0\u6548\u6216\u91CD\u590D\uFF1A${path}`);
+      check(typeof content === "string" && content.trim(), `\u4EA4\u4ED8\u6587\u4EF6 ${path} \u7F3A\u5C11\u6B63\u6587`);
+      paths.add(path.toLowerCase());
+      return { path, content };
+    });
+    check(
+      Array.isArray(value.acceptance) && value.acceptance.length === module.acceptance.length,
+      "DEV \u9700\u63D0\u4EA4\u6BCF\u9879\u9A8C\u6536\u6807\u51C6\u7684\u7ED3\u679C\u4E0E\u8BC1\u636E"
+    );
+    const acceptanceByCriterion = /* @__PURE__ */ new Map();
+    for (const item of value.acceptance) {
+      const criterion = requiredText(item?.criterion, "\u9A8C\u6536\u6761\u76EE");
+      check(
+        module.acceptance.includes(criterion) && !acceptanceByCriterion.has(criterion),
+        `\u9A8C\u6536\u6761\u76EE\u672A\u77E5\u6216\u91CD\u590D\uFF1A${criterion}`
+      );
+      check(["passed", "failed"].includes(item.result), `\u9A8C\u6536\u7ED3\u679C\u65E0\u6548\uFF1A${criterion}`);
+      acceptanceByCriterion.set(criterion, {
+        criterion,
+        result: item.result,
+        evidence: requiredText(item.evidence, `${criterion} \u7684\u8BC1\u636E`)
+      });
+    }
+    const acceptance = module.acceptance.map((criterion) => acceptanceByCriterion.get(criterion));
+    return { executor, provenance, revision: module.revision, summary, files, acceptance };
+  }
+  function finishModuleDispatch(state, job, { result: result2, error }) {
+    check(job.runId === state.runId && job.project === state.spec.project, "\u672C\u6B21\u8C03\u5EA6\u5C5E\u4E8E\u53E6\u4E00\u4EFD\u9879\u76EE\u8FD0\u884C\u8BB0\u5F55");
+    const module = getModule(state, job.module.id);
+    check(
+      module.status === "running" && module.attempts === job.attempt && module.revision === job.module.revision,
+      `${module.id} \u7684\u672C\u6B21\u8C03\u5EA6\u5DF2\u5931\u6548`
+    );
+    let evidence = null;
+    let issue = null;
+    try {
+      if (error !== void 0) throw error;
+      evidence = normalizeEvidence(result2, module, job);
+      const failed = evidence.acceptance.filter((item) => item.result === "failed");
+      if (failed.length) issue = `\u9A8C\u6536\u672A\u901A\u8FC7\uFF1A${failed.map((item) => item.criterion).join("\u3001")}`;
+    } catch (failure) {
+      issue = String(failure?.message || failure || "DEV \u6267\u884C\u5931\u8D25");
+    }
+    const status = issue ? "failed" : "completed";
+    const next = recalculateReadiness(replaceModule(state, { ...module, status, evidence, error: issue }));
+    return recordEvent(next, {
+      type: issue ? "module_failed" : "module_completed",
+      moduleId: module.id,
+      attempt: job.attempt,
+      executor: job.executor,
+      provenance: job.provenance,
+      revision: module.revision,
+      detail: issue ?? evidence.summary
+    });
+  }
+  function mockModuleRunner({ module, inputs }) {
+    const summary = `\u5DF2\u6A21\u62DF ${module.title} v${module.revision} \u7684\u4EA4\u4ED8\u4E0E\u9A8C\u6536\u3002`;
+    const inputSummary = inputs.map((input) => `- ${input.moduleId} v${input.revision}\uFF1A${input.contract}`);
+    const acceptance = module.acceptance.map((criterion) => ({
+      criterion,
+      result: "passed",
+      evidence: `${module.id} v${module.revision} \u6A21\u62DF\u9A8C\u6536\u8BB0\u5F55\uFF1A${criterion}`
+    }));
+    const content = [
+      `# ${module.title} v${module.revision}`,
+      summary,
+      "",
+      "## \u672C\u6A21\u5757\u63A5\u53E3",
+      module.contract,
+      "",
+      "## \u76F4\u63A5\u4F9D\u8D56",
+      ...inputSummary.length ? inputSummary : ["\u65E0"],
+      "",
+      "## \u6A21\u62DF\u9A8C\u6536",
+      ...acceptance.map((item) => `- ${item.evidence}`)
+    ].join("\n");
+    return { summary, files: [{ path: `${module.id}/simulation.md`, content }], acceptance };
+  }
+  async function dispatchModule(state, moduleId, run2 = mockModuleRunner, { executor = run2 === mockModuleRunner ? "mock" : "agent", allowMockInputs = false } = {}) {
+    check(run2 !== mockModuleRunner || executor === "mock", "\u6A21\u62DF\u6267\u884C\u5668\u9700\u8981\u4F7F\u7528\u6A21\u62DF\u8C03\u5EA6\u65B9\u5F0F");
+    const dispatched = beginModuleDispatch(state, moduleId, { executor, allowMockInputs });
+    let result2;
+    try {
+      result2 = await run2(structuredClone(dispatched.job));
+    } catch (error) {
+      return finishModuleDispatch(dispatched.state, dispatched.job, { error });
+    }
+    return finishModuleDispatch(dispatched.state, dispatched.job, { result: result2 });
+  }
+  function affectedModules(state, moduleId) {
+    const ids = /* @__PURE__ */ new Set([moduleId]);
+    const dependents = new Map(state.modules.map((module) => [module.id, []]));
+    for (const module of state.modules) {
+      for (const dependency of module.dependencies) dependents.get(dependency).push(module.id);
+    }
+    for (const id of ids) {
+      dependents.get(id).forEach((dependent) => ids.add(dependent));
+    }
+    return state.modules.filter((module) => ids.has(module.id));
+  }
+  function requestModuleChange(state, { moduleId, summary, contract, actor = "DEV" }) {
+    const origin = getModule(state, moduleId);
+    const nextContract = requiredText(contract, "\u62DF\u53D8\u66F4\u63A5\u53E3");
+    check(origin.contract !== nextContract, "\u62DF\u53D8\u66F4\u63A5\u53E3\u4E0E\u5F53\u524D\u63A5\u53E3\u76F8\u540C");
+    const affected = affectedModules(state, moduleId);
+    const affectedModuleIds = affected.map((module) => module.id);
+    check(affected.every((module) => module.status !== "suspended"), "\u5F71\u54CD\u8303\u56F4\u5DF2\u6709\u5F85\u5BA1\u53D8\u66F4\uFF0C\u8BF7\u5148\u5904\u7406");
+    const change = {
+      id: `CR${state.changes.length + 1}`,
+      moduleId,
+      summary: requiredText(summary, "\u53D8\u66F4\u8BF4\u660E"),
+      contract: nextContract,
+      previousContract: origin.contract,
+      affectedModuleIds,
+      status: "pending",
+      actor: requiredText(actor, "\u63D0\u6848\u4EBA"),
+      invalidated: [],
+      previousStatuses: Object.fromEntries(affected.map((module) => [module.id, module.status]))
+    };
+    const modules = state.modules.map((module) => affectedModuleIds.includes(module.id) ? { ...module, status: "suspended" } : module);
+    return recordEvent({ ...state, modules, changes: [...state.changes, change] }, {
+      type: "change_requested",
+      moduleId,
+      changeId: change.id,
+      actor: change.actor,
+      affectedModuleIds,
+      detail: change.summary
+    });
+  }
+  function resolveModuleChange(state, changeId, approved, { actor = "\u4EBA\u5DE5\u5BA1\u6838", reason = "" } = {}) {
+    check(typeof approved === "boolean", "\u8BF7\u9009\u62E9\u6279\u51C6\u6216\u62D2\u7EDD");
+    const change = state.changes.find((item) => item.id === changeId);
+    check(change?.status === "pending", `\u53D8\u66F4 ${changeId} \u4E0D\u5728\u5F85\u5BA1\u72B6\u6001`);
+    const decision = { actor: requiredText(actor, "\u5BA1\u6838\u4EBA"), reason: typeof reason === "string" ? reason.trim() : "" };
+    const invalidated = [];
+    const modules = state.modules.map((module) => {
+      if (!change.affectedModuleIds.includes(module.id)) return module;
+      if (!approved) {
+        const previous = change.previousStatuses[module.id];
+        return { ...module, status: previous === "running" ? "waiting" : previous };
+      }
+      if (module.evidence) invalidated.push({ moduleId: module.id, revision: module.revision, evidence: module.evidence });
+      return {
+        ...module,
+        ...module.id === change.moduleId ? { contract: change.contract } : {},
+        status: "waiting",
+        revision: module.revision + 1,
+        evidence: null,
+        error: null
+      };
+    });
+    const spec2 = approved ? { ...state.spec, modules: state.spec.modules.map((module) => module.id === change.moduleId ? { ...module, contract: change.contract } : module) } : state.spec;
+    const changes = state.changes.map((item) => item.id === changeId ? {
+      ...change,
+      status: approved ? "approved" : "rejected",
+      decision,
+      invalidated
+    } : item);
+    const next = recalculateReadiness({ ...state, spec: spec2, modules, changes });
+    return recordEvent(next, {
+      type: approved ? "change_approved" : "change_rejected",
+      moduleId: change.moduleId,
+      changeId,
+      actor: decision.actor,
+      affectedModuleIds: change.affectedModuleIds,
+      detail: decision.reason || (approved ? "\u5DF2\u66F4\u65B0\u63A5\u53E3\u548C\u53D7\u5F71\u54CD\u6A21\u5757\u7248\u672C\uFF0C\u6309\u4F9D\u8D56\u91CD\u65B0\u8C03\u5EA6\u3002" : "\u5DF2\u6062\u590D\u539F\u6709\u63A5\u53E3\u548C\u53D7\u5F71\u54CD\u6A21\u5757\u72B6\u6001\u3002")
+    });
+  }
+
+  // router-store.mjs
+  var routerStorageKey = "se-workflow.router.v1";
+  var statuses = /* @__PURE__ */ new Set(["ready", "waiting", "running", "completed", "failed", "suspended"]);
+  function emptyCache() {
+    return { projects: [] };
+  }
+  function readCache(storage) {
+    const raw = storage.getItem(routerStorageKey);
+    if (raw === null) return emptyCache();
+    const cache = JSON.parse(raw);
+    const valid = Array.isArray(cache?.projects) && cache.projects.every((run2) => typeof run2?.id === "string" && typeof run2.source === "string" && (run2.version === void 0 || Number.isSafeInteger(run2.version) && run2.version >= 0) && typeof run2.state?.spec?.project === "string" && Array.isArray(run2.state.modules) && run2.state.modules.every((module) => statuses.has(module?.status)) && Array.isArray(run2.state.changes) && Array.isArray(run2.state.events));
+    if (!valid || new Set(cache.projects.map((run2) => run2.id)).size !== cache.projects.length) {
+      throw new Error("\u672C\u5730\u534F\u8C03\u8BB0\u5F55\u683C\u5F0F\u65E0\u6548\u3002");
+    }
+    return { ...cache, projects: cache.projects.map((run2) => ({ version: 0, ...run2 })) };
+  }
+  function createRouterStore(storage, locks) {
+    let cache = emptyCache();
+    let persistent = typeof locks?.request === "function";
+    let warning = persistent ? "" : "\u6D4F\u89C8\u5668\u4E0D\u652F\u6301\u8DE8\u6807\u7B7E\u9875\u5B89\u5168\u4FDD\u5B58\uFF0C\u672C\u9875\u64CD\u4F5C\u4EC5\u4FDD\u7559\u5728\u5185\u5B58\u4E2D\u3002";
+    try {
+      cache = readCache(storage);
+    } catch {
+      persistent = false;
+      warning = "\u65E0\u6CD5\u8BFB\u53D6\u672C\u5730\u534F\u8C03\u8BB0\u5F55\u3002\u672C\u9875\u64CD\u4F5C\u4EC5\u4FDD\u7559\u5728\u5185\u5B58\u4E2D\u3002";
+    }
+    async function transact(operation) {
+      function apply() {
+        const current = persistent ? readCache(storage) : cache;
+        const { result: result2, next } = operation(current);
+        if (next && persistent) storage.setItem(routerStorageKey, JSON.stringify(next));
+        cache = next ?? current;
+        return { cache, ...result2 };
+      }
+      return persistent ? locks.request(routerStorageKey, apply) : apply();
+    }
+    return {
+      initial: cache,
+      warning,
+      read: () => persistent ? readCache(storage) : cache,
+      open(state, { fresh = false } = {}) {
+        const source = JSON.stringify(state.spec);
+        return transact((current) => {
+          const existing = current.projects.findLast((run3) => run3.source === source);
+          if (existing && !fresh) return { result: { id: existing.id, existing: true } };
+          const ids = new Set(current.projects.map((run3) => run3.id));
+          let number = ids.size + 1;
+          while (ids.has(String(number))) number++;
+          const run2 = { id: String(number), source, state, version: 0 };
+          const sameName = current.projects.some((item) => item.state.spec.project === state.spec.project);
+          return { result: { id: run2.id, sameName }, next: { ...current, projects: [...current.projects, run2] } };
+        });
+      },
+      update(expected, change) {
+        return transact((current) => {
+          const saved = current.projects.find((run2) => run2.id === expected.id);
+          if (!saved || saved.version !== expected.version || saved.state.runId !== expected.state.runId) {
+            return { result: { conflict: true } };
+          }
+          const updated = { ...saved, version: saved.version + 1, state: change(saved.state) };
+          const projects = current.projects.map((run2) => run2.id === updated.id ? updated : run2);
+          return { result: { conflict: false }, next: { ...current, projects } };
+        });
+      }
+    };
+  }
+
+  // status.mjs
+  var statusOrder = ["pending", "ready", "running", "waiting", "failed", "done"];
+  var statusGlyphs = Object.freeze({
+    pending: "\u22EF",
+    ready: "\u25B6",
+    running: "\u25CF",
+    waiting: "\u25F7",
+    failed: "!",
+    done: "\u2713"
+  });
+  function statusBadge(state, label, { rollbackAffected = false } = {}) {
+    const safeState = statusOrder.includes(state) ? state : "pending";
+    const badge = document.createElement("span");
+    badge.className = "status-badge status-" + safeState + (rollbackAffected ? " is-rollback-affected" : "");
+    badge.setAttribute("aria-label", label + (rollbackAffected ? "\uFF0C\u53D7\u56DE\u9000\u5F71\u54CD" : ""));
+    const glyph = document.createElement("span");
+    glyph.className = "status-glyph";
+    glyph.setAttribute("aria-hidden", "true");
+    glyph.textContent = statusGlyphs[safeState];
+    badge.append(glyph, document.createTextNode(label));
+    if (rollbackAffected) {
+      const marker = document.createElement("span");
+      marker.className = "status-marker";
+      marker.setAttribute("aria-hidden", "true");
+      marker.textContent = "\u21BA";
+      badge.append(marker);
+    }
+    return badge;
+  }
+  function statusLegend(labels) {
+    const legend = document.createElement("div");
+    legend.className = "status-legend";
+    legend.setAttribute("aria-label", "\u4EFB\u52A1\u72B6\u6001\u56FE\u4F8B");
+    for (const state of statusOrder) legend.append(statusBadge(state, labels[state]));
+    const note = document.createElement("span");
+    note.className = "status-legend-note";
+    note.textContent = "\u21BA \u53D7\u56DE\u9000\u5F71\u54CD\uFF08\u53E0\u52A0\u5728\u4EFB\u52A1\u72B6\u6001\u4E0A\uFF09";
+    legend.append(note);
+    return legend;
+  }
+  function rollbackAffectedIds(tasks, arrangement2, runtime, getTargets) {
+    const targets = /* @__PURE__ */ new Set();
+    for (const checkpoint of tasks) {
+      if (runtime[checkpoint.id]?.status !== "failed") continue;
+      for (const target of getTargets(checkpoint) ?? []) {
+        const record = runtime[target];
+        const rolledBack = record?.attempts > 0 && record.notes?.some((item) => item.action === "rollback");
+        if (rolledBack) targets.add(target);
+      }
+    }
+    const affected = /* @__PURE__ */ new Set();
+    for (const id of arrangement2.rounds.flat()) {
+      if (targets.has(id) || arrangement2.dependencies[id]?.some((parent) => affected.has(parent))) {
+        affected.add(id);
+      }
+    }
+    return affected;
+  }
+
+  // router-panel.mjs
+  var preferenceKey = "se-workflow.router.preferences.v1";
+  var statusLabels = {
+    ready: ["ready", "\u53EF\u8C03\u5EA6"],
+    waiting: ["waiting", "\u7B49\u5F85\u4F9D\u8D56"],
+    running: ["running", "\u6267\u884C\u4E2D"],
+    completed: ["done", "\u5DF2\u5B8C\u6210"],
+    failed: ["failed", "\u6267\u884C\u5931\u8D25"],
+    suspended: ["waiting", "\u53D8\u66F4\u6302\u8D77"]
+  };
+  var changeLabels = { pending: "\u5F85\u4EBA\u5DE5\u51B3\u7B56", approved: "\u5DF2\u6279\u51C6", rejected: "\u5DF2\u62D2\u7EDD" };
+  var eventLabels = {
+    spec_confirmed: "\u786E\u8BA4\u89C4\u683C",
+    module_dispatched: "\u8C03\u5EA6\u6A21\u5757",
+    module_completed: "\u4EA4\u4ED8\u901A\u8FC7",
+    module_failed: "\u4EA4\u4ED8\u5931\u8D25",
+    change_requested: "\u63D0\u4EA4\u53D8\u66F4",
+    change_approved: "\u6279\u51C6\u53D8\u66F4",
+    change_rejected: "\u62D2\u7EDD\u53D8\u66F4"
+  };
+  function element(tag, content, className) {
+    const node2 = document.createElement(tag);
+    if (content) node2.textContent = content;
+    if (className) node2.className = className;
+    return node2;
+  }
+  function list(items, ordered = false) {
+    const node2 = element(ordered ? "ol" : "ul");
+    node2.append(...items.map((text2) => element("li", text2)));
+    return node2;
+  }
+  function detail(label, ...children) {
+    const node2 = element("details", "", "router-detail");
+    node2.append(element("summary", label), ...children);
+    return node2;
+  }
+  function evidenceView(evidence) {
+    const files = evidence.files.map((file2) => detail(file2.path, element("pre", file2.content)));
+    const items = evidence.acceptance.map((item) => {
+      const row = element("li");
+      row.append(
+        element("strong", (item.result === "passed" ? "\u901A\u8FC7 \xB7 " : "\u5931\u8D25 \xB7 ") + item.criterion),
+        element("p", item.evidence)
+      );
+      return row;
+    });
+    const acceptance = element("ul");
+    acceptance.append(...items);
+    const source = evidence.provenance === "mixed" ? "\u6DF7\u5408\u8C03\u8BD5\u4EA4\u4ED8" : evidence.executor === "mock" ? "\u6A21\u62DF\u4EA4\u4ED8" : "\u6A21\u5757\u4E3B DEV \u4EA4\u4ED8";
+    return detail(source + " \xB7 v" + evidence.revision, element("p", evidence.summary), ...files, acceptance);
+  }
+  function moduleView(module, modulesById) {
+    const node2 = element("article", "", "router-module");
+    const heading = element("div", "", "router-module-head");
+    heading.append(element("h4", module.id + " \xB7 " + module.title), statusBadge(...statusLabels[module.status]));
+    const dependencies = module.dependencies.map((id) => modulesById.get(id));
+    const description = dependencies.map((item) => item.id + " " + item.title + "\uFF08" + statusLabels[item.status][1] + "\uFF09");
+    node2.append(
+      heading,
+      element("p", "\u7248\u672C v" + module.revision + " \xB7 \u6267\u884C " + module.attempts + " \u6B21", "hint"),
+      element("p", "\u524D\u7F6E\u6A21\u5757\uFF1A" + (description.join("\u3001") || "\u65E0"), "router-dependencies"),
+      detail(
+        "\u8BBE\u8BA1\u5185\u5BB9\u3001\u63A5\u53E3\u7EA6\u5B9A\u4E0E\u9A8C\u6536\u6761\u4EF6",
+        element("p", module.design),
+        element("p", module.contract),
+        list(module.acceptance)
+      )
+    );
+    if (module.error) node2.append(element("p", module.error, "error"));
+    if (module.evidence) node2.append(evidenceView(module.evidence));
+    return node2;
+  }
+  function changeView(change, resolve, busy2) {
+    const node2 = element("article", "", "router-change");
+    const heading = element("div", "", "router-module-head");
+    heading.append(
+      element("h4", change.id + " \xB7 " + change.moduleId),
+      element("span", changeLabels[change.status], "router-tag")
+    );
+    node2.append(
+      heading,
+      element("p", change.summary),
+      element("p", "\u5F71\u54CD\u6A21\u5757\uFF1A" + change.affectedModuleIds.join("\u3001"), "hint"),
+      detail(
+        "\u53D8\u66F4\u524D\u540E\u7684\u63A5\u53E3\u7EA6\u5B9A",
+        element("h5", "\u539F\u63A5\u53E3\u7EA6\u5B9A"),
+        element("p", change.previousContract),
+        element("h5", "\u65B0\u63A5\u53E3\u7EA6\u5B9A"),
+        element("p", change.contract)
+      )
+    );
+    if (change.invalidated.length) {
+      node2.append(detail(
+        "\u5DF2\u5931\u6548\u4EA4\u4ED8 \xB7 " + change.invalidated.map((item) => item.moduleId + " v" + item.revision).join("\u3001"),
+        ...change.invalidated.map((item) => detail(item.moduleId + " v" + item.revision, evidenceView(item.evidence)))
+      ));
+    }
+    if (change.decision) node2.append(element("p", change.decision.actor + " \xB7 " + changeLabels[change.status], "hint"));
+    if (change.status === "pending") {
+      const actions = element("div", "", "router-actions");
+      for (const [approved, label] of [[true, "\u6279\u51C6"], [false, "\u62D2\u7EDD"]]) {
+        const button2 = element("button", label, approved ? "btn-solid" : "");
+        button2.type = "button";
+        button2.disabled = busy2;
+        button2.addEventListener("click", () => resolve(change, approved));
+        actions.append(button2);
+      }
+      node2.append(actions);
+    }
+    return node2;
+  }
+  function eventView(event) {
+    const entry = element("li");
+    const time = element("time", new Date(event.at).toLocaleString("zh-CN", { hour12: false }), "hint");
+    time.dateTime = event.at;
+    const moduleVersion = event.revision ? event.moduleId + " v" + event.revision : event.moduleId;
+    const scope = [eventLabels[event.type], moduleVersion, event.changeId, event.actor].filter(Boolean).join(" \xB7 ");
+    entry.append(element("strong", scope), element("p", event.detail), time);
+    return entry;
+  }
+  function projectStatus(modules, changes) {
+    if (changes.some((change) => change.status === "pending")) return "\u5F85\u4EBA\u5DE5\u51B3\u7B56";
+    if (modules.every((module) => module.status === "completed")) return "\u5DF2\u5B8C\u6210";
+    if (modules.some((module) => module.status === "failed")) return "\u6709\u6A21\u5757\u5931\u8D25";
+    if (modules.some((module) => module.attempts > 0)) return "\u8C03\u5EA6\u4E2D";
+    return "\u5F85\u8FD0\u884C";
+  }
+  function fillSelect(select, entries2, selected2) {
+    select.replaceChildren(...entries2.map(([value, label]) => new Option(label, value, false, value === selected2)));
+  }
+  function parseSpec(source) {
+    try {
+      return JSON.parse(source);
+    } catch {
+      throw new Error("\u8BBE\u8BA1\u89C4\u683C\u4E0D\u662F\u6709\u6548\u7684 JSON\u3002");
+    }
+  }
+  function createRouterPanel(root) {
+    const byId2 = (id) => root.querySelector("#router-" + id);
+    const importInput = byId2("import");
+    const exampleButton = byId2("example");
+    const newExampleButton = byId2("new-example");
+    const projectSelect = byId2("project");
+    const moduleSelect = byId2("change-module");
+    const changeForm = byId2("change-form");
+    const reasonInput = byId2("change-reason");
+    const contractInput = byId2("change-contract");
+    const stepButton = byId2("step");
+    const draft2 = byId2("draft");
+    const draftJson = byId2("draft-json");
+    const draftConfirm = byId2("draft-confirm");
+    const feedback = byId2("message");
+    const errorText = byId2("error");
+    const exampleSource = JSON.stringify(createProjectRouter(router_spec_default).spec);
+    const store = createRouterStore({
+      getItem: (key) => localStorage.getItem(key),
+      setItem: (key, value) => localStorage.setItem(key, value)
+    }, navigator.locks);
+    let projects;
+    let active2;
+    let open;
+    let busy2 = false;
+    function readPreference(provider) {
+      try {
+        return JSON.parse(provider().getItem(preferenceKey));
+      } catch {
+        return null;
+      }
+    }
+    function savePreference() {
+      const value = JSON.stringify({ active: active2, open });
+      for (const provider of [() => sessionStorage, () => localStorage]) {
+        try {
+          provider().setItem(preferenceKey, value);
+        } catch {
+        }
+      }
+    }
+    function refresh(cache) {
+      projects = new Map(cache.projects.map((run2) => [run2.id, run2]));
+      if (!projects.has(active2)) active2 = projects.keys().next().value ?? "";
+    }
+    const preference = readPreference(() => sessionStorage) ?? readPreference(() => localStorage) ?? store.initial;
+    active2 = preference.active;
+    open = preference.open === true;
+    refresh(store.initial);
+    errorText.textContent = store.warning;
+    function render2() {
+      const run2 = projects.get(active2);
+      const state = run2?.state;
+      byId2("empty").hidden = Boolean(state);
+      byId2("workspace").hidden = !state;
+      byId2("project-select").hidden = !state;
+      importInput.disabled = exampleButton.disabled = newExampleButton.disabled = projectSelect.disabled = busy2;
+      if (!state) return;
+      const { spec: spec2, modules, changes, events } = state;
+      const counts = /* @__PURE__ */ new Map();
+      for (const { state: state2 } of projects.values()) {
+        const name = state2.spec.project;
+        counts.set(name, (counts.get(name) ?? 0) + 1);
+      }
+      const indexes = /* @__PURE__ */ new Map();
+      fillSelect(projectSelect, [...projects.values()].map((run3) => {
+        const name = run3.state.spec.project;
+        const index = (indexes.get(name) ?? 0) + 1;
+        indexes.set(name, index);
+        return [run3.id, counts.get(name) > 1 ? name + " \xB7 \u8FD0\u884C " + index : name];
+      }), active2);
+      newExampleButton.hidden = ![...projects.values()].some((run3) => run3.source === exampleSource);
+      byId2("project-name").textContent = spec2.project;
+      byId2("project-summary").textContent = spec2.summary;
+      byId2("project-status").textContent = projectStatus(modules, changes);
+      const complete = modules.filter((module) => module.status === "completed").length;
+      const available = modules.filter((module) => module.status === "ready" || module.status === "failed").length;
+      const waiting = modules.filter((module) => module.status === "waiting" || module.status === "suspended").length;
+      byId2("modules-summary").textContent = complete + " / " + modules.length + " \u4E2A\u6A21\u5757\u5DF2\u5B8C\u6210 \xB7 " + available + " \u4E2A\u53EF\u6D3E\u53D1\u6216\u91CD\u8BD5 \xB7 " + waiting + " \u4E2A\u7B49\u5F85\u6216\u6302\u8D77";
+      stepButton.disabled = busy2 || !available;
+      const modulesById = new Map(modules.map((module) => [module.id, module]));
+      byId2("modules").replaceChildren(...modules.map((module) => moduleView(module, modulesById)));
+      for (const control of changeForm.elements) control.disabled = busy2;
+      if (moduleSelect.options.length !== modules.length || Array.from(moduleSelect.options).some((option, index) => option.value !== modules[index].id)) {
+        fillSelect(moduleSelect, modules.map((module) => [module.id, module.id + " \xB7 " + module.title]));
+      }
+      const resolve = (change, approved) => decide(run2, change, approved);
+      byId2("changes").replaceChildren(...[...changes].reverse().map((change) => changeView(change, resolve, busy2)));
+      byId2("events").replaceChildren(...[...events].reverse().map(eventView));
+    }
+    async function commit(run2, change, message) {
+      const { cache, conflict } = await store.update(run2, change);
+      refresh(cache);
+      if (conflict) throw new Error("\u6B64\u8FD0\u884C\u5DF2\u5728\u53E6\u4E00\u4E2A\u6807\u7B7E\u9875\u66F4\u65B0\u3002\u5DF2\u540C\u6B65\u6700\u65B0\u72B6\u6001\uFF0C\u8BF7\u6838\u5BF9\u540E\u91CD\u65B0\u64CD\u4F5C\u3002");
+      feedback.textContent = message;
+    }
+    function selectProject(id, message) {
+      active2 = id;
+      changeForm.reset();
+      moduleSelect.replaceChildren();
+      feedback.textContent = message;
+      savePreference();
+    }
+    async function loadSpec(spec2, { fresh = false } = {}) {
+      const { cache, id, existing, sameName } = await store.open(createProjectRouter(spec2), { fresh });
+      refresh(cache);
+      const message = sameName ? "\u5DF2\u5EFA\u7ACB\u72EC\u7ACB\u8FD0\u884C\uFF0C\u539F\u6709\u8FD0\u884C\u53EF\u5728\u9879\u76EE\u5217\u8868\u4E2D\u6253\u5F00\u3002" : "\u5DF2\u5BFC\u5165\u786E\u8BA4\u89C4\u683C\u5E76\u5EFA\u7ACB\u6A21\u5757\u4F9D\u8D56\u3002";
+      selectProject(id, existing ? "\u5DF2\u6253\u5F00\u6B64\u89C4\u683C\u7684\u6700\u8FD1\u4E00\u6B21\u8FD0\u884C\u3002" : message);
+    }
+    async function action(fn) {
+      if (busy2) return false;
+      busy2 = true;
+      errorText.textContent = store.warning;
+      render2();
+      try {
+        await fn();
+        return true;
+      } catch (error) {
+        feedback.textContent = "";
+        errorText.textContent = error.message;
+        return false;
+      } finally {
+        busy2 = false;
+        render2();
+      }
+    }
+    async function step() {
+      if (busy2) return;
+      const run2 = projects.get(active2);
+      const { state } = run2;
+      const nextModule = state.modules.find((module) => module.status === "ready") ?? state.modules.find((module) => module.status === "failed");
+      if (!nextModule) return;
+      await action(async () => {
+        feedback.textContent = "\u6A21\u62DF Worker \u6B63\u5728\u6267\u884C " + nextModule.id + " \xB7 " + nextModule.title;
+        const next = await dispatchModule(state, nextModule.id);
+        const module = next.modules.find((item) => item.id === nextModule.id);
+        await commit(run2, () => next, "\u6A21\u62DF Worker \u5DF2\u4EA4\u56DE " + module.id + " \xB7 " + statusLabels[module.status][1]);
+      });
+      if (!stepButton.disabled) stepButton.focus({ preventScroll: true });
+    }
+    async function decide(run2, change, approved) {
+      const saved = await action(() => commit(
+        run2,
+        (state) => resolveModuleChange(state, change.id, approved),
+        "\u53D8\u66F4 " + change.id + (approved ? " \u5DF2\u6279\u51C6\uFF0C\u53D7\u5F71\u54CD\u6A21\u5757\u6309\u4F9D\u8D56\u91CD\u65B0\u6392\u961F\u3002" : " \u5DF2\u62D2\u7EDD\uFF0C\u5DF2\u89E3\u9664\u6B64\u6B21\u53D8\u66F4\u9020\u6210\u7684\u6302\u8D77\u3002")
+      ));
+      if (saved && approved && !stepButton.disabled) stepButton.focus({ preventScroll: true });
+    }
+    exampleButton.addEventListener("click", () => action(() => loadSpec(router_spec_default)));
+    newExampleButton.addEventListener("click", () => action(() => loadSpec(router_spec_default, { fresh: true })));
+    importInput.addEventListener("change", () => {
+      const file2 = importInput.files[0];
+      importInput.value = "";
+      if (!file2) return;
+      void action(async () => {
+        if (file2.size > 1024 * 1024) throw new Error("\u8BBE\u8BA1\u89C4\u683C JSON \u6700\u5927\u4E3A 1 MB\u3002");
+        const source = (await file2.text()).replace(/^\uFEFF/, "");
+        await loadSpec(parseSpec(source));
+      });
+    });
+    projectSelect.addEventListener("change", () => {
+      const id = projectSelect.value;
+      void action(() => {
+        refresh(store.read());
+        if (projects.has(id)) selectProject(id, "\u5DF2\u5207\u6362\u9879\u76EE\u3002");
+      });
+    });
+    stepButton.addEventListener("click", step);
+    changeForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const run2 = projects.get(active2);
+      void action(async () => {
+        const request = { moduleId: moduleSelect.value, summary: reasonInput.value, contract: contractInput.value };
+        await commit(run2, (state) => requestModuleChange(state, request), "\u5DF2\u63D0\u4EA4\u53D8\u66F4\uFF0C\u53D7\u5F71\u54CD\u6A21\u5757\u7B49\u5F85\u4EBA\u5DE5\u51B3\u7B56\u3002");
+        changeForm.reset();
+      });
+    });
+    byId2("draft-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (busy2 || !draftConfirm.checked) return;
+      void action(async () => {
+        const spec2 = parseSpec(draftJson.value);
+        await loadSpec({ ...spec2, confirmed: true });
+        draft2.open = false;
+        draft2.hidden = true;
+      });
+    });
+    render2();
+    return {
+      wasOpen: () => open,
+      setOpen(value) {
+        if (open === value) return;
+        open = value;
+        savePreference();
+      },
+      openDraft(spec2) {
+        draftJson.value = JSON.stringify(spec2, null, 2);
+        draftConfirm.checked = false;
+        draft2.hidden = false;
+        draft2.open = true;
+        draftJson.focus();
+      }
+    };
+  }
+
   // agents.mjs
   var roles = {
     "\u4EA7\u54C1\u8BBE\u8BA1": { name: "\u8BBE\u8BA1 Agent", duty: "\u68B3\u7406\u63A5\u53E3\u3001\u6570\u636E\u7ED3\u6784\u3001\u7EA6\u675F\u548C\u5F02\u5E38\uFF0C\u4EA4\u4ED8\u53EF\u4F9B\u4E0B\u6E38\u5B9E\u73B0\u7684\u5951\u7EA6\u6587\u6863\u3002" },
@@ -129,7 +946,7 @@
       return { id, note, artifacts: delivered?.artifacts ?? [] };
     });
     for (const handoff of handoffs) {
-      recordEvent({
+      recordEvent2({
         event_type: EVENT_TYPES.HANDOFF,
         entity_ref: handoff.id,
         t_id: handoff.id,
@@ -177,7 +994,7 @@
     }
     const attemptNumber = record.attempts + Number(action === "start" || action === "retry");
     const noteRef = "runtime." + id + ".notes[" + record.notes.length + "]";
-    recordEvent({
+    recordEvent2({
       event_type: EVENT_TYPES.TASK_STATUS_CHANGE,
       entity_ref: id,
       t_id: id,
@@ -189,7 +1006,7 @@
       evidence_ref: noteRef
     });
     if (action === "fail" || action === "retry") {
-      recordEvent({
+      recordEvent2({
         event_type: EVENT_TYPES.ATTEMPT,
         entity_ref: id,
         t_id: id,
@@ -203,7 +1020,7 @@
       });
     }
     if (action === "complete") {
-      recordEvent({
+      recordEvent2({
         event_type: EVENT_TYPES.DELIVERY_CONFIRMED,
         entity_ref: id,
         t_id: id,
@@ -270,7 +1087,7 @@
     for (const id of affected) {
       if (runtime[id]) mark(id, "pending", "invalidated");
     }
-    recordEvent({
+    recordEvent2({
       event_type: EVENT_TYPES.ROLLBACK_EXECUTED,
       entity_ref: target,
       t_id: target,
@@ -424,65 +1241,6 @@
     }
   }
 
-  // status.mjs
-  var statusOrder = ["pending", "ready", "running", "waiting", "failed", "done"];
-  var statusGlyphs = Object.freeze({
-    pending: "\u22EF",
-    ready: "\u25B6",
-    running: "\u25CF",
-    waiting: "\u25F7",
-    failed: "!",
-    done: "\u2713"
-  });
-  function statusBadge(state, label, { rollbackAffected = false } = {}) {
-    const safeState = statusOrder.includes(state) ? state : "pending";
-    const badge = document.createElement("span");
-    badge.className = "status-badge status-" + safeState + (rollbackAffected ? " is-rollback-affected" : "");
-    badge.setAttribute("aria-label", label + (rollbackAffected ? "\uFF0C\u53D7\u56DE\u9000\u5F71\u54CD" : ""));
-    const glyph = document.createElement("span");
-    glyph.className = "status-glyph";
-    glyph.setAttribute("aria-hidden", "true");
-    glyph.textContent = statusGlyphs[safeState];
-    badge.append(glyph, document.createTextNode(label));
-    if (rollbackAffected) {
-      const marker = document.createElement("span");
-      marker.className = "status-marker";
-      marker.setAttribute("aria-hidden", "true");
-      marker.textContent = "\u21BA";
-      badge.append(marker);
-    }
-    return badge;
-  }
-  function statusLegend(labels) {
-    const legend = document.createElement("div");
-    legend.className = "status-legend";
-    legend.setAttribute("aria-label", "\u4EFB\u52A1\u72B6\u6001\u56FE\u4F8B");
-    for (const state of statusOrder) legend.append(statusBadge(state, labels[state]));
-    const note = document.createElement("span");
-    note.className = "status-legend-note";
-    note.textContent = "\u21BA \u53D7\u56DE\u9000\u5F71\u54CD\uFF08\u53E0\u52A0\u5728\u4EFB\u52A1\u72B6\u6001\u4E0A\uFF09";
-    legend.append(note);
-    return legend;
-  }
-  function rollbackAffectedIds(tasks, arrangement2, runtime, getTargets) {
-    const targets = /* @__PURE__ */ new Set();
-    for (const checkpoint of tasks) {
-      if (runtime[checkpoint.id]?.status !== "failed") continue;
-      for (const target of getTargets(checkpoint) ?? []) {
-        const record = runtime[target];
-        const rolledBack = record?.attempts > 0 && record.notes?.some((item) => item.action === "rollback");
-        if (rolledBack) targets.add(target);
-      }
-    }
-    const affected = /* @__PURE__ */ new Set();
-    for (const id of arrangement2.rounds.flat()) {
-      if (targets.has(id) || arrangement2.dependencies[id]?.some((parent) => affected.has(parent))) {
-        affected.add(id);
-      }
-    }
-    return affected;
-  }
-
   // motion.mjs
   function stepSpring(state, dt, { stiffness = 300, damping = 32, precision = 1e-3 } = {}) {
     const value0 = Number.isFinite(state?.value) ? state.value : 0;
@@ -628,11 +1386,11 @@
         btn.setAttribute("aria-selected", String(idx === sel.selectedIndex));
         const text2 = document.createElement("span");
         text2.textContent = opt.textContent;
-        const check3 = document.createElement("span");
-        check3.className = "neu-select-check";
-        check3.setAttribute("aria-hidden", "true");
-        check3.textContent = "\u2713";
-        btn.append(text2, check3);
+        const check4 = document.createElement("span");
+        check4.className = "neu-select-check";
+        check4.setAttribute("aria-hidden", "true");
+        check4.textContent = "\u2713";
+        btn.append(text2, check4);
         btn.addEventListener("click", () => {
           if (sel.disabled) return;
           const changed = sel.selectedIndex !== idx;
@@ -1067,7 +1825,7 @@
     }
     return latestAny;
   }
-  function recordEvent(partial = {}) {
+  function recordEvent2(partial = {}) {
     try {
       const source = partial && typeof partial === "object" ? partial : {};
       const event = { ...EVENT_DEFAULTS, ...source };
@@ -1095,11 +1853,11 @@
   function getStructuredEvents() {
     return structuredEvents.map((event) => ({ ...event }));
   }
-  function mergeStructuredEvents(list) {
+  function mergeStructuredEvents(list2) {
     try {
-      if (!Array.isArray(list)) return 0;
+      if (!Array.isArray(list2)) return 0;
       let added = 0;
-      for (const event of list) {
+      for (const event of list2) {
         if (!event || typeof event !== "object" || typeof event.event_type !== "string") continue;
         structuredEvents.push({ ...EVENT_DEFAULTS, ...event });
         added++;
@@ -1110,15 +1868,15 @@
       return 0;
     }
   }
-  function restoreStructuredEvents(list) {
-    if (!Array.isArray(list) || list.length > 1e4 || list.some((event) => !event || typeof event !== "object" || typeof event.event_type !== "string" || typeof event.event_id !== "string" || typeof event.timestamp !== "string")) {
+  function restoreStructuredEvents(list2) {
+    if (!Array.isArray(list2) || list2.length > 1e4 || list2.some((event) => !event || typeof event !== "object" || typeof event.event_type !== "string" || typeof event.event_id !== "string" || typeof event.timestamp !== "string")) {
       throw new Error("\u7ED3\u6784\u5316\u4E8B\u4EF6\u8BB0\u5F55\u683C\u5F0F\u65E0\u6548");
     }
-    structuredEvents = list.map((event) => ({ ...EVENT_DEFAULTS, ...event }));
+    structuredEvents = list2.map((event) => ({ ...EVENT_DEFAULTS, ...event }));
     return structuredEvents.length;
   }
   function buildSummary(events = structuredEvents) {
-    const list = Array.isArray(events) ? events : [];
+    const list2 = Array.isArray(events) ? events : [];
     const rollbacks_by_reason = {};
     const attempts_per_task = {};
     const human_interventions_by_type = {};
@@ -1135,7 +1893,7 @@
       EVENT_TYPES.HANDOFF
     ]);
     let total_rollbacks = 0;
-    for (const event of list) {
+    for (const event of list2) {
       if (event.event_type === EVENT_TYPES.ROLLBACK_EXECUTED) {
         total_rollbacks++;
         const code = event.reason_code ?? REASON_CODES.UNKNOWN;
@@ -1535,7 +2293,7 @@
       );
       card.append(roundHead, node("p", round.proposal, "chain-text"));
       for (const [id, answer] of Object.entries(round.resolutions)) card.append(node("p", id + " \xB7 " + answer));
-      const list = node("ul");
+      const list2 = node("ul");
       for (const name of discussion.participants) {
         const vote = byName.get(name);
         const row = node("li");
@@ -1554,9 +2312,9 @@
           if (reply) row.append(node("span", "\u7B2C " + revised.number + " \u8F6E\u56DE\u5E94 \xB7 " + reply, "vote-note"));
           row.append(node("span", closed ? "\u5F02\u8BAE\u5DF2\u5173\u95ED \xB7 \u672C\u4EBA\u4E8E\u7B2C " + closed.number + " \u8F6E\u540C\u610F\u4FEE\u8BA2\u7A3F" : reply ? "\u7B49\u5F85\u8BE5\u53C2\u4E0E\u8005\u786E\u8BA4\u4FEE\u8BA2\u7A3F" : "\u5F85\u56DE\u5E94", "vote-note"));
         }
-        list.append(row);
+        list2.append(row);
       }
-      card.append(list);
+      card.append(list2);
       if (current && !discussion.confirmed && byName.size < discussion.participants.length) {
         card.append(stanceForm(discussion.participants.filter((name) => !byName.has(name))));
       }
@@ -1768,19 +2526,19 @@
           const outputBox = node("div", "", "exec-output");
           outputBox.append(node("p", (output.verdict ? verdictLabels[output.verdict] + " \xB7 " : "") + "DeepSeek \xB7 " + output.model + " \xB7 " + output.summary));
           for (const file2 of output.artifacts) {
-            const detail = node("details", "", "agent-artifact");
+            const detail2 = node("details", "", "agent-artifact");
             const pre = node("pre", file2.content);
             const preHScroll = createNeuHScroll(pre, file2.path + " \u6A2A\u5411\u4F4D\u7F6E\u6ED1\u5757");
-            detail.append(
+            detail2.append(
               node("summary", file2.path),
               pre,
               preHScroll.wrap,
               button("\u4E0B\u8F7D\u6587\u4EF6", () => download(file2.path.split("/").at(-1), file2.content, "text/plain;charset=utf-8"))
             );
-            detail.addEventListener("toggle", () => {
-              if (detail.open) requestAnimationFrame(preHScroll.sync);
+            detail2.addEventListener("toggle", () => {
+              if (detail2.open) requestAnimationFrame(preHScroll.sync);
             });
-            outputBox.append(detail);
+            outputBox.append(detail2);
           }
           card.append(outputBox);
         }
@@ -1810,7 +2568,7 @@
                 const evidence = note.value.trim() || (action === "complete" && output && task.role !== "\u6D4B\u8BD5" ? "\u5DF2\u786E\u8BA4 " + output.artifacts.map((file2) => file2.path).join("\u3001") : "");
                 runtime[task.id] = transition(task.id, action, evidence, runtime, arrangement2);
                 log(task.id, actionLabels[action], evidence);
-                if (action === "ask" || action === "answer") recordEvent({
+                if (action === "ask" || action === "answer") recordEvent2({
                   event_type: EVENT_TYPES.HUMAN_INTERVENTION,
                   entity_ref: task.id,
                   t_id: task.id,
@@ -1853,7 +2611,7 @@
                   note.value.trim() + "\u3002\u9700\u91CD\u65B0\u9A8C\u8BC1\uFF1A" + update.affected.join("\u3001"),
                   { rollbackTarget: id, affected: update.affected }
                 );
-                recordEvent({
+                recordEvent2({
                   event_type: EVENT_TYPES.HUMAN_INTERVENTION,
                   entity_ref: id,
                   t_id: id,
@@ -1875,7 +2633,7 @@
             const showImpact = () => {
               rollback.disabled = !targets.value;
               impact.textContent = targets.value ? "\u4FEE\u590D " + targets.value + " \u540E\u91CD\u65B0\u9A8C\u8BC1 " + rollbackScope(targets.value, arrangement2).join("\u3001") + "\u3002" : "\u9009\u5B9A\u5B9E\u73B0\u4EFB\u52A1\u540E\u53EF\u9884\u89C8\u5F71\u54CD\u8303\u56F4\u3002";
-              if (targets.value) recordEvent({
+              if (targets.value) recordEvent2({
                 event_type: EVENT_TYPES.ROLLBACK_PREVIEW,
                 entity_ref: targets.value,
                 t_id: targets.value,
@@ -1887,7 +2645,7 @@
               });
             };
             targets.addEventListener("change", () => {
-              if (targets.value) recordEvent({
+              if (targets.value) recordEvent2({
                 event_type: EVENT_TYPES.ROLLBACK_TARGET_SELECTED,
                 entity_ref: targets.value,
                 t_id: targets.value,
@@ -1906,12 +2664,12 @@
           if (agentErrors.has(task.id)) error.textContent = agentErrors.get(task.id);
           card.append(label, actions, error);
         }
-        const list = node("ul", "", "execution-history");
-        for (const item of runtime[task.id]?.notes || []) list.append(node(
+        const list2 = node("ul", "", "execution-history");
+        for (const item of runtime[task.id]?.notes || []) list2.append(node(
           "li",
           new Date(item.time).toLocaleTimeString("zh-CN") + " \xB7 " + historyText(item)
         ));
-        if (list.childElementCount) card.append(list);
+        if (list2.childElementCount) card.append(list2);
         container.append(card);
       });
       prevExecStates = new Map(taskEntries.map((e) => [e.task.id, e.state]));
@@ -2034,55 +2792,55 @@
     if (task.role === "\u6D4B\u8BD5") return "\u6D4B\u8BD5";
     return isImplementation(task) ? "\u7F16\u7801" : "\u8BBE\u8BA1\u4E0E\u5951\u7EA6";
   }
-  function check(condition, message) {
+  function check2(condition, message) {
     if (!condition) throw new Error(message);
   }
   function present(value) {
     return typeof value === "string" && Boolean(value.trim());
   }
   function validate(plan) {
-    check(present(plan?.project), "\u7F3A\u5C11\u9879\u76EE\u540D\u79F0");
-    check(Array.isArray(plan.requirements) && plan.requirements.length > 0, "\u7F3A\u5C11\u9700\u6C42");
-    check(Array.isArray(plan.tasks) && plan.tasks.length >= 2 && plan.tasks.length <= 40, "\u4EFB\u52A1\u6570\u91CF\u5E94\u5728 2 \u81F3 40 \u4E4B\u95F4");
+    check2(present(plan?.project), "\u7F3A\u5C11\u9879\u76EE\u540D\u79F0");
+    check2(Array.isArray(plan.requirements) && plan.requirements.length > 0, "\u7F3A\u5C11\u9700\u6C42");
+    check2(Array.isArray(plan.tasks) && plan.tasks.length >= 2 && plan.tasks.length <= 40, "\u4EFB\u52A1\u6570\u91CF\u5E94\u5728 2 \u81F3 40 \u4E4B\u95F4");
     const requirements = /* @__PURE__ */ new Set();
     for (const req of plan.requirements) {
-      check(/^R\d+$/.test(req.id) && !requirements.has(req.id) && present(req.text) && present(req.acceptance), "\u9700\u6C42\u7F16\u53F7\u91CD\u590D\u3001\u65E0\u6548\u6216\u7F3A\u5C11\u9A8C\u6536\u6807\u51C6");
+      check2(/^R\d+$/.test(req.id) && !requirements.has(req.id) && present(req.text) && present(req.acceptance), "\u9700\u6C42\u7F16\u53F7\u91CD\u590D\u3001\u65E0\u6548\u6216\u7F3A\u5C11\u9A8C\u6536\u6807\u51C6");
       requirements.add(req.id);
     }
     const tasksById = /* @__PURE__ */ new Map();
     const covered = /* @__PURE__ */ new Set();
     const tested = /* @__PURE__ */ new Set();
     for (const task of plan.tasks) {
-      check(/^T\d+$/.test(task.id) && !tasksById.has(task.id), "\u4EFB\u52A1\u7F16\u53F7\u91CD\u590D\u6216\u65E0\u6548");
-      check(present(task.title) && present(task.acceptance) && roles2.includes(task.role), task.id + " \u7F3A\u5C11\u4EFB\u52A1\u540D\u79F0\u3001\u89D2\u8272\u6216\u9A8C\u6536\u6807\u51C6");
-      check(Array.isArray(task.requirements) && task.requirements.length > 0 && task.requirements.every((id) => requirements.has(id)), task.id + " \u5F15\u7528\u4E86\u672A\u77E5\u9700\u6C42");
+      check2(/^T\d+$/.test(task.id) && !tasksById.has(task.id), "\u4EFB\u52A1\u7F16\u53F7\u91CD\u590D\u6216\u65E0\u6548");
+      check2(present(task.title) && present(task.acceptance) && roles2.includes(task.role), task.id + " \u7F3A\u5C11\u4EFB\u52A1\u540D\u79F0\u3001\u89D2\u8272\u6216\u9A8C\u6536\u6807\u51C6");
+      check2(Array.isArray(task.requirements) && task.requirements.length > 0 && task.requirements.every((id) => requirements.has(id)), task.id + " \u5F15\u7528\u4E86\u672A\u77E5\u9700\u6C42");
       for (const id of task.requirements) {
         if (task.role === "\u6D4B\u8BD5") tested.add(id);
         else covered.add(id);
       }
-      check(Array.isArray(task.inputs) && task.inputs.every(present) && present(task.output), task.id + " \u7684\u8F93\u5165\u6216\u4EA4\u4ED8\u7269\u65E0\u6548");
+      check2(Array.isArray(task.inputs) && task.inputs.every(present) && present(task.output), task.id + " \u7684\u8F93\u5165\u6216\u4EA4\u4ED8\u7269\u65E0\u6548");
       tasksById.set(task.id, task);
     }
     for (const task of plan.tasks) {
       if (task.review !== void 0 || task.role === "\u8BC4\u5BA1") {
         const target = tasksById.get(task.review?.target);
-        check(
+        check2(
           task.role === "\u8BC4\u5BA1" && isImplementation(target) && task.inputs.includes(target.output),
           task.id + " \u7684\u8BC4\u5BA1\u5FC5\u987B\u5173\u8054\u5BF9\u5E94\u7684\u7F16\u7801\u4EA4\u4ED8\u7269"
         );
       }
       if (task.test === void 0) continue;
       const { level, targets } = task.test ?? {};
-      check(task.role === "\u6D4B\u8BD5" && Object.hasOwn(testLevelLabels, level) && Array.isArray(targets) && new Set(targets).size === targets.length && targets.length >= (level === "integration" ? 2 : 1) && (level !== "unit" || targets.length === 1), task.id + " \u7684\u6D4B\u8BD5\u5C42\u6B21\u6216\u5B9E\u73B0\u76EE\u6807\u65E0\u6548");
-      check(targets.every((id) => {
+      check2(task.role === "\u6D4B\u8BD5" && Object.hasOwn(testLevelLabels, level) && Array.isArray(targets) && new Set(targets).size === targets.length && targets.length >= (level === "integration" ? 2 : 1) && (level !== "unit" || targets.length === 1), task.id + " \u7684\u6D4B\u8BD5\u5C42\u6B21\u6216\u5B9E\u73B0\u76EE\u6807\u65E0\u6548");
+      check2(targets.every((id) => {
         const target = tasksById.get(id);
         return isImplementation(target) && task.inputs.includes(target.output);
       }), task.id + " \u5FC5\u987B\u4F9D\u8D56\u5176\u6D4B\u8BD5\u76EE\u6807\u7684\u5B9E\u73B0\u4EA4\u4ED8\u7269");
       if (task.test.cases !== void 0) {
-        check(Array.isArray(task.test.cases) && task.test.cases.length > 0 && new Set(task.test.cases).size === task.test.cases.length && task.test.cases.every((id) => /^TC[1-9]\d*$/.test(id)), task.id + " \u7684\u6D4B\u8BD5\u7528\u4F8B\u7F16\u53F7\u65E0\u6548");
+        check2(Array.isArray(task.test.cases) && task.test.cases.length > 0 && new Set(task.test.cases).size === task.test.cases.length && task.test.cases.every((id) => /^TC[1-9]\d*$/.test(id)), task.id + " \u7684\u6D4B\u8BD5\u7528\u4F8B\u7F16\u53F7\u65E0\u6548");
       }
     }
-    check([...requirements].every((id) => covered.has(id) && tested.has(id)), "\u6BCF\u6761\u9700\u6C42\u90FD\u5E94\u6709\u975E\u6D4B\u8BD5\u4EFB\u52A1\u548C\u6D4B\u8BD5\u4EFB\u52A1\u8986\u76D6");
+    check2([...requirements].every((id) => covered.has(id) && tested.has(id)), "\u6BCF\u6761\u9700\u6C42\u90FD\u5E94\u6709\u975E\u6D4B\u8BD5\u4EFB\u52A1\u548C\u6D4B\u8BD5\u4EFB\u52A1\u8986\u76D6");
   }
   function downstreamPriority(plan, dependencies) {
     const children = new Map(plan.tasks.map((task) => [task.id, []]));
@@ -2101,53 +2859,53 @@
   }
   function validateArrangement(plan, arrangement2) {
     const tasks = new Map(plan.tasks.map((task) => [task.id, task]));
-    check(
+    check2(
       Number.isInteger(arrangement2?.capacity) && arrangement2.capacity >= 1 && arrangement2.capacity <= 8,
       "\u6267\u884C\u6279\u6B21\u7684\u5E76\u884C\u4E0A\u9650\u65E0\u6548"
     );
-    check(Array.isArray(arrangement2.rounds) && arrangement2.rounds.length > 0, "\u7F3A\u5C11\u6267\u884C\u6279\u6B21");
+    check2(Array.isArray(arrangement2.rounds) && arrangement2.rounds.length > 0, "\u7F3A\u5C11\u6267\u884C\u6279\u6B21");
     const batchOf = /* @__PURE__ */ new Map();
     arrangement2.rounds.forEach((batch, index) => {
-      check(
+      check2(
         Array.isArray(batch) && batch.length > 0 && batch.length <= arrangement2.capacity,
         "\u7B2C " + (index + 1) + " \u6279\u4E3A\u7A7A\u6216\u8D85\u8FC7\u5E76\u884C\u4E0A\u9650"
       );
       for (const id of batch) {
-        check(tasks.has(id) && !batchOf.has(id), "\u6279\u6B21\u4E2D\u7684\u4EFB\u52A1\u7F16\u53F7\u91CD\u590D\u6216\u65E0\u6548\uFF1A" + id);
+        check2(tasks.has(id) && !batchOf.has(id), "\u6279\u6B21\u4E2D\u7684\u4EFB\u52A1\u7F16\u53F7\u91CD\u590D\u6216\u65E0\u6548\uFF1A" + id);
         batchOf.set(id, index);
       }
     });
-    check(batchOf.size === tasks.size, "\u6709\u4EFB\u52A1\u672A\u8FDB\u5165\u6267\u884C\u6279\u6B21");
+    check2(batchOf.size === tasks.size, "\u6709\u4EFB\u52A1\u672A\u8FDB\u5165\u6267\u884C\u6279\u6B21");
     const dependencies = arrangement2.dependencies;
-    check(dependencies && typeof dependencies === "object" && !Array.isArray(dependencies), "\u7F3A\u5C11\u4EFB\u52A1\u4F9D\u8D56");
+    check2(dependencies && typeof dependencies === "object" && !Array.isArray(dependencies), "\u7F3A\u5C11\u4EFB\u52A1\u4F9D\u8D56");
     for (const task of plan.tasks) {
       const parents = dependencies[task.id];
-      check(
+      check2(
         Array.isArray(parents) && new Set(parents).size === parents.length,
         task.id + " \u7684\u524D\u7F6E\u4EFB\u52A1\u91CD\u590D\u6216\u65E0\u6548"
       );
-      check(parents.every((id) => tasks.has(id) && id !== task.id), task.id + " \u5F15\u7528\u4E86\u65E0\u6548\u6216\u81EA\u8EAB\u7684\u524D\u7F6E\u4EFB\u52A1");
-      check(parents.every((id) => batchOf.get(id) < batchOf.get(task.id)), task.id + " \u7684\u524D\u7F6E\u4EFB\u52A1\u4E0D\u5728\u66F4\u65E9\u7684\u6279\u6B21");
+      check2(parents.every((id) => tasks.has(id) && id !== task.id), task.id + " \u5F15\u7528\u4E86\u65E0\u6548\u6216\u81EA\u8EAB\u7684\u524D\u7F6E\u4EFB\u52A1");
+      check2(parents.every((id) => batchOf.get(id) < batchOf.get(task.id)), task.id + " \u7684\u524D\u7F6E\u4EFB\u52A1\u4E0D\u5728\u66F4\u65E9\u7684\u6279\u6B21");
     }
-    check(Object.keys(dependencies).length === tasks.size, "\u4EFB\u52A1\u4F9D\u8D56\u4E0E\u4EFB\u52A1\u6E05\u5355\u4E0D\u4E00\u81F4");
-    check(Array.isArray(arrangement2.edges), "\u7F3A\u5C11\u4EA4\u4ED8\u8FB9");
+    check2(Object.keys(dependencies).length === tasks.size, "\u4EFB\u52A1\u4F9D\u8D56\u4E0E\u4EFB\u52A1\u6E05\u5355\u4E0D\u4E00\u81F4");
+    check2(Array.isArray(arrangement2.edges), "\u7F3A\u5C11\u4EA4\u4ED8\u8FB9");
     const covered = /* @__PURE__ */ new Set();
     for (const edge of arrangement2.edges) {
-      check(tasks.has(edge?.from) && tasks.has(edge?.to) && present(edge.artifact) && dependencies[edge.to].includes(edge.from), "\u4EA4\u4ED8\u8FB9\u4E0E\u4EFB\u52A1\u4F9D\u8D56\u4E0D\u4E00\u81F4");
+      check2(tasks.has(edge?.from) && tasks.has(edge?.to) && present(edge.artifact) && dependencies[edge.to].includes(edge.from), "\u4EA4\u4ED8\u8FB9\u4E0E\u4EFB\u52A1\u4F9D\u8D56\u4E0D\u4E00\u81F4");
       covered.add(edge.from + ">" + edge.to);
     }
     for (const task of plan.tasks) {
       for (const parent of dependencies[task.id]) {
-        check(covered.has(parent + ">" + task.id), "\u524D\u7F6E\u4EFB\u52A1\u7F3A\u5C11\u4EA4\u4ED8\u8FB9\uFF1A" + parent + " \u2192 " + task.id);
+        check2(covered.has(parent + ">" + task.id), "\u524D\u7F6E\u4EFB\u52A1\u7F3A\u5C11\u4EA4\u4ED8\u8FB9\uFF1A" + parent + " \u2192 " + task.id);
       }
     }
   }
   function schedule(plan, capacity2) {
-    check(Number.isInteger(capacity2) && capacity2 >= 1 && capacity2 <= 8, "\u5E76\u884C\u4E0A\u9650\u987B\u5728 1 \u81F3 8 \u4E4B\u95F4");
+    check2(Number.isInteger(capacity2) && capacity2 >= 1 && capacity2 <= 8, "\u5E76\u884C\u4E0A\u9650\u987B\u5728 1 \u81F3 8 \u4E4B\u95F4");
     validate(plan);
     const producers = /* @__PURE__ */ new Map();
     for (const task of plan.tasks) {
-      check(!producers.has(task.output), "\u4EA4\u4ED8\u7269\u6709\u591A\u4E2A\u751F\u4EA7\u4EFB\u52A1\uFF1A" + task.output);
+      check2(!producers.has(task.output), "\u4EA4\u4ED8\u7269\u6709\u591A\u4E2A\u751F\u4EA7\u4EFB\u52A1\uFF1A" + task.output);
       producers.set(task.output, task.id);
     }
     const dependencies = {};
@@ -2164,8 +2922,8 @@
       const parents = /* @__PURE__ */ new Map();
       for (const input of inputs) {
         const from = producers.get(input);
-        check(from, task.id + " \u7684\u8F93\u5165\u7F3A\u5C11\u751F\u4EA7\u4EFB\u52A1\uFF1A" + input);
-        check(from !== task.id, task.id + " \u4F9D\u8D56\u81EA\u5DF1\u7684\u4EA4\u4ED8\u7269");
+        check2(from, task.id + " \u7684\u8F93\u5165\u7F3A\u5C11\u751F\u4EA7\u4EFB\u52A1\uFF1A" + input);
+        check2(from !== task.id, task.id + " \u4F9D\u8D56\u81EA\u5DF1\u7684\u4EA4\u4ED8\u7269");
         if (!parents.has(from)) parents.set(from, input);
       }
       artifacts.set(task.id, parents);
@@ -2177,7 +2935,7 @@
     const rounds = [];
     while (completed.size < plan.tasks.length) {
       const ready = plan.tasks.filter((task) => !completed.has(task.id) && dependencies[task.id].every((id) => completed.has(id))).map((task) => task.id).sort(priority);
-      check(ready.length > 0, "\u68C0\u6D4B\u5230\u5FAA\u73AF\u4F9D\u8D56\uFF0C\u5269\u4F59\u4EFB\u52A1\uFF1A" + plan.tasks.filter((task) => !completed.has(task.id)).map((task) => task.id).join("\u3001"));
+      check2(ready.length > 0, "\u68C0\u6D4B\u5230\u5FAA\u73AF\u4F9D\u8D56\uFF0C\u5269\u4F59\u4EFB\u52A1\uFF1A" + plan.tasks.filter((task) => !completed.has(task.id)).map((task) => task.id).join("\u3001"));
       const batch = ready.slice(0, capacity2);
       rounds.push(batch);
       for (const id of batch) completed.add(id);
@@ -2185,7 +2943,7 @@
     const arrangement2 = { capacity: capacity2, rounds, dependencies, edges };
     validateArrangement(plan, arrangement2);
     for (const task of plan.tasks) registerTaskMeta(task.id, task);
-    recordEvent({
+    recordEvent2({
       event_type: EVENT_TYPES.BATCH_PLANNED,
       batch_ids: rounds.map((_, index) => "B" + (index + 1)),
       evidence_ref: "arrangement.rounds",
@@ -2195,17 +2953,17 @@
   }
 
   // pipeline.mjs
-  function check2(condition, message) {
+  function check3(condition, message) {
     if (!condition) throw new Error(message);
   }
   function text(value, limit = 500) {
     return typeof value === "string" && value.trim() && value.length <= limit;
   }
-  function entries(list, prefix, label, limit = 12) {
-    check2(Array.isArray(list) && list.length > 0 && list.length <= limit, label + "\u9700\u8981 1 \u81F3 " + limit + " \u4E2A\u6761\u76EE");
+  function entries(list2, prefix, label, limit = 12) {
+    check3(Array.isArray(list2) && list2.length > 0 && list2.length <= limit, label + "\u9700\u8981 1 \u81F3 " + limit + " \u4E2A\u6761\u76EE");
     const ids = /* @__PURE__ */ new Set();
-    for (const item of list) {
-      check2(typeof item?.id === "string" && new RegExp("^" + prefix + "[1-9]\\d*$").test(item.id) && !ids.has(item.id), label + "\u6761\u76EE\u7F16\u53F7\u65E0\u6548\u6216\u91CD\u590D");
+    for (const item of list2) {
+      check3(typeof item?.id === "string" && new RegExp("^" + prefix + "[1-9]\\d*$").test(item.id) && !ids.has(item.id), label + "\u6761\u76EE\u7F16\u53F7\u65E0\u6548\u6216\u91CD\u590D");
       ids.add(item.id);
     }
     return ids;
@@ -2214,50 +2972,50 @@
     return Array.isArray(ids) && ids.length > 0 && new Set(ids).size === ids.length && ids.every((id) => available.has(id));
   }
   function validateRequirements(document2) {
-    check2(text(document2?.project, 120) && text(document2.goal) && text(document2.scope), "\u9700\u6C42\u89C4\u683C\u7F3A\u5C11\u9879\u76EE\u540D\u79F0\u3001\u76EE\u6807\u6216\u8303\u56F4");
+    check3(text(document2?.project, 120) && text(document2.goal) && text(document2.scope), "\u9700\u6C42\u89C4\u683C\u7F3A\u5C11\u9879\u76EE\u540D\u79F0\u3001\u76EE\u6807\u6216\u8303\u56F4");
     entries(document2.requirements, "R", "\u9700\u6C42\u89C4\u683C");
     for (const req of document2.requirements) {
-      check2(text(req.text) && text(req.acceptance), req.id + " \u7F3A\u5C11\u9700\u6C42\u63CF\u8FF0\u6216\u53EF\u9A8C\u8BC1\u7684\u9A8C\u6536\u6761\u4EF6");
+      check3(text(req.text) && text(req.acceptance), req.id + " \u7F3A\u5C11\u9700\u6C42\u63CF\u8FF0\u6216\u53EF\u9A8C\u8BC1\u7684\u9A8C\u6536\u6761\u4EF6");
     }
   }
   function validateDesign(design, requirements) {
     validateRequirements(requirements);
-    check2(text(design?.summary, 1e3), "\u8BBE\u8BA1\u89C4\u683C\u7F3A\u5C11\u603B\u4F53\u8BBE\u8BA1");
+    check3(text(design?.summary, 1e3), "\u8BBE\u8BA1\u89C4\u683C\u7F3A\u5C11\u603B\u4F53\u8BBE\u8BA1");
     entries(design.components, "D", "\u8BBE\u8BA1\u89C4\u683C");
     const known = new Set(requirements.requirements.map((req) => req.id));
     const covered = /* @__PURE__ */ new Set();
     for (const part of design.components) {
-      check2(
+      check3(
         text(part.title, 120) && text(part.design, 800) && text(part.contract, 600),
         part.id + " \u7F3A\u5C11\u6A21\u5757\u540D\u79F0\u3001\u5B9E\u73B0\u8BBE\u8BA1\u6216\u63A5\u53E3\u4E0E\u6570\u636E\u7EA6\u5B9A"
       );
-      check2(references(part.requirements, known), part.id + " \u5F15\u7528\u4E86\u4E0D\u5B58\u5728\u6216\u91CD\u590D\u7684\u9700\u6C42\u7F16\u53F7");
+      check3(references(part.requirements, known), part.id + " \u5F15\u7528\u4E86\u4E0D\u5B58\u5728\u6216\u91CD\u590D\u7684\u9700\u6C42\u7F16\u53F7");
       for (const id of part.requirements) covered.add(id);
     }
-    check2(covered.size === known.size, "\u5B58\u5728\u5C1A\u672A\u5173\u8054\u8BBE\u8BA1\u6A21\u5757\u7684\u9700\u6C42");
+    check3(covered.size === known.size, "\u5B58\u5728\u5C1A\u672A\u5173\u8054\u8BBE\u8BA1\u6A21\u5757\u7684\u9700\u6C42");
   }
   function validateTaskLinks(plan, design) {
     const components = new Map(design.components.map((part) => [part.id, part]));
     const development = /* @__PURE__ */ new Set();
     const tests = /* @__PURE__ */ new Set();
     for (const task of plan.tasks) {
-      check2(references(task.designs, components), task.id + " \u9700\u8981\u5173\u8054\u6709\u6548\u7684\u8BBE\u8BA1\u7F16\u53F7");
+      check3(references(task.designs, components), task.id + " \u9700\u8981\u5173\u8054\u6709\u6548\u7684\u8BBE\u8BA1\u7F16\u53F7");
       const implied = new Set(task.designs.flatMap((id) => components.get(id).requirements));
-      check2(task.requirements.every((id) => implied.has(id)), task.id + " \u7684\u9700\u6C42\u7F16\u53F7\u8D85\u51FA\u5173\u8054\u8BBE\u8BA1\u8986\u76D6\u7684\u8303\u56F4");
-      check2(
+      check3(task.requirements.every((id) => implied.has(id)), task.id + " \u7684\u9700\u6C42\u7F16\u53F7\u8D85\u51FA\u5173\u8054\u8BBE\u8BA1\u8986\u76D6\u7684\u8303\u56F4");
+      check3(
         task.designs.every((id) => components.get(id).requirements.some((req) => task.requirements.includes(req))),
         task.id + " \u7684\u5173\u8054\u8BBE\u8BA1\u548C\u9700\u6C42\u9700\u8981\u6709\u4EA4\u96C6"
       );
       const target = task.role === "\u6D4B\u8BD5" ? tests : development;
       for (const id of task.designs) target.add(id);
     }
-    check2(
+    check3(
       development.size === components.size && tests.size === components.size,
       "\u6BCF\u9879\u8BBE\u8BA1\u90FD\u9700\u8981\u5F00\u53D1\u4EFB\u52A1\u548C\u9A8C\u6536\u6D4B\u8BD5"
     );
   }
   function validateTestPlan(value, design, plan) {
-    check2(text(value?.strategy, 1e3), "\u6D4B\u8BD5\u65B9\u6848\u7F3A\u5C11\u8303\u56F4\u4E0E\u65B9\u6CD5");
+    check3(text(value?.strategy, 1e3), "\u6D4B\u8BD5\u65B9\u6848\u7F3A\u5C11\u8303\u56F4\u4E0E\u65B9\u6CD5");
     entries(value.cases, "TC", "\u6D4B\u8BD5\u65B9\u6848", 48);
     const designById = new Map((design?.components ?? []).map((part) => [part.id, part]));
     const testers = new Map(plan.tasks.filter((task) => task.role === "\u6D4B\u8BD5").map((task) => [task.id, task]));
@@ -2267,16 +3025,16 @@
     for (const test of value.cases) {
       const task = testers.get(test.task);
       const parts = test.designs ?? (test.design ? [test.design] : []);
-      check2(
+      check3(
         task && (design ? references(parts, designById) && parts[0] === test.design && parts.every((id) => task.designs.includes(id)) : !parts.length && test.design === void 0),
         test.id + " \u7684\u8BBE\u8BA1\u7F16\u53F7\u4E0E\u6D4B\u8BD5\u4EFB\u52A1\u4E0D\u5339\u914D"
       );
       const applicable = new Set(parts.flatMap((id) => designById.get(id).requirements));
-      check2(
+      check3(
         references(test.requirements, new Set(task.requirements.filter((id) => !design || applicable.has(id)))) && parts.every((id) => designById.get(id).requirements.some((req) => test.requirements.includes(req))),
         test.id + " \u5F15\u7528\u4E86\u4E0E\u8BBE\u8BA1\u6216\u6D4B\u8BD5\u4EFB\u52A1\u65E0\u5173\u7684\u9700\u6C42"
       );
-      check2(
+      check3(
         text(test.title, 120) && text(test.setup) && text(test.expected) && Array.isArray(test.steps) && test.steps.length > 0 && test.steps.length <= 10 && test.steps.every((step) => text(step, 300)),
         test.id + " \u7F3A\u5C11\u6807\u9898\u3001\u524D\u7F6E\u6761\u4EF6\u3001\u53EF\u6267\u884C\u6B65\u9AA4\u6216\u9884\u671F\u7ED3\u679C"
       );
@@ -2284,8 +3042,8 @@
       parts.forEach((id) => coveredDesigns.add(id));
       coveredTasks.add(task.id);
     }
-    check2(plan.requirements.every((req) => coveredRequirements.has(req.id)), "\u5B58\u5728\u672A\u88AB\u7528\u4F8B\u8986\u76D6\u7684\u9700\u6C42");
-    check2(
+    check3(plan.requirements.every((req) => coveredRequirements.has(req.id)), "\u5B58\u5728\u672A\u88AB\u7528\u4F8B\u8986\u76D6\u7684\u9700\u6C42");
+    check3(
       coveredDesigns.size === designById.size && coveredTasks.size === testers.size,
       "\u6BCF\u9879\u8BBE\u8BA1\u53CA\u6D4B\u8BD5\u4EFB\u52A1\u90FD\u9700\u8981\u5173\u8054\u6D4B\u8BD5\u7528\u4F8B"
     );
@@ -2293,12 +3051,12 @@
       if (!task.test?.cases) continue;
       const cases = value.cases.filter((test) => test.task === task.id);
       const ids = cases.map((test) => test.id);
-      check2(
+      check3(
         ids.length === task.test.cases.length && task.test.cases.every((id) => ids.includes(id)),
         task.id + " \u7684\u7528\u4F8B\u6E05\u5355\u4E0E\u6D4B\u8BD5\u65B9\u6848\u4E0D\u4E00\u81F4"
       );
       const covered = new Set(cases.flatMap((test) => test.requirements));
-      check2(task.requirements.every((id) => covered.has(id)), task.id + " \u7684\u7528\u4F8B\u672A\u8986\u76D6\u4EFB\u52A1\u7684\u5168\u90E8\u9700\u6C42");
+      check3(task.requirements.every((id) => covered.has(id)), task.id + " \u7684\u7528\u4F8B\u672A\u8986\u76D6\u4EFB\u52A1\u7684\u5168\u90E8\u9700\u6C42");
     }
   }
   function designMarkdown(requirements, design) {
@@ -2619,7 +3377,7 @@
     if (!chip || !slot) return;
     if (!result || !arrangement) {
       chip.textContent = "\u7B49\u5F85\u8FD0\u884C";
-      slot.replaceChildren(element("p", "\u8FD0\u884C\u5DE5\u4F5C\u6D41\u6216\u5BFC\u5165\u7ED3\u679C\u540E\uFF0C\u5C06\u5728\u6B64\u5C55\u793A\u6700\u957F\u4F9D\u8D56\u5173\u952E\u94FE\u4E0E\u9700\u6C42\u8986\u76D6\u8FFD\u6EAF\u3002", "inspector-tip"));
+      slot.replaceChildren(element2("p", "\u8FD0\u884C\u5DE5\u4F5C\u6D41\u6216\u5BFC\u5165\u7ED3\u679C\u540E\uFF0C\u5C06\u5728\u6B64\u5C55\u793A\u6700\u957F\u4F9D\u8D56\u5173\u952E\u94FE\u4E0E\u9700\u6C42\u8986\u76D6\u8FFD\u6EAF\u3002", "inspector-tip"));
       return;
     }
     const depths = taskDepths(arrangement.dependencies);
@@ -2629,11 +3387,11 @@
     chip.textContent = chainBatches.size + " \u6279\u6B21\u6700\u957F\u94FE";
     const nodes = [];
     if (chain.length) {
-      const chainBar = element("div", "", "rail-overview-chain");
+      const chainBar = element2("div", "", "rail-overview-chain");
       chainBar.setAttribute("aria-label", "\u5173\u952E\u8DEF\u5F84\u8282\u70B9\u94FE");
       chain.forEach((id, idx) => {
-        if (idx > 0) chainBar.append(element("span", "\u203A", "rail-chain-chev"));
-        const btn = element("button", id, "rail-chain-btn");
+        if (idx > 0) chainBar.append(element2("span", "\u203A", "rail-chain-chev"));
+        const btn = element2("button", id, "rail-chain-btn");
         btn.type = "button";
         if (runtime[id]?.status === "failed") btn.classList.add("is-failed");
         btn.title = "\u5728\u4F9D\u8D56\u56FE\u4E2D\u67E5\u770B " + id;
@@ -2642,13 +3400,13 @@
       });
       nodes.push(chainBar);
     }
-    const reqList = element("div", "", "rail-req-list");
+    const reqList = element2("div", "", "rail-req-list");
     for (const req of result.plan.requirements) {
       const linked = result.plan.tasks.filter((t) => t.requirements.includes(req.id)).map((t) => t.id);
-      const box = element("div", "", "rail-req-item");
+      const box = element2("div", "", "rail-req-item");
       const summary = req.text.length > 26 ? req.text.slice(0, 26) + "\u2026" : req.text;
       box.append(
-        element("strong", req.id + " \xB7 " + summary),
+        element2("strong", req.id + " \xB7 " + summary),
         document.createTextNode(" \xB7 \u8986\u76D6 " + (linked.join("\u3001") || "\u6682\u65E0"))
       );
       reqList.append(box);
@@ -2657,19 +3415,19 @@
     slot.replaceChildren(...nodes);
   }
   function renderRailActivity(events = []) {
-    const list = byId("rail-activity-list");
+    const list2 = byId("rail-activity-list");
     const tip = byId("rail-activity-tip");
-    if (!list) return;
+    if (!list2) return;
     const recent = events.slice(-4).reverse();
     if (!recent.length) {
-      list.replaceChildren();
+      list2.replaceChildren();
       if (tip) tip.hidden = false;
       return;
     }
-    list.replaceChildren(...recent.map((event) => {
-      const li = element("li");
-      const time = element("time", new Date(event.time).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }));
-      const title = element("strong", [event.stage, event.agent, event.status].filter(Boolean).join(" \xB7 "));
+    list2.replaceChildren(...recent.map((event) => {
+      const li = element2("li");
+      const time = element2("time", new Date(event.time).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }));
+      const title = element2("strong", [event.stage, event.agent, event.status].filter(Boolean).join(" \xB7 "));
       const msg = document.createTextNode(" \xB7 " + event.message);
       li.append(time, title, msg);
       return li;
@@ -2685,11 +3443,11 @@
     if (inspectingId && active === "graph" && floating) {
       heading.textContent = "\u8282\u70B9\u68C0\u89C6\u72B6\u6001";
       chip.textContent = "\u5DF2\u60AC\u6D6E\u5C55\u5F00";
-      const note = element("div", "", "inspector-tip");
+      const note = element2("div", "", "inspector-tip");
       note.style.marginTop = "0";
       note.append(
         document.createTextNode("\u5F53\u524D\u6B63\u5728\u4F9D\u8D56\u56FE\u8282\u70B9\u65C1\u60AC\u6D6E\u68C0\u89C6 "),
-        element("strong", title || inspectingId),
+        element2("strong", title || inspectingId),
         document.createTextNode("\uFF1B\u53EF\u62D6\u52A8\u60AC\u6D6E\u7A97\uFF0C\u70B9\u51FB\u53F3\u4E0A\u89D2 \xD7 \u5373\u53EF\u81EA\u52A8\u8D34\u56DE\u6B64\u5904\u663E\u793A\u3002")
       );
       inspectorSlot.replaceChildren(note);
@@ -2700,7 +3458,7 @@
       chip.textContent = "\u5DF2\u8D34\u56DE\u53F3\u4E0B";
       const nodes = [inspectorEl];
       if (onReopen) {
-        const reopenBtn = element("button", "\u5728\u8282\u70B9\u65C1\u547C\u51FA\u5BBD\u5E45\u60AC\u6D6E\u7A97 \u2197", "dock-popout-btn");
+        const reopenBtn = element2("button", "\u5728\u8282\u70B9\u65C1\u547C\u51FA\u5BBD\u5E45\u60AC\u6D6E\u7A97 \u2197", "dock-popout-btn");
         reopenBtn.type = "button";
         reopenBtn.addEventListener("click", onReopen);
         nodes.push(reopenBtn);
@@ -2725,7 +3483,7 @@
     isBusy: () => busy,
     setBusy: lock,
     renderCases: taskCases,
-    openPlan: () => selectWorkspace(false, true),
+    openPlan: () => selectWorkspace("plan", true),
     refreshExecution: () => {
       if (result && active === "execution") render();
     },
@@ -2744,22 +3502,29 @@
     syncTabIndicator();
     clampFloatingInspector();
   });
-  function selectWorkspace(discussion, focus = false) {
-    if (discussion) {
+  var workspacePanels = {
+    plan: byId("workspace"),
+    discussion: byId("discussion-panel"),
+    router: byId("router-panel")
+  };
+  function selectWorkspace(name, focus = false) {
+    if (name !== "plan") {
       stopGraphMotion?.();
       stopGraphMotion = void 0;
       hideFloatingInspector();
     }
-    byId("workspace").hidden = discussion;
-    byId("discussion-panel").hidden = !discussion;
-    byId("workspace-plan").setAttribute("aria-pressed", String(!discussion));
-    byId("workspace-discussion").setAttribute("aria-pressed", String(discussion));
+    for (const [key, panel] of Object.entries(workspacePanels)) {
+      panel.hidden = key !== name;
+      byId("workspace-" + key).setAttribute("aria-pressed", String(key === name));
+    }
+    byId("mast-actions").hidden = name === "router";
+    routerPanel.setOpen(name === "router");
     syncPillThumb(wsNav);
-    if (!discussion) {
+    if (name === "plan") {
       syncPillThumb(tabBar);
       if (result && active === "graph") render();
     }
-    if (focus) byId(discussion ? "workspace-discussion" : "workspace-plan").focus();
+    if (focus) byId("workspace-" + name).focus();
   }
   function updateInputSummary() {
     const summary = byId("input-summary");
@@ -2785,15 +3550,16 @@
     updateInputSummary();
     requestAnimationFrame(() => syncTabIndicator());
   }
-  byId("workspace-plan").addEventListener("click", () => selectWorkspace(false));
-  byId("workspace-discussion").addEventListener("click", () => selectWorkspace(true));
+  for (const name of Object.keys(workspacePanels)) {
+    byId("workspace-" + name).addEventListener("click", () => selectWorkspace(name));
+  }
   byId("toggle-input").addEventListener("click", () => showInput(inputCollapsed));
   byId("toggle-chain")?.addEventListener("click", () => {
     chainExpanded = false;
     renderChain();
   });
   byId("open-activity").addEventListener("click", () => byId("activity-dialog").showModal());
-  function element(tag, content = "", className = "") {
+  function element2(tag, content = "", className = "") {
     const node2 = document.createElement(tag);
     node2.textContent = content;
     node2.className = className;
@@ -2977,8 +3743,8 @@
       return data;
     } catch (error) {
       if (!received) {
-        recordEvent({ event_type: EVENT_TYPES.STAGE_START, stage: endpoint, actor: "system" });
-        recordEvent({
+        recordEvent2({ event_type: EVENT_TYPES.STAGE_START, stage: endpoint, actor: "system" });
+        recordEvent2({
           event_type: EVENT_TYPES.STAGE_FAIL,
           stage: endpoint,
           actor: "system",
@@ -3166,7 +3932,7 @@
     render();
   }));
   byId("go-spec").addEventListener("click", () => {
-    selectWorkspace(false);
+    selectWorkspace("plan");
     if (pipeline?.design) {
       openChain("design");
       return;
@@ -3177,7 +3943,7 @@
   });
   function openResults(viewName) {
     active = viewName;
-    if (byId("workspace").hidden) selectWorkspace(false);
+    if (byId("workspace").hidden) selectWorkspace("plan");
     if (result) render();
     else if (!busy) {
       const showTasks = viewName === "tasks";
@@ -3212,12 +3978,12 @@
     byId("chain-content").focus({ preventScroll: true });
   }
   function designCard(part) {
-    const card = element("article", "", "chain-card");
+    const card = element2("article", "", "chain-card");
     card.append(
-      element("h4", part.id + " \xB7 " + part.title),
-      element("p", "\u5173\u8054\u9700\u6C42\uFF1A" + part.requirements.join("\u3001"), "hint"),
-      element("p", part.design),
-      element("p", "\u63A5\u53E3\u4E0E\u6570\u636E\u7EA6\u5B9A\uFF1A" + part.contract)
+      element2("h4", part.id + " \xB7 " + part.title),
+      element2("p", "\u5173\u8054\u9700\u6C42\uFF1A" + part.requirements.join("\u3001"), "hint"),
+      element2("p", part.design),
+      element2("p", "\u63A5\u53E3\u4E0E\u6570\u636E\u7EA6\u5B9A\uFF1A" + part.contract)
     );
     return card;
   }
@@ -3242,19 +4008,19 @@
       feedback: "\u7F16\u6392\u5668"
     };
     byId("chain-steps").replaceChildren(...steps.map(([id, label], index) => {
-      const step = element("button");
+      const step = element2("button");
       step.type = "button";
       step.disabled = !available[id];
       const isActive = chainExpanded && id === chainView;
       step.setAttribute("aria-pressed", String(isActive));
       step.setAttribute("aria-expanded", String(isActive));
       if (id === runningStage) step.classList.add("is-generating");
-      const head = element("span", "", "chain-step-head");
+      const head = element2("span", "", "chain-step-head");
       head.append(
-        element("span", "0" + (index + 1), "chain-step-num"),
-        element("span", id === runningStage ? "\u751F\u6210\u4E2D" : available[id] ? id === "idea" ? "\u539F\u59CB\u8F93\u5165" : "\u53EF\u67E5\u770B" : "\u5F85\u751F\u6210", "chain-step-state")
+        element2("span", "0" + (index + 1), "chain-step-num"),
+        element2("span", id === runningStage ? "\u751F\u6210\u4E2D" : available[id] ? id === "idea" ? "\u539F\u59CB\u8F93\u5165" : "\u53EF\u67E5\u770B" : "\u5F85\u751F\u6210", "chain-step-state")
       );
-      step.append(head, element("span", label), element("span", owners[id], "chain-owner"));
+      step.append(head, element2("span", label), element2("span", owners[id], "chain-owner"));
       step.addEventListener("click", () => openChain(id, true));
       return step;
     }));
@@ -3272,46 +4038,64 @@
     content.replaceChildren();
     content.scrollTop = 0;
     if (chainView === "schedule") {
-      content.append(element("p", "\u7F16\u7801\u3001\u5355\u5143\u6D4B\u8BD5\u3001\u8054\u8C03\u3001\u8BC4\u5BA1\u4E0E\u9A8C\u6536\u5DF2\u7EB3\u5165\u540C\u4E00\u4EFB\u52A1\u96C6\u3002", "hint"));
+      content.append(element2("p", "\u7F16\u7801\u3001\u5355\u5143\u6D4B\u8BD5\u3001\u8054\u8C03\u3001\u8BC4\u5BA1\u4E0E\u9A8C\u6536\u5DF2\u7EB3\u5165\u540C\u4E00\u4EFB\u52A1\u96C6\u3002", "hint"));
       return;
     }
     if (chainView === "idea") {
-      content.append(element("h3", "\u539F\u59CB\u4EA7\u54C1\u60F3\u6CD5"), element("p", spec.value || "\u8BF7\u5728\u5DE6\u4FA7\u586B\u5199\u4EA7\u54C1\u60F3\u6CD5\u3002", "chain-text"));
+      content.append(element2("h3", "\u539F\u59CB\u4EA7\u54C1\u60F3\u6CD5"), element2("p", spec.value || "\u8BF7\u5728\u5DE6\u4FA7\u586B\u5199\u4EA7\u54C1\u60F3\u6CD5\u3002", "chain-text"));
       return;
     }
     const { requirements, design } = pipeline;
     if (chainView === "requirements") {
       content.append(
-        element("h3", "\u4F5C\u4E1A\u4E00 \xB7 \u9700\u6C42\u89C4\u683C"),
-        element("p", "\u76EE\u6807\uFF1A" + requirements.goal),
-        element("p", "\u9879\u76EE\u8303\u56F4\uFF1A" + requirements.scope)
+        element2("h3", "\u4F5C\u4E1A\u4E00 \xB7 \u9700\u6C42\u89C4\u683C"),
+        element2("p", "\u76EE\u6807\uFF1A" + requirements.goal),
+        element2("p", "\u9879\u76EE\u8303\u56F4\uFF1A" + requirements.scope)
       );
       for (const req of requirements.requirements) {
-        const card = element("article", "", "chain-card");
-        card.append(element("h4", req.id + " \xB7 " + req.text), element("p", "\u9A8C\u6536\uFF1A" + req.acceptance));
+        const card = element2("article", "", "chain-card");
+        card.append(element2("h4", req.id + " \xB7 " + req.text), element2("p", "\u9A8C\u6536\uFF1A" + req.acceptance));
         content.append(card);
       }
       return;
     }
     if (chainView === "design") {
-      content.append(element("h3", "\u8BBE\u8BA1\u89C4\u683C \xB7 \u603B\u4F53\u8BBE\u8BA1\u4E0E\u6A21\u5757"), element("p", design.summary));
+      const handoff = element2("button", "\u8F6C\u5165 Router \u786E\u8BA4", "task-link");
+      handoff.type = "button";
+      handoff.addEventListener("click", () => {
+        selectWorkspace("router");
+        routerPanel.openDraft({
+          project: requirements.project,
+          summary: design.summary,
+          confirmed: false,
+          modules: design.components.map((part) => ({
+            id: part.id,
+            title: part.title,
+            design: part.design,
+            contract: part.contract,
+            dependencies: [],
+            acceptance: requirements.requirements.filter((req) => part.requirements.includes(req.id)).map((req) => req.id + " \xB7 " + req.acceptance)
+          }))
+        });
+      });
+      content.append(element2("h3", "\u8BBE\u8BA1\u89C4\u683C \xB7 \u603B\u4F53\u8BBE\u8BA1\u4E0E\u6A21\u5757"), element2("p", design.summary), handoff);
       content.append(...design.components.map(designCard));
       return;
     }
     if (chainView === "tests") {
       const { strategy, cases } = pipeline.testPlan;
       const tasks = new Map(result.plan.tasks.map((task) => [task.id, task]));
-      content.append(element("h3", "\u6D4B\u8BD5\u65B9\u6848"), element("p", strategy));
+      content.append(element2("h3", "\u6D4B\u8BD5\u65B9\u6848"), element2("p", strategy));
       for (const test of cases) {
-        const card = element("article", "", "chain-card");
-        const link = element("button", "\u67E5\u770B\u6D4B\u8BD5\u4EFB\u52A1 " + test.task, "task-link");
+        const card = element2("article", "", "chain-card");
+        const link = element2("button", "\u67E5\u770B\u6D4B\u8BD5\u4EFB\u52A1 " + test.task, "task-link");
         link.type = "button";
         link.addEventListener("click", () => locateGraphTask(test.task));
         const batch = arrangement.rounds.findIndex((ids) => ids.includes(test.task)) + 1;
         const level = tasks.get(test.task).test?.level;
         card.append(
-          element("h4", test.id + " \xB7 " + test.title),
-          element(
+          element2("h4", test.id + " \xB7 " + test.title),
+          element2(
             "p",
             (level ? testLevelLabels[level] + " \xB7 " : "") + test.requirements.join("\u3001") + " \u2192 " + (test.designs?.join("\u3001") ?? test.design) + " \u2192 " + test.task + " \xB7 \u7B2C " + batch + " \u6279",
             "hint"
@@ -3324,21 +4108,21 @@
       return;
     }
     content.append(
-      element("h3", "\u8BBE\u8BA1\u89C4\u683C\u56DE\u586B\u7248"),
-      element("p", design.summary),
-      element("p", "\u6BCF\u9879\u8BBE\u8BA1\u4E0B\u5217\u51FA\u7F16\u6392\u7ED3\u679C\u3001\u524D\u7F6E\u4EFB\u52A1\u548C\u9A8C\u6536\u4F9D\u636E\u3002\u8C03\u6574\u5E76\u884C\u4E0A\u9650\u540E\u540C\u6B65\u66F4\u65B0\u6279\u6B21\u3002", "hint")
+      element2("h3", "\u8BBE\u8BA1\u89C4\u683C\u56DE\u586B\u7248"),
+      element2("p", design.summary),
+      element2("p", "\u6BCF\u9879\u8BBE\u8BA1\u4E0B\u5217\u51FA\u7F16\u6392\u7ED3\u679C\u3001\u524D\u7F6E\u4EFB\u52A1\u548C\u9A8C\u6536\u4F9D\u636E\u3002\u8C03\u6574\u5E76\u884C\u4E0A\u9650\u540E\u540C\u6B65\u66F4\u65B0\u6279\u6B21\u3002", "hint")
     );
     for (const part of designFeedback(design, result.plan, arrangement)) {
       const card = designCard(part);
       for (const task of part.tasks) {
-        const row = element("div", "", "feedback-task");
-        const link = element("button", task.id + " \xB7 " + task.title, "task-link");
+        const row = element2("div", "", "feedback-task");
+        const link = element2("button", task.id + " \xB7 " + task.title, "task-link");
         link.type = "button";
         link.addEventListener("click", () => locateGraphTask(task.id));
         row.append(
           link,
-          element("p", "\u7B2C " + task.batch + " \u6279 \xB7 " + task.role + " \xB7 \u4EA4\u4ED8\u7269 " + task.output),
-          element("p", "\u524D\u7F6E\u4EFB\u52A1\uFF1A" + (task.predecessors.join("\u3001") || "\u65E0") + "\u3002\u9A8C\u6536\uFF1A" + task.acceptance)
+          element2("p", "\u7B2C " + task.batch + " \u6279 \xB7 " + task.role + " \xB7 \u4EA4\u4ED8\u7269 " + task.output),
+          element2("p", "\u524D\u7F6E\u4EFB\u52A1\uFF1A" + (task.predecessors.join("\u3001") || "\u65E0") + "\u3002\u9A8C\u6536\uFF1A" + task.acceptance)
         );
         card.append(row);
       }
@@ -3363,17 +4147,17 @@
     const runtime = monitor.getRuntime();
     const counts = Object.fromEntries(Object.keys(stateLabels).map((state) => [state, 0]));
     tasks.forEach((task) => counts[taskState(task.id, runtime, arrangement)]++);
-    const statusCard = element("div", "", "metric metric-status");
-    const statusHead = element("div", "", "metric-head");
-    statusHead.append(element("span", "\u4EFB\u52A1\u72B6\u6001\u5206\u5E03", "metric-label"), element("span", "\u603B\u4EFB\u52A1", "metric-chip chip-indigo"));
-    const totalEl = element("strong", tasks.length);
+    const statusCard = element2("div", "", "metric metric-status");
+    const statusHead = element2("div", "", "metric-head");
+    statusHead.append(element2("span", "\u4EFB\u52A1\u72B6\u6001\u5206\u5E03", "metric-label"), element2("span", "\u603B\u4EFB\u52A1", "metric-chip chip-indigo"));
+    const totalEl = element2("strong", tasks.length);
     statusCard.append(statusHead, totalEl);
-    const stack = element("div", "", "metric-stack");
+    const stack = element2("div", "", "metric-stack");
     stack.setAttribute("role", "img");
     stack.setAttribute("aria-label", Object.keys(stateLabels).map((state) => stateLabels[state] + " " + counts[state] + " \u9879").join("\uFF0C"));
     for (const state of Object.keys(stateLabels)) {
       if (!counts[state]) continue;
-      const segment = element("span", "", "metric-segment status-" + state);
+      const segment = element2("span", "", "metric-segment status-" + state);
       segment.style.flex = counts[state];
       segment.title = stateLabels[state] + " " + counts[state] + " \u9879";
       stack.append(segment);
@@ -3386,19 +4170,19 @@
       counts.failed ? "\u5931\u8D25" + counts.failed : "",
       counts.pending ? "\u5F85" + counts.pending : ""
     ].filter(Boolean).join(" \xB7 ") || "\u6682\u65E0";
-    statusCard.append(stack, element("span", compactCounts, "metric-detail"));
+    statusCard.append(stack, element2("span", compactCounts, "metric-detail"));
     const requirementLinks = new Set(tasks.flatMap((task) => task.requirements));
     const tested = tasks.filter((task) => task.test || task.review).length;
     const parallelTasks = arrangement.rounds.filter((batch) => batch.length > 1).flat().length;
     const proportionCard = (value, total, label, chipText, chipClass, fillClass, detailText, prevPct) => {
-      const card = element("div", "", "metric");
-      const head = element("div", "", "metric-head");
-      head.append(element("span", label, "metric-label"), element("span", chipText, "metric-chip " + chipClass));
+      const card = element2("div", "", "metric");
+      const head = element2("div", "", "metric-head");
+      head.append(element2("span", label, "metric-label"), element2("span", chipText, "metric-chip " + chipClass));
       const percent = total ? Math.round(value / total * 100) : 0;
-      const numEl = element("strong", percent + "%");
+      const numEl = element2("strong", percent + "%");
       card.append(head, numEl);
-      const bar = element("span", "", "metric-bar");
-      const fill = element("span", "", "metric-fill" + (fillClass ? " " + fillClass : ""));
+      const bar = element2("span", "", "metric-bar");
+      const fill = element2("span", "", "metric-fill" + (fillClass ? " " + fillClass : ""));
       bar.append(fill);
       if (reducedMotion()) {
         fill.style.width = percent + "%";
@@ -3410,7 +4194,7 @@
       }
       bar.setAttribute("role", "img");
       bar.setAttribute("aria-label", value + " / " + total);
-      card.append(bar, element("span", detailText, "metric-detail"));
+      card.append(bar, element2("span", detailText, "metric-detail"));
       return { card, numEl, percent };
     };
     const reqTotal = result.plan.requirements.length;
@@ -3444,7 +4228,7 @@
       tested + " / " + tasks.length + " \u9879\u4E3A\u6D4B\u8BD5\u4E0E\u8BC4\u5BA1\u95E8\u7981",
       lastMetricValues?.testPct
     );
-    const strip = element("div", "", "metrics-strip");
+    const strip = element2("div", "", "metrics-strip");
     strip.append(statusCard, reqMetric.card, parMetric.card, testMetric.card);
     byId("metrics").replaceChildren(strip);
     if (lastMetricValues) {
@@ -3458,41 +4242,41 @@
     lastMetricValues = { total: tasks.length, reqPct: reqMetric.percent, parPct: parMetric.percent, testPct: testMetric.percent };
   }
   function caseInstructions(test) {
-    const list = element("ol", "", "test-steps");
-    test.steps.forEach((step) => list.append(element("li", step)));
-    return [element("p", "\u524D\u7F6E\u6761\u4EF6\uFF1A" + test.setup), list, element("p", "\u9884\u671F\u7ED3\u679C\uFF1A" + test.expected)];
+    const list2 = element2("ol", "", "test-steps");
+    test.steps.forEach((step) => list2.append(element2("li", step)));
+    return [element2("p", "\u524D\u7F6E\u6761\u4EF6\uFF1A" + test.setup), list2, element2("p", "\u9884\u671F\u7ED3\u679C\uFF1A" + test.expected)];
   }
   function taskCases(task) {
     const plan = result.pipeline?.testPlan ?? result.testPlan;
     const cases = plan?.cases.filter((item) => item.task === task.id);
     if (!cases?.length) return [];
     return cases.map((test) => {
-      const details = element("details", "", "task-test-case");
-      details.append(element("summary", test.id + " \xB7 " + test.title), ...caseInstructions(test));
+      const details = element2("details", "", "task-test-case");
+      details.append(element2("summary", test.id + " \xB7 " + test.title), ...caseInstructions(test));
       return details;
     });
   }
   function taskCard(task, full = false, interactive = false, affectedIds = /* @__PURE__ */ new Set()) {
-    const card = element(interactive ? "button" : "article", "", "task");
+    const card = element2(interactive ? "button" : "article", "", "task");
     card.dataset.role = task.role;
     const runtime = monitor.getRuntime();
     const state = taskState(task.id, runtime, arrangement);
     const affected = affectedIds.has(task.id);
     const stage = taskStage(task);
     const agent = agentForTask(task);
-    const head = element("div", "", "task-head");
+    const head = element2("div", "", "task-head");
     head.append(statusBadge(state, stateLabels[state], { rollbackAffected: affected }));
     card.append(
       head,
-      element("span", task.id + " \xB7 " + (stage === "\u7F16\u7801" ? "\u7F16\u7801 / " + task.role : stage) + " \xB7 " + task.requirements.join("\u3001"), "task-meta"),
-      element("strong", task.title),
-      element("span", agent.name, "task-agent")
+      element2("span", task.id + " \xB7 " + (stage === "\u7F16\u7801" ? "\u7F16\u7801 / " + task.role : stage) + " \xB7 " + task.requirements.join("\u3001"), "task-meta"),
+      element2("strong", task.title),
+      element2("span", agent.name, "task-agent")
     );
     if (full) {
-      const specs = element("div", "", "task-specs");
+      const specs = element2("div", "", "task-specs");
       const addSpec = (key, val) => {
-        const row = element("div", "", "task-spec-row");
-        row.append(element("span", key, "spec-key"), element("span", val, "spec-val"));
+        const row = element2("div", "", "task-spec-row");
+        row.append(element2("span", key, "spec-key"), element2("span", val, "spec-val"));
         specs.append(row);
       };
       addSpec("\u804C\u8D23", agent.duty);
@@ -3574,23 +4358,23 @@ export const executeCoreTask = async (req: Request, res: Response) => {
     typeCode();
   });
   function listTasks(affectedIds) {
-    const filterBar = element("div", "", "trace-filter-bar");
-    const pills = element("div", "", "trace-pills");
+    const filterBar = element2("div", "", "trace-filter-bar");
+    const pills = element2("div", "", "trace-pills");
     pills.setAttribute("aria-label", "\u6309\u9700\u6C42\u7F16\u53F7\u7B5B\u9009\u4EFB\u52A1");
-    const allPill = element("button", "\u5168\u90E8\u9700\u6C42", "trace-button");
+    const allPill = element2("button", "\u5168\u90E8\u9700\u6C42", "trace-button");
     allPill.type = "button";
     pills.append(allPill);
-    const matchStatus = element("div", "", "hint");
+    const matchStatus = element2("div", "", "hint");
     matchStatus.setAttribute("role", "status");
     matchStatus.style.margin = "0";
     filterBar.append(pills, matchStatus);
-    const activeBanner = element("div", "", "trace-active-banner");
+    const activeBanner = element2("div", "", "trace-active-banner");
     activeBanner.hidden = true;
-    const table = element("details");
+    const table = element2("details");
     table.open = false;
-    table.append(element("summary", "\u9700\u6C42\u4E0E\u9A8C\u6536\u660E\u7EC6 \xB7 " + result.plan.requirements.length + " \u6761\uFF08\u53EF\u5C55\u5F00\u6216\u70B9\u4E0A\u65B9\u7F16\u53F7\u7B5B\u9009\uFF09"));
-    const list = element("ul", "", "requirements");
-    const taskList = element("div", "", "task-list");
+    table.append(element2("summary", "\u9700\u6C42\u4E0E\u9A8C\u6536\u660E\u7EC6 \xB7 " + result.plan.requirements.length + " \u6761\uFF08\u53EF\u5C55\u5F00\u6216\u70B9\u4E0A\u65B9\u7F16\u53F7\u7B5B\u9009\uFF09"));
+    const list2 = element2("ul", "", "requirements");
+    const taskList = element2("div", "", "task-list");
     const pillButtons = /* @__PURE__ */ new Map();
     const detailButtons = /* @__PURE__ */ new Map();
     const reqById = new Map(result.plan.requirements.map((req) => [req.id, req]));
@@ -3603,8 +4387,8 @@ export const executeCoreTask = async (req: Request, res: Response) => {
       activeBanner.hidden = !activeReq;
       if (activeReq) {
         activeBanner.replaceChildren(
-          element("strong", activeReq.id + " \xB7 " + activeReq.text),
-          element("span", "\u9A8C\u6536\u6807\u51C6\uFF1A" + activeReq.acceptance)
+          element2("strong", activeReq.id + " \xB7 " + activeReq.text),
+          element2("span", "\u9A8C\u6536\u6807\u51C6\uFF1A" + activeReq.acceptance)
         );
       }
       const matches = result.plan.tasks.filter((task) => !id || task.requirements.includes(id));
@@ -3613,7 +4397,7 @@ export const executeCoreTask = async (req: Request, res: Response) => {
         const card = taskCard(task, true, false, affectedIds);
         card.classList.add("stagger-in");
         card.style.setProperty("--stagger", String(Math.min(idx, 8)));
-        const locate = element("button", "\u5728\u4F9D\u8D56\u56FE\u4E2D\u67E5\u770B \u2192", "task-link");
+        const locate = element2("button", "\u5728\u4F9D\u8D56\u56FE\u4E2D\u67E5\u770B \u2192", "task-link");
         locate.type = "button";
         locate.addEventListener("click", () => locateGraphTask(task.id));
         card.append(locate);
@@ -3622,24 +4406,24 @@ export const executeCoreTask = async (req: Request, res: Response) => {
     }
     allPill.addEventListener("click", () => filter(""));
     for (const requirement of result.plan.requirements) {
-      const pill = element("button", requirement.id, "trace-button");
+      const pill = element2("button", requirement.id, "trace-button");
       pill.type = "button";
       pill.setAttribute("aria-label", "\u6309\u9700\u6C42 " + requirement.id + " \u7B5B\u9009\u4EFB\u52A1");
       pill.addEventListener("click", () => filter(requirementFilter === requirement.id ? "" : requirement.id));
       pillButtons.set(requirement.id, pill);
       pills.append(pill);
-      const item = element("li", "", "trace-row");
-      const trace = element("button", requirement.id, "trace-button");
+      const item = element2("li", "", "trace-row");
+      const trace = element2("button", requirement.id, "trace-button");
       trace.type = "button";
       trace.setAttribute("aria-label", "\u67E5\u770B " + requirement.id + " \u7684\u5173\u8054\u4EFB\u52A1");
       trace.addEventListener("click", () => filter(requirementFilter === requirement.id ? "" : requirement.id));
       detailButtons.set(requirement.id, trace);
-      const description = element("div");
-      description.append(element("strong", requirement.text), element("br"), element("span", "\u9A8C\u6536\uFF1A" + requirement.acceptance));
+      const description = element2("div");
+      description.append(element2("strong", requirement.text), element2("br"), element2("span", "\u9A8C\u6536\uFF1A" + requirement.acceptance));
       item.append(trace, description);
-      list.append(item);
+      list2.append(item);
     }
-    table.append(list);
+    table.append(list2);
     view.append(filterBar, activeBanner, table, taskList);
     filter(requirementFilter);
   }
@@ -3648,23 +4432,23 @@ export const executeCoreTask = async (req: Request, res: Response) => {
     const chain = criticalChain(arrangement.dependencies, depths);
     const causality = new Map(rollbackCausality(monitor.getRuntime()).map((item) => [item.taskId, item]));
     const chainBatches = new Set(chain.map((id) => arrangement.rounds.findIndex((batch) => batch.includes(id))));
-    view.append(element("p", "\u5F53\u524D\u6BCF\u6279\u6700\u591A " + arrangement.capacity + " \u9879\u3002\u4F9D\u8D56\u6DF1\u5EA6\u6700\u957F\u94FE\u8986\u76D6 " + chainBatches.size + " \u4E2A\u6279\u6B21\u3002", "hint"));
+    view.append(element2("p", "\u5F53\u524D\u6BCF\u6279\u6700\u591A " + arrangement.capacity + " \u9879\u3002\u4F9D\u8D56\u6DF1\u5EA6\u6700\u957F\u94FE\u8986\u76D6 " + chainBatches.size + " \u4E2A\u6279\u6B21\u3002", "hint"));
     arrangement.rounds.forEach((ids, index) => {
-      const block = element("div", "", "round-block stagger-in");
+      const block = element2("div", "", "round-block stagger-in");
       block.style.setProperty("--stagger", String(Math.min(index, 8)));
-      const round = element("section", "", "round");
-      const head = element("div", "", "round-head");
-      head.append(element("h3", "\u7B2C " + (index + 1) + " \u6279 \xB7 " + ids.length + " \u9879"));
-      if (chainBatches.has(index)) head.append(element("span", "\u5173\u952E\u8DEF\u5F84", "round-critical-pill"));
-      const tasks = element("div", "", "task-list");
+      const round = element2("section", "", "round");
+      const head = element2("div", "", "round-head");
+      head.append(element2("h3", "\u7B2C " + (index + 1) + " \u6279 \xB7 " + ids.length + " \u9879"));
+      if (chainBatches.has(index)) head.append(element2("span", "\u5173\u952E\u8DEF\u5F84", "round-critical-pill"));
+      const tasks = element2("div", "", "task-list");
       const cards = ids.map((id) => {
         const card = taskCard(tasksById.get(id), false, false, affectedIds);
         if (chain.includes(id)) card.classList.add("critical-task");
         const record = monitor.getRuntime()[id];
-        if ((record?.attempts ?? 0) > 1) card.append(element("p", "\u91CD\u8DD1\u6B21\u6570\uFF1A" + record.attempts, "batch-attempts"));
+        if ((record?.attempts ?? 0) > 1) card.append(element2("p", "\u91CD\u8DD1\u6B21\u6570\uFF1A" + record.attempts, "batch-attempts"));
         const rollback = causality.get(id);
-        if (rollback) card.append(element("p", "\u56DE\u9000\u56E0\u679C\uFF1A\u68C0\u67E5\u70B9 " + rollback.checkpoint + " \u5931\u8D25\uFF0C\u76EE\u6807\u5B9E\u73B0 " + rollback.target + "\uFF1B\u9700\u91CD\u9A8C\uFF1A" + (rollback.invalidated.join("\u3001") || "\u65E0"), "batch-causality"));
-        card.append(element("p", "\u524D\u7F6E\u4EFB\u52A1\uFF1A" + (arrangement.dependencies[id].join("\u3001") || "\u65E0")));
+        if (rollback) card.append(element2("p", "\u56DE\u9000\u56E0\u679C\uFF1A\u68C0\u67E5\u70B9 " + rollback.checkpoint + " \u5931\u8D25\uFF0C\u76EE\u6807\u5B9E\u73B0 " + rollback.target + "\uFF1B\u9700\u91CD\u9A8C\uFF1A" + (rollback.invalidated.join("\u3001") || "\u65E0"), "batch-causality"));
+        card.append(element2("p", "\u524D\u7F6E\u4EFB\u52A1\uFF1A" + (arrangement.dependencies[id].join("\u3001") || "\u65E0")));
         return card;
       });
       tasks.append(...cards);
@@ -3709,15 +4493,15 @@ export const executeCoreTask = async (req: Request, res: Response) => {
   }
   function showGraph(tasksById, affectedIds) {
     const vertical = graphLayout === "vertical";
-    const controls = element("div", "", "graph-controls");
-    const controlsTop = element("div", "", "graph-controls-top");
-    const layouts = element("div", "", "graph-layouts soft-toggle");
+    const controls = element2("div", "", "graph-controls");
+    const controlsTop = element2("div", "", "graph-controls-top");
+    const layouts = element2("div", "", "graph-layouts soft-toggle");
     layouts.setAttribute("aria-label", "\u4F9D\u8D56\u56FE\u5E03\u5C40");
-    const layoutThumb = element("span", "", "pill-thumb");
+    const layoutThumb = element2("span", "", "pill-thumb");
     layoutThumb.setAttribute("aria-hidden", "true");
     layouts.append(layoutThumb);
     for (const [id, label] of [["horizontal", "\u6A2A\u5411\u4F9D\u8D56\u56FE"], ["vertical", "\u7EB5\u5411\u6267\u884C\u6D41\u7A0B"]]) {
-      const toggle = element("button", label);
+      const toggle = element2("button", label);
       toggle.type = "button";
       toggle.dataset.layout = id;
       toggle.setAttribute("aria-pressed", String(id === graphLayout));
@@ -3729,27 +4513,27 @@ export const executeCoreTask = async (req: Request, res: Response) => {
       });
       layouts.append(toggle);
     }
-    const viewportTools = element("div", "", "graph-viewport-tools");
+    const viewportTools = element2("div", "", "graph-viewport-tools");
     const zoom = { scale: 1, target: 1, velocity: 0 };
     let zoomRaf = 0;
     let panRaf = 0;
     let pulseRaf = 0;
     let pulseOrigin = performance.now();
     let lastPulseRoutes = [];
-    const rangeWrap = element("div", "", "range");
+    const rangeWrap = element2("div", "", "range");
     rangeWrap.setAttribute("aria-label", "\u4F9D\u8D56\u56FE\u7F29\u653E\u6ED1\u5757");
-    const rangeLabel = element("span", "\u753B\u5E03\u7F29\u653E", "range-label");
-    const rangeTrack = element("div", "", "track");
+    const rangeLabel = element2("span", "\u753B\u5E03\u7F29\u653E", "range-label");
+    const rangeTrack = element2("div", "", "track");
     rangeTrack.tabIndex = 0;
     rangeTrack.setAttribute("role", "slider");
     rangeTrack.setAttribute("aria-valuemin", "40");
     rangeTrack.setAttribute("aria-valuemax", "200");
     rangeTrack.setAttribute("aria-valuenow", "100");
     rangeTrack.setAttribute("aria-label", "\u7F29\u653E\u6BD4\u4F8B");
-    const rangeFill = element("div", "", "fill");
-    const rangeKnob = element("div", "", "knob");
+    const rangeFill = element2("div", "", "fill");
+    const rangeKnob = element2("div", "", "knob");
     rangeTrack.append(rangeFill, rangeKnob);
-    const zoomReadout = element("div", "100%", "val zoom-readout");
+    const zoomReadout = element2("div", "100%", "val zoom-readout");
     zoomReadout.setAttribute("aria-live", "polite");
     rangeWrap.append(rangeLabel, rangeTrack, zoomReadout);
     let graphHScroll;
@@ -3835,43 +4619,43 @@ export const executeCoreTask = async (req: Request, res: Response) => {
         applyZoom(zoom.target + 0.1);
       }
     });
-    const fit = element("button", "\u9002\u5E94\u7A97\u53E3");
+    const fit = element2("button", "\u9002\u5E94\u7A97\u53E3");
     fit.type = "button";
     fit.setAttribute("aria-label", "\u9002\u5E94\u7A97\u53E3");
     fit.addEventListener("click", () => {
       applyZoom(fitScale(natural, { width: scroll.clientWidth, height: scroll.clientHeight }));
       fit.focus();
     });
-    const edgeLegend = element("div", "", "graph-edge-legend");
+    const edgeLegend = element2("div", "", "graph-edge-legend");
     edgeLegend.setAttribute("aria-label", "\u4F9D\u8D56\u8FDE\u7EBF\u56FE\u4F8B");
     for (const [cls, label] of [
       ["edge-swatch-up", "\u524D\u7F6E\u4F9D\u8D56"],
       ["edge-swatch-down", "\u540E\u7EED\u4EFB\u52A1"],
       ["edge-swatch-rb", "\u5931\u8D25\u53EF\u56DE\u9000"]
     ]) {
-      const key = element("span", "", "edge-key");
-      key.append(element("span", "", "edge-swatch " + cls), document.createTextNode(label));
+      const key = element2("span", "", "edge-key");
+      key.append(element2("span", "", "edge-swatch " + cls), document.createTextNode(label));
       edgeLegend.append(key);
     }
     viewportTools.append(rangeWrap, fit);
     controlsTop.append(layouts, viewportTools);
-    const toolbar = element("div", "", "graph-toolbar");
-    const explanation = element("p", "", "hint");
+    const toolbar = element2("div", "", "graph-toolbar");
+    const explanation = element2("p", "", "hint");
     explanation.setAttribute("role", "status");
-    const reset = element("button", "\u8FD4\u56DE\u603B\u89C8");
+    const reset = element2("button", "\u8FD4\u56DE\u603B\u89C8");
     reset.type = "button";
     toolbar.append(explanation, edgeLegend, reset);
     controls.append(controlsTop, toolbar);
     view.append(controls);
     requestAnimationFrame(() => syncPillThumb(layouts));
-    const scroll = element("div", "", "graph-scroll");
+    const scroll = element2("div", "", "graph-scroll");
     scroll.tabIndex = 0;
     scroll.setAttribute("aria-label", vertical ? "\u6309\u6267\u884C\u6279\u6B21\u4ECE\u4E0A\u5230\u4E0B\u7684\u6D41\u7A0B\u56FE" : "\u53EF\u6A2A\u5411\u6EDA\u52A8\u7684\u4EFB\u52A1\u4F9D\u8D56\u56FE");
-    const stage = element("div", "", "graph-stage");
-    const graph = element("div", "", vertical ? "graph graph-inner graph-vertical" : "graph graph-inner");
+    const stage = element2("div", "", "graph-stage");
+    const graph = element2("div", "", vertical ? "graph graph-inner graph-vertical" : "graph graph-inner");
     const natural = { width: 0, height: 0 };
     graph.style.transformOrigin = "top left";
-    const canvas = element("canvas");
+    const canvas = element2("canvas");
     canvas.setAttribute("aria-hidden", "true");
     stage.append(graph, canvas);
     scroll.append(stage);
@@ -3956,9 +4740,9 @@ export const executeCoreTask = async (req: Request, res: Response) => {
         event.stopPropagation();
       }
     }, true);
-    const breadcrumb = element("nav", "", "graph-breadcrumb");
+    const breadcrumb = element2("nav", "", "graph-breadcrumb");
     breadcrumb.setAttribute("aria-label", "\u4F9D\u8D56\u56FE\u7126\u70B9\u8DEF\u5F84");
-    const detail = element("div", "", "graph-detail");
+    const detail2 = element2("div", "", "graph-detail");
     const buttons = /* @__PURE__ */ new Map();
     const columns = [];
     const orderedRounds = orderLayers(arrangement.rounds, arrangement.edges);
@@ -3966,8 +4750,8 @@ export const executeCoreTask = async (req: Request, res: Response) => {
     const overview = overviewEdges(arrangement.edges, [...batches.keys()]);
     const parallel = arrangement.rounds.filter((batch) => batch.length > 1).length;
     const reason = result.plan.serialJustification;
-    if (typeof reason === "string" && reason) view.append(element("p", "\u7F16\u7801\u9700\u4E32\u884C\uFF1A" + reason, "hint"));
-    const graphArea = element("div", "", vertical ? "graph-area vertical-area" : "graph-area");
+    if (typeof reason === "string" && reason) view.append(element2("p", "\u7F16\u7801\u9700\u4E32\u884C\uFF1A" + reason, "hint"));
+    const graphArea = element2("div", "", vertical ? "graph-area vertical-area" : "graph-area");
     function draw(pulsePhase = null) {
       const edges = selected ? arrangement.edges.filter((edge) => edge.from === selected || edge.to === selected) : overview;
       const bounds = graph.getBoundingClientRect();
@@ -4150,7 +4934,7 @@ export const executeCoreTask = async (req: Request, res: Response) => {
         breadcrumb.replaceChildren();
         const hidden = arrangement.edges.length - overview.length;
         explanation.textContent = parallel + " \u6279\u542B\u5E76\u884C\u4EFB\u52A1\u3002\u603B\u89C8\u663E\u793A " + overview.length + " \u6761\u8FDE\u7EBF\u3002" + (hidden ? "\u53E6\u6709 " + hidden + " \u6761\u53EF\u901A\u8FC7\u4E2D\u95F4\u4EFB\u52A1\u8FFD\u6EAF\u3002" : "") + "\u70B9\u51FB\u4EFB\u52A1\u5C0F\u5361\u53EF\u5728\u65C1\u60AC\u6D6E\u68C0\u89C6\u8BE6\u60C5\u3002";
-        detail.replaceChildren();
+        detail2.replaceChildren();
         updateRightRailContext();
         stopPulse();
         draw();
@@ -4163,30 +4947,30 @@ export const executeCoreTask = async (req: Request, res: Response) => {
       const upstream = transitiveUpstream(id, arrangement.dependencies);
       const downstream = transitiveDownstream(id, arrangement.edges);
       const buildBreadcrumb = () => {
-        const nav = element("nav", "", "graph-breadcrumb");
+        const nav = element2("nav", "", "graph-breadcrumb");
         nav.setAttribute("aria-label", "\u4F9D\u8D56\u56FE\u7126\u70B9\u8DEF\u5F84");
-        const root = element("button", "\u603B\u89C8", "task-link");
+        const root = element2("button", "\u603B\u89C8", "task-link");
         root.type = "button";
         root.addEventListener("click", () => select(""));
         nav.append(root);
         for (const item of focusBreadcrumb(id, arrangement.dependencies).slice(0, -1)) {
           const itemId = typeof item === "string" ? item : item.id;
-          const link = element("button", itemId, "task-link");
+          const link = element2("button", itemId, "task-link");
           link.type = "button";
           link.addEventListener("click", () => {
             select(itemId, { openFloat: !floatDocked });
             buttons.get(itemId)?.scrollIntoView({ block: "nearest", inline: "center" });
           });
-          nav.append(element("span", " / "), link);
+          nav.append(element2("span", " / "), link);
         }
-        nav.append(element("span", " / " + id));
+        nav.append(element2("span", " / " + id));
         return nav;
       };
-      const chainEl = element("div", "", "graph-chain");
+      const chainEl = element2("div", "", "graph-chain");
       const levels = (items) => groupByDepth(items).map(([depth, ids]) => "\u7B2C " + depth + " \u5C42 " + ids.join("\u3001")).join(" \uFF0F ") || "\u65E0";
-      chainEl.append(element("p", "\u4E0A\u6E38\uFF1A" + levels(upstream)), element("p", "\u4E0B\u6E38\uFF1A" + levels(downstream)));
+      chainEl.append(element2("p", "\u4E0A\u6E38\uFF1A" + levels(upstream)), element2("p", "\u4E0B\u6E38\uFF1A" + levels(downstream)));
       const buildOpenExecution = (className, text2) => {
-        const btn = element("button", text2, className);
+        const btn = element2("button", text2, className);
         btn.type = "button";
         btn.addEventListener("click", () => {
           openResults("execution");
@@ -4200,11 +4984,11 @@ export const executeCoreTask = async (req: Request, res: Response) => {
       const targets = rollbackTargets(task);
       if (targets.length) {
         if (vertical) explanation.textContent += " \u6A59\u8272\u865A\u7EBF\u8868\u793A\u5931\u8D25\u65F6\u53EF\u56DE\u9000\u7684\u7F16\u7801\u3002";
-        rollbackEl = element("div", "", "graph-rollback");
-        rollbackEl.append(element("h3", "\u5931\u8D25\u56DE\u9000", "dependency-heading"));
+        rollbackEl = element2("div", "", "graph-rollback");
+        rollbackEl.append(element2("h3", "\u5931\u8D25\u56DE\u9000", "dependency-heading"));
         for (const target of targets) {
           const change = rollbackScope(target, arrangement);
-          rollbackEl.append(element("p", target + " \xB7 " + tasksById.get(target).title + " \xB7 \u5F71\u54CD " + change.length + " \u9879\u540E\u7EED\u4EFB\u52A1"));
+          rollbackEl.append(element2("p", target + " \xB7 " + tasksById.get(target).title + " \xB7 \u5F71\u54CD " + change.length + " \u9879\u540E\u7EED\u4EFB\u52A1"));
         }
       }
       const relationNodes = [];
@@ -4212,16 +4996,16 @@ export const executeCoreTask = async (req: Request, res: Response) => {
         ["\u524D\u7F6E\u4EFB\u52A1", "to", "from"],
         ["\u540E\u7EED\u4EFB\u52A1", "from", "to"]
       ]) {
-        relationNodes.push(element("h3", caption, "dependency-heading"));
+        relationNodes.push(element2("h3", caption, "dependency-heading"));
         const edges = arrangement.edges.filter((edge) => edge[here] === id);
         if (!edges.length) {
-          relationNodes.push(element("p", "\u65E0"));
+          relationNodes.push(element2("p", "\u65E0"));
           continue;
         }
-        const relations = element("ul", "", "dependency-list");
+        const relations = element2("ul", "", "dependency-list");
         for (const edge of edges) {
           const neighbor = tasksById.get(edge[other]);
-          const button2 = element("button", neighbor.id + " \xB7 " + neighbor.title, "task-link");
+          const button2 = element2("button", neighbor.id + " \xB7 " + neighbor.title, "task-link");
           button2.type = "button";
           button2.addEventListener("click", () => {
             const node2 = buttons.get(neighbor.id);
@@ -4229,17 +5013,17 @@ export const executeCoreTask = async (req: Request, res: Response) => {
             node2?.scrollIntoView({ block: "nearest", inline: "center" });
             node2?.focus({ preventScroll: true });
           });
-          const item = element("li");
-          item.append(button2, element("span", edgeReason(edge, tasksById.get(edge.to))));
+          const item = element2("li");
+          item.append(button2, element2("span", edgeReason(edge, tasksById.get(edge.to))));
           relations.append(item);
         }
         relationNodes.push(relations);
       }
       if (openFloat && floatingEl && floatingHead && floatingBody) {
         floatDocked = false;
-        const cols = element("div", "", "floating-insp-cols");
-        const leftCol = element("div", "", "floating-col");
-        const rightCol = element("div", "", "floating-col");
+        const cols = element2("div", "", "floating-insp-cols");
+        const leftCol = element2("div", "", "floating-col");
+        const rightCol = element2("div", "", "floating-col");
         leftCol.append(card);
         rightCol.append(
           chainEl,
@@ -4268,7 +5052,7 @@ export const executeCoreTask = async (req: Request, res: Response) => {
         card.append(chainEl, buildOpenExecution("task-link", "\u6253\u5F00\u6B64\u8282\u70B9\u7684\u6267\u884C\u4E0E\u4EA4\u4E92"));
         if (rollbackEl) card.append(rollbackEl);
         card.append(...relationNodes);
-        detail.replaceChildren(card);
+        detail2.replaceChildren(card);
         updateRightRailContext(id, inspector, {
           floating: false,
           onReopen: () => {
@@ -4282,9 +5066,9 @@ export const executeCoreTask = async (req: Request, res: Response) => {
       startPulse();
     }
     orderedRounds.forEach((ids, index) => {
-      const column = element("section", "", "column");
-      const batchLabel = element("h3", "\u7B2C " + (index + 1) + " \u6279");
-      if (ids.length > 1) batchLabel.append(element("span", vertical ? ids.length + " \u9879\u53EF\u5E76\u884C" : ids.length + " \u9879"));
+      const column = element2("section", "", "column");
+      const batchLabel = element2("h3", "\u7B2C " + (index + 1) + " \u6279");
+      if (ids.length > 1) batchLabel.append(element2("span", vertical ? ids.length + " \u9879\u53EF\u5E76\u884C" : ids.length + " \u9879"));
       column.append(batchLabel);
       for (const id of ids) {
         const button2 = taskCard(tasksById.get(id), false, true, affectedIds);
@@ -4308,11 +5092,11 @@ export const executeCoreTask = async (req: Request, res: Response) => {
       graph.append(column);
       columns.push(column);
     });
-    const inspector = element("div", "", "graph-inspector");
-    inspector.append(breadcrumb, detail);
+    const inspector = element2("div", "", "graph-inspector");
+    inspector.append(breadcrumb, detail2);
     graphHScroll = createNeuHScroll(scroll, "\u4F9D\u8D56\u56FE\u6A2A\u5411\u4F4D\u7F6E\u6ED1\u5757");
     viewCleanups.push(graphHScroll.destroy);
-    const graphScrollShell = element("div", "", "graph-scroll-shell");
+    const graphScrollShell = element2("div", "", "graph-scroll-shell");
     graphScrollShell.append(scroll, graphHScroll.wrap);
     graphArea.append(graphScrollShell);
     view.append(graphArea);
@@ -4358,7 +5142,7 @@ export const executeCoreTask = async (req: Request, res: Response) => {
   }
   function downloadFile(name, text2, type) {
     const url = URL.createObjectURL(new Blob([text2], { type }));
-    const anchor = element("a");
+    const anchor = element2("a");
     anchor.href = url;
     anchor.download = name;
     anchor.click();
@@ -4489,6 +5273,8 @@ export const executeCoreTask = async (req: Request, res: Response) => {
   for (const id of ["workspace", "workspace-nav", "mast-actions", "flow", "app-foot"]) byId(id).hidden = false;
   byId("legend-slot")?.replaceChildren(statusLegend(stateLabels));
   initFloatingInspectorControls();
+  var routerPanel = createRouterPanel(byId("router-panel"));
+  if (routerPanel.wasOpen()) selectWorkspace("router");
   renderRailActivity([]);
   syncTabIndicator();
   changeSpec();

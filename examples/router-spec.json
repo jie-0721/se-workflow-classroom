@@ -1,0 +1,32 @@
+{
+  "project": "校园活动报名（2 号交接演示）",
+  "summary": "依据工作台已有校园活动报名案例整理的模拟确认稿。活动管理提供名额契约，报名管理消费该契约。这里只验证调度和交接。",
+  "confirmed": true,
+  "modules": [
+    {
+      "id": "D1",
+      "title": "活动管理",
+      "design": "组织者配置活动标题、开始时间与名额。活动详情页显示开始时间和剩余名额。",
+      "contract": "quota.v1：readQuota(activityId) 返回 { remaining: 非负整数 }。reserveSeat(activityId, studentId) 原子占用名额，返回 reserved、duplicate 或 full。",
+      "dependencies": [],
+      "acceptance": [
+        "AC-01 详情页显示活动标题、开始时间和剩余名额。",
+        "AC-02 两人同时申请最后一个名额时，reserveSeat 最多返回一次 reserved。"
+      ]
+    },
+    {
+      "id": "D2",
+      "title": "报名管理",
+      "design": "学生提交报名。成功后记录学号和报名时间，重复报名或满员时在页面显示原因。组织者可查看本活动报名名单并导出 CSV。",
+      "contract": "报名服务向活动管理查询并占用名额。仅在 reserved 时登记报名，duplicate 和 full 分别显示已报名和名额已满。名单接口仅允许本活动组织者读取。",
+      "dependencies": [
+        "D1"
+      ],
+      "acceptance": [
+        "AC-03 同一学生重复提交同一活动只产生一条成功报名记录。",
+        "AC-04 满员时提示名额已满，不新增记录。",
+        "AC-05 组织者可导出含学号及报名时间的 CSV，非组织者访问被拒绝。"
+      ]
+    }
+  ]
+}

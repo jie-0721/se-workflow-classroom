@@ -10,6 +10,10 @@
 
 包里已带可运行的前端文件，首次启动无需安装依赖。在线生成需要能访问 DeepSeek API 和可用的 API 密钥。若有之前从工作台导出的 DeepSeek JSON，可以通过「导入 DeepSeek 结果 JSON」离线回放。
 
+## 2 号交接 · 主 Router 与跨模块协调
+
+打开「协调 Router」可离线演示活动管理和报名管理的依赖等待、名额接口变更审批及恢复。命令行复验运行 `node scripts/demo-router.mjs`。规格格式和真实模块主 DEV 的接入方法见 [2 号主 Router 交接](docs/2号主Router交接.md)。
+
 ## 分工时从哪里改
 
 | 要改的内容 | 修改位置 |

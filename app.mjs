@@ -1,4 +1,5 @@
 import { examples } from './examples.mjs';
+import { createRouterPanel } from './router-panel.mjs';
 import { schedule, taskStage, testLevelLabels } from './workflow.mjs';
 import { validateDesign, validateTaskLinks, validateTestPlan, designMarkdown, designFeedback } from './pipeline.mjs';
 import { createObservability, recordEvent, mergeStructuredEvents, getStructuredEvents, buildSummary,
@@ -251,7 +252,7 @@ function updateRightRailContext(inspectingId = '', inspectorEl = null, { floatin
 const monitor = createObservability({
   request: requestStage, ready: ensureReady, getResult: () => result, getArrangement: () => arrangement,
   download: downloadFile, isBusy: () => busy, setBusy: lock,
-  renderCases: taskCases, openPlan: () => selectWorkspace(false, true),
+  renderCases: taskCases, openPlan: () => selectWorkspace('plan', true),
   refreshExecution: () => { if (result && active === 'execution') render(); },
   onActivityChange: renderRailActivity,
   adopt: text => {
@@ -270,22 +271,30 @@ window.addEventListener('resize', () => {
   clampFloatingInspector();
 });
 
-function selectWorkspace(discussion, focus = false) {
-  if (discussion) {
+const workspacePanels = {
+  plan: byId('workspace'),
+  discussion: byId('discussion-panel'),
+  router: byId('router-panel'),
+};
+
+function selectWorkspace(name, focus = false) {
+  if (name !== 'plan') {
     stopGraphMotion?.();
     stopGraphMotion = undefined;
     hideFloatingInspector();
   }
-  byId('workspace').hidden = discussion;
-  byId('discussion-panel').hidden = !discussion;
-  byId('workspace-plan').setAttribute('aria-pressed', String(!discussion));
-  byId('workspace-discussion').setAttribute('aria-pressed', String(discussion));
+  for (const [key, panel] of Object.entries(workspacePanels)) {
+    panel.hidden = key !== name;
+    byId('workspace-' + key).setAttribute('aria-pressed', String(key === name));
+  }
+  byId('mast-actions').hidden = name === 'router';
+  routerPanel.setOpen(name === 'router');
   syncPillThumb(wsNav);
-  if (!discussion) {
+  if (name === 'plan') {
     syncPillThumb(tabBar);
     if (result && active === 'graph') render();
   }
-  if (focus) byId(discussion ? 'workspace-discussion' : 'workspace-plan').focus();
+  if (focus) byId('workspace-' + name).focus();
 }
 
 function updateInputSummary() {
@@ -315,8 +324,9 @@ function showInput(visible) {
   requestAnimationFrame(() => syncTabIndicator());
 }
 
-byId('workspace-plan').addEventListener('click', () => selectWorkspace(false));
-byId('workspace-discussion').addEventListener('click', () => selectWorkspace(true));
+for (const name of Object.keys(workspacePanels)) {
+  byId('workspace-' + name).addEventListener('click', () => selectWorkspace(name));
+}
 byId('toggle-input').addEventListener('click', () => showInput(inputCollapsed));
 byId('toggle-chain')?.addEventListener('click', () => {
   chainExpanded = false;
@@ -695,7 +705,7 @@ tabs.forEach(button => button.addEventListener('click', () => {
 }));
 
 byId('go-spec').addEventListener('click', () => {
-  selectWorkspace(false);
+  selectWorkspace('plan');
   if (pipeline?.design) {
     openChain('design');
     return;
@@ -707,7 +717,7 @@ byId('go-spec').addEventListener('click', () => {
 
 function openResults(viewName) {
   active = viewName;
-  if (byId('workspace').hidden) selectWorkspace(false);
+  if (byId('workspace').hidden) selectWorkspace('plan');
   if (result) render();
   else if (!busy) {
     const showTasks = viewName === 'tasks';
@@ -815,7 +825,23 @@ function renderChain() {
     return;
   }
   if (chainView === 'design') {
-    content.append(element('h3', '设计规格 · 总体设计与模块'), element('p', design.summary));
+    const handoff = element('button', '转入 Router 确认', 'task-link');
+    handoff.type = 'button';
+    handoff.addEventListener('click', () => {
+      selectWorkspace('router');
+      routerPanel.openDraft({
+        project: requirements.project,
+        summary: design.summary,
+        confirmed: false,
+        modules: design.components.map(part => ({
+          id: part.id, title: part.title, design: part.design, contract: part.contract,
+          dependencies: [],
+          acceptance: requirements.requirements.filter(req => part.requirements.includes(req.id))
+            .map(req => req.id + ' · ' + req.acceptance),
+        })),
+      });
+    });
+    content.append(element('h3', '设计规格 · 总体设计与模块'), element('p', design.summary), handoff);
     content.append(...design.components.map(designCard));
     return;
   }
@@ -1953,6 +1979,8 @@ byId('startup').hidden = true;
 for (const id of ['workspace', 'workspace-nav', 'mast-actions', 'flow', 'app-foot']) byId(id).hidden = false;
 byId('legend-slot')?.replaceChildren(statusLegend(stateLabels));
 initFloatingInspectorControls();
+const routerPanel = createRouterPanel(byId('router-panel'));
+if (routerPanel.wasOpen()) selectWorkspace('router');
 renderRailActivity([]);
 syncTabIndicator();
 changeSpec();
