@@ -1,14 +1,14 @@
 export const routerStorageKey = 'se-workflow.router.v1';
+const databaseName = 'se-workflow.router';
+const objectStoreName = 'workspace';
+const recordKey = 'snapshot';
 const statuses = new Set(['ready', 'waiting', 'running', 'completed', 'failed', 'suspended']);
 
 function emptyCache() {
   return {projects: []};
 }
 
-function readCache(storage) {
-  const raw = storage.getItem(routerStorageKey);
-  if (raw === null) return emptyCache();
-  const cache = JSON.parse(raw);
+function normalizeCache(cache) {
   const valid = Array.isArray(cache?.projects) && cache.projects.every(run =>
     typeof run?.id === 'string' && typeof run.source === 'string' &&
     (run.version === undefined || (Number.isSafeInteger(run.version) && run.version >= 0)) &&
@@ -21,56 +21,105 @@ function readCache(storage) {
   return {...cache, projects: cache.projects.map(run => ({version: 0, ...run}))};
 }
 
-export function createRouterStore(storage, locks) {
-  let cache = emptyCache();
-  let persistent = typeof locks?.request === 'function';
-  let warning = persistent ? '' : '浏览器不支持跨标签页安全保存，本页操作仅保留在内存中。';
+export async function openRouterDatabase(indexedDb) {
+  const database = await new Promise((resolve, reject) => {
+    const request = indexedDb.open(databaseName, 1);
+    request.onupgradeneeded = () => request.result.createObjectStore(objectStoreName);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+  database.onversionchange = () => database.close();
+
+  return (operation, mode = 'readwrite') => new Promise((resolve, reject) => {
+    const transaction = database.transaction(objectStoreName, mode);
+    const records = transaction.objectStore(objectStoreName);
+    const request = records.get(recordKey);
+    let result;
+    let failure;
+    transaction.oncomplete = () => resolve(result);
+    transaction.onabort = () => reject(failure ?? transaction.error ?? new Error('协调记录保存失败。'));
+    request.onsuccess = () => {
+      try {
+        // Read, compare, and write while the same readwrite transaction is active.
+        const {value, next} = operation(request.result);
+        result = value;
+        if (next !== undefined) records.put(next, recordKey);
+      } catch (error) {
+        failure = error;
+        transaction.abort();
+      }
+    };
+  });
+}
+
+export function createRouterStore(legacyStorage, connect) {
+  let legacy = emptyCache();
+  let warning = '';
   try {
-    cache = readCache(storage);
+    const raw = legacyStorage.getItem(routerStorageKey);
+    if (raw !== null) legacy = normalizeCache(JSON.parse(raw));
   } catch {
-    persistent = false;
-    warning = '无法读取本地协调记录。本页操作仅保留在内存中。';
+    warning = '无法读取此前保存在浏览器中的协调记录。';
   }
 
-  async function transact(operation) {
-    function apply() {
-      const current = persistent ? readCache(storage) : cache;
-      const {result, next} = operation(current);
-      if (next && persistent) storage.setItem(routerStorageKey, JSON.stringify(next));
-      cache = next ?? current;
-      return {cache, ...result};
+  let memory = {projects: legacy.projects};
+  let database;
+  const ready = (async () => {
+    try {
+      const transact = await connect();
+      const initial = await transact(saved => saved === undefined ? {value: memory, next: memory} :
+        {value: normalizeCache(saved)});
+      database = transact;
+      return initial;
+    } catch {
+      warning = '浏览器无法安全保存协调进度。本页操作仅保留在内存中。';
+      return memory;
     }
-    return persistent ? locks.request(routerStorageKey, apply) : apply();
+  })();
+
+  async function transact(operation) {
+    await ready;
+    if (database) return database(operation);
+    const {value, next} = operation(memory);
+    memory = next ?? memory;
+    return value;
   }
 
   return {
-    initial: cache,
-    warning,
-    read: () => persistent ? readCache(storage) : cache,
+    ready,
+    legacyPreference: {active: legacy.active, open: legacy.open},
+    get warning() { return warning; },
+    async read() {
+      await ready;
+      return database ? database(cache => ({value: cache}), 'readonly') : memory;
+    },
     open(state, {fresh = false} = {}) {
       const source = JSON.stringify(state.spec);
       return transact(current => {
         const existing = current.projects.findLast(run => run.source === source);
-        if (existing && !fresh) return {result: {id: existing.id, existing: true}};
+        if (existing && !fresh) return {value: {cache: current, id: existing.id, existing: true}};
 
         const ids = new Set(current.projects.map(run => run.id));
         let number = ids.size + 1;
         while (ids.has(String(number))) number++;
         const run = {id: String(number), source, state, version: 0};
         const sameName = current.projects.some(item => item.state.spec.project === state.spec.project);
-        return {result: {id: run.id, sameName}, next: {...current, projects: [...current.projects, run]}};
+        const next = {...current, projects: [...current.projects, run]};
+        return {value: {cache: next, id: run.id, sameName}, next};
       });
     },
     update(expected, change) {
       return transact(current => {
         const saved = current.projects.find(run => run.id === expected.id);
-        if (!saved || saved.version !== expected.version || saved.state.runId !== expected.state.runId) {
-          return {result: {conflict: true}};
+        if (!saved || saved.source !== expected.source || saved.version !== expected.version ||
+            saved.state.runId !== expected.state.runId) {
+          return {value: {cache: current, conflict: true}};
         }
 
         const updated = {...saved, version: saved.version + 1, state: change(saved.state)};
         const projects = current.projects.map(run => run.id === updated.id ? updated : run);
-        return {result: {conflict: false}, next: {...current, projects}};
+        const next = {...current, projects};
+        return {value: {cache: next, conflict: false}, next};
       });
     },
   };

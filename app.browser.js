@@ -134,19 +134,21 @@
       check(new Set(dependencies).size === dependencies.length, `${id} \u7684\u4F9D\u8D56\u7F16\u53F7\u91CD\u590D`);
       check(Array.isArray(module.acceptance) && module.acceptance.length, `${id} \u7F3A\u5C11\u9A8C\u6536\u6807\u51C6`);
       const acceptanceIds = /* @__PURE__ */ new Set();
-      const acceptance = module.acceptance.map((value) => {
-        const criterion = requiredText(value, `${id} \u7684\u9A8C\u6536\u6807\u51C6`);
+      const acceptance = module.acceptance.map((value, index) => {
+        const label = `${id} \u7684\u7B2C ${index + 1} \u6761\u9A8C\u6536\u6807\u51C6`;
+        const criterion = requiredText(value, label);
         const match = /^(AC-0*[1-9]\d*|R[1-9]\d*)(?=[\s:：·.．、–—|｜-])(.+)$/s.exec(criterion);
         const description = match?.[2].replace(/^[\s:：·.．、–—|｜-]+/, "");
-        check(description, `${id} \u7684\u9A8C\u6536\u6807\u51C6\u9700\u8981\u7F16\u53F7\u548C\u6B63\u6587\uFF0C\u4F8B\u5982 AC-01 \u6216 R1`);
+        check(description, `${label}\u9700\u8981\u7F16\u53F7\u548C\u6B63\u6587\uFF0C\u4F8B\u5982 AC-01 \u6216 R1`);
         const criterionId = match[1].replace(/^AC-0+/, "AC-");
         check(!acceptanceIds.has(criterionId), `${id} \u7684\u9A8C\u6536\u6807\u51C6\u7F16\u53F7\u91CD\u590D\uFF1A${match[1]}`);
+        const previous = criteriaById.get(criterionId);
         check(
-          !criteriaById.has(criterionId) || criteriaById.get(criterionId) === description,
-          `\u9A8C\u6536\u6807\u51C6 ${match[1]} \u5728\u4E0D\u540C\u6A21\u5757\u4E2D\u7684\u5185\u5BB9\u51B2\u7A81`
+          !previous || previous.description === description,
+          `\u9A8C\u6536\u6807\u51C6 ${match[1]} \u5728\u4E0D\u540C\u6A21\u5757\u4E2D\u7684\u5185\u5BB9\u51B2\u7A81\uFF1A${previous?.moduleId} \u4E0E ${id}`
         );
         acceptanceIds.add(criterionId);
-        criteriaById.set(criterionId, description);
+        criteriaById.set(criterionId, { moduleId: id, description });
         return criterion;
       });
       return {
@@ -427,66 +429,111 @@
 
   // router-store.mjs
   var routerStorageKey = "se-workflow.router.v1";
+  var databaseName = "se-workflow.router";
+  var objectStoreName = "workspace";
+  var recordKey = "snapshot";
   var statuses = /* @__PURE__ */ new Set(["ready", "waiting", "running", "completed", "failed", "suspended"]);
   function emptyCache() {
     return { projects: [] };
   }
-  function readCache(storage) {
-    const raw = storage.getItem(routerStorageKey);
-    if (raw === null) return emptyCache();
-    const cache = JSON.parse(raw);
+  function normalizeCache(cache) {
     const valid = Array.isArray(cache?.projects) && cache.projects.every((run2) => typeof run2?.id === "string" && typeof run2.source === "string" && (run2.version === void 0 || Number.isSafeInteger(run2.version) && run2.version >= 0) && typeof run2.state?.spec?.project === "string" && Array.isArray(run2.state.modules) && run2.state.modules.every((module) => statuses.has(module?.status)) && Array.isArray(run2.state.changes) && Array.isArray(run2.state.events));
     if (!valid || new Set(cache.projects.map((run2) => run2.id)).size !== cache.projects.length) {
       throw new Error("\u672C\u5730\u534F\u8C03\u8BB0\u5F55\u683C\u5F0F\u65E0\u6548\u3002");
     }
     return { ...cache, projects: cache.projects.map((run2) => ({ version: 0, ...run2 })) };
   }
-  function createRouterStore(storage, locks) {
-    let cache = emptyCache();
-    let persistent = typeof locks?.request === "function";
-    let warning = persistent ? "" : "\u6D4F\u89C8\u5668\u4E0D\u652F\u6301\u8DE8\u6807\u7B7E\u9875\u5B89\u5168\u4FDD\u5B58\uFF0C\u672C\u9875\u64CD\u4F5C\u4EC5\u4FDD\u7559\u5728\u5185\u5B58\u4E2D\u3002";
+  async function openRouterDatabase(indexedDb) {
+    const database = await new Promise((resolve, reject) => {
+      const request = indexedDb.open(databaseName, 1);
+      request.onupgradeneeded = () => request.result.createObjectStore(objectStoreName);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    database.onversionchange = () => database.close();
+    return (operation, mode = "readwrite") => new Promise((resolve, reject) => {
+      const transaction = database.transaction(objectStoreName, mode);
+      const records = transaction.objectStore(objectStoreName);
+      const request = records.get(recordKey);
+      let result2;
+      let failure;
+      transaction.oncomplete = () => resolve(result2);
+      transaction.onabort = () => reject(failure ?? transaction.error ?? new Error("\u534F\u8C03\u8BB0\u5F55\u4FDD\u5B58\u5931\u8D25\u3002"));
+      request.onsuccess = () => {
+        try {
+          const { value, next } = operation(request.result);
+          result2 = value;
+          if (next !== void 0) records.put(next, recordKey);
+        } catch (error) {
+          failure = error;
+          transaction.abort();
+        }
+      };
+    });
+  }
+  function createRouterStore(legacyStorage, connect) {
+    let legacy = emptyCache();
+    let warning = "";
     try {
-      cache = readCache(storage);
+      const raw = legacyStorage.getItem(routerStorageKey);
+      if (raw !== null) legacy = normalizeCache(JSON.parse(raw));
     } catch {
-      persistent = false;
-      warning = "\u65E0\u6CD5\u8BFB\u53D6\u672C\u5730\u534F\u8C03\u8BB0\u5F55\u3002\u672C\u9875\u64CD\u4F5C\u4EC5\u4FDD\u7559\u5728\u5185\u5B58\u4E2D\u3002";
+      warning = "\u65E0\u6CD5\u8BFB\u53D6\u6B64\u524D\u4FDD\u5B58\u5728\u6D4F\u89C8\u5668\u4E2D\u7684\u534F\u8C03\u8BB0\u5F55\u3002";
     }
-    async function transact(operation) {
-      function apply() {
-        const current = persistent ? readCache(storage) : cache;
-        const { result: result2, next } = operation(current);
-        if (next && persistent) storage.setItem(routerStorageKey, JSON.stringify(next));
-        cache = next ?? current;
-        return { cache, ...result2 };
+    let memory = { projects: legacy.projects };
+    let database;
+    const ready = (async () => {
+      try {
+        const transact2 = await connect();
+        const initial = await transact2((saved) => saved === void 0 ? { value: memory, next: memory } : { value: normalizeCache(saved) });
+        database = transact2;
+        return initial;
+      } catch {
+        warning = "\u6D4F\u89C8\u5668\u65E0\u6CD5\u5B89\u5168\u4FDD\u5B58\u534F\u8C03\u8FDB\u5EA6\u3002\u672C\u9875\u64CD\u4F5C\u4EC5\u4FDD\u7559\u5728\u5185\u5B58\u4E2D\u3002";
+        return memory;
       }
-      return persistent ? locks.request(routerStorageKey, apply) : apply();
+    })();
+    async function transact(operation) {
+      await ready;
+      if (database) return database(operation);
+      const { value, next } = operation(memory);
+      memory = next ?? memory;
+      return value;
     }
     return {
-      initial: cache,
-      warning,
-      read: () => persistent ? readCache(storage) : cache,
+      ready,
+      legacyPreference: { active: legacy.active, open: legacy.open },
+      get warning() {
+        return warning;
+      },
+      async read() {
+        await ready;
+        return database ? database((cache) => ({ value: cache }), "readonly") : memory;
+      },
       open(state, { fresh = false } = {}) {
         const source = JSON.stringify(state.spec);
         return transact((current) => {
           const existing = current.projects.findLast((run3) => run3.source === source);
-          if (existing && !fresh) return { result: { id: existing.id, existing: true } };
+          if (existing && !fresh) return { value: { cache: current, id: existing.id, existing: true } };
           const ids = new Set(current.projects.map((run3) => run3.id));
           let number = ids.size + 1;
           while (ids.has(String(number))) number++;
           const run2 = { id: String(number), source, state, version: 0 };
           const sameName = current.projects.some((item) => item.state.spec.project === state.spec.project);
-          return { result: { id: run2.id, sameName }, next: { ...current, projects: [...current.projects, run2] } };
+          const next = { ...current, projects: [...current.projects, run2] };
+          return { value: { cache: next, id: run2.id, sameName }, next };
         });
       },
       update(expected, change) {
         return transact((current) => {
           const saved = current.projects.find((run2) => run2.id === expected.id);
-          if (!saved || saved.version !== expected.version || saved.state.runId !== expected.state.runId) {
-            return { result: { conflict: true } };
+          if (!saved || saved.source !== expected.source || saved.version !== expected.version || saved.state.runId !== expected.state.runId) {
+            return { value: { cache: current, conflict: true } };
           }
           const updated = { ...saved, version: saved.version + 1, state: change(saved.state) };
           const projects = current.projects.map((run2) => run2.id === updated.id ? updated : run2);
-          return { result: { conflict: false }, next: { ...current, projects } };
+          const next = { ...current, projects };
+          return { value: { cache: next, conflict: false }, next };
         });
       }
     };
@@ -700,19 +747,18 @@
     const contractInput = byId2("change-contract");
     const stepButton = byId2("step");
     const draft2 = byId2("draft");
+    const draftForm = byId2("draft-form");
     const draftJson = byId2("draft-json");
     const draftConfirm = byId2("draft-confirm");
     const feedback = byId2("message");
     const errorText = byId2("error");
     const exampleSource = JSON.stringify(createProjectRouter(router_spec_default).spec);
-    const store = createRouterStore({
-      getItem: (key) => localStorage.getItem(key),
-      setItem: (key, value) => localStorage.setItem(key, value)
-    }, navigator.locks);
-    let projects;
+    const store = createRouterStore({ getItem: (key) => localStorage.getItem(key) }, () => openRouterDatabase(indexedDB));
+    let projects = /* @__PURE__ */ new Map();
     let active2;
     let open;
     let busy2 = false;
+    let initializing = true;
     function readPreference(provider) {
       try {
         return JSON.parse(provider().getItem(preferenceKey));
@@ -733,18 +779,16 @@
       projects = new Map(cache.projects.map((run2) => [run2.id, run2]));
       if (!projects.has(active2)) active2 = projects.keys().next().value ?? "";
     }
-    const preference = readPreference(() => sessionStorage) ?? readPreference(() => localStorage) ?? store.initial;
+    const preference = readPreference(() => sessionStorage) ?? readPreference(() => localStorage) ?? store.legacyPreference;
     active2 = preference.active;
     open = preference.open === true;
-    refresh(store.initial);
-    errorText.textContent = store.warning;
     function render2() {
       const run2 = projects.get(active2);
       const state = run2?.state;
-      byId2("empty").hidden = Boolean(state);
+      byId2("empty").hidden = initializing || Boolean(state);
       byId2("workspace").hidden = !state;
       byId2("project-select").hidden = !state;
-      importInput.disabled = exampleButton.disabled = newExampleButton.disabled = projectSelect.disabled = busy2;
+      importInput.disabled = exampleButton.disabled = newExampleButton.disabled = projectSelect.disabled = draftForm.querySelector('button[type="submit"]').disabled = busy2 || initializing;
       if (!state) return;
       const { spec: spec2, modules, changes, events } = state;
       const counts = /* @__PURE__ */ new Map();
@@ -798,7 +842,7 @@
       selectProject(id, existing ? "\u5DF2\u6253\u5F00\u6B64\u89C4\u683C\u7684\u6700\u8FD1\u4E00\u6B21\u8FD0\u884C\u3002" : message);
     }
     async function action(fn) {
-      if (busy2) return false;
+      if (busy2 || initializing) return false;
       busy2 = true;
       errorText.textContent = store.warning;
       render2();
@@ -815,7 +859,7 @@
       }
     }
     async function step() {
-      if (busy2) return;
+      if (busy2 || initializing) return;
       const run2 = projects.get(active2);
       const { state } = run2;
       const nextModule = state.modules.find((module) => module.status === "ready") ?? state.modules.find((module) => module.status === "failed");
@@ -850,8 +894,8 @@
     });
     projectSelect.addEventListener("change", () => {
       const id = projectSelect.value;
-      void action(() => {
-        refresh(store.read());
+      void action(async () => {
+        refresh(await store.read());
         if (projects.has(id)) selectProject(id, "\u5DF2\u5207\u6362\u9879\u76EE\u3002");
       });
     });
@@ -865,7 +909,7 @@
         changeForm.reset();
       });
     });
-    byId2("draft-form").addEventListener("submit", (event) => {
+    draftForm.addEventListener("submit", (event) => {
       event.preventDefault();
       if (busy2 || !draftConfirm.checked) return;
       void action(async () => {
@@ -875,7 +919,15 @@
         draft2.hidden = true;
       });
     });
+    feedback.textContent = "\u6B63\u5728\u8BFB\u53D6\u534F\u8C03\u8FDB\u5EA6\u3002";
     render2();
+    void store.ready.then((cache) => {
+      refresh(cache);
+      initializing = false;
+      feedback.textContent = "";
+      errorText.textContent = store.warning;
+      render2();
+    });
     return {
       wasOpen: () => open,
       setOpen(value) {

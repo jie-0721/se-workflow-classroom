@@ -9,14 +9,21 @@ function sharedBrowser() {
     getItem: key => values.get(key) ?? null,
     setItem: (key, value) => values.set(key, value),
   };
+  let snapshot;
   let tail = Promise.resolve();
-  const locks = {request(name, action) {
-    assert.equal(name, routerStorageKey);
-    const result = tail.then(action);
+  const connect = async () => (operation, mode = 'readwrite') => {
+    const result = tail.then(() => {
+      const {value, next} = operation(structuredClone(snapshot));
+      if (next !== undefined) {
+        assert.equal(mode, 'readwrite');
+        snapshot = structuredClone(next);
+      }
+      return value;
+    });
     tail = result.catch(() => {});
     return result;
-  }};
-  return {storage, tab: () => createRouterStore(storage, locks)};
+  };
+  return {storage, tab: () => createRouterStore(storage, connect)};
 }
 
 function newRun(project) {
@@ -31,8 +38,8 @@ test('competing decisions write one result and return the latest version to the 
   const pending = requestModuleChange(newRun('协调冲突测试'), {moduleId: 'D1', summary: '修改契约', contract: '接口 v2'});
   await first.open(pending);
   const second = browser.tab();
-  const firstRun = first.read().projects[0];
-  const secondRun = second.read().projects[0];
+  const firstRun = (await first.read()).projects[0];
+  const secondRun = (await second.read()).projects[0];
   const changeId = pending.changes[0].id;
   const [approve, reject] = await Promise.all([
     first.update(firstRun, state => resolveModuleChange(state, changeId, true)),
@@ -43,7 +50,7 @@ test('competing decisions write one result and return the latest version to the 
   assert.equal(reject.conflict, true);
   assert.equal(reject.cache.projects[0].state.changes[0].status, 'approved');
   assert.equal(reject.cache.projects[0].version, 1);
-  assert.equal(first.read().projects[0].state.modules[0].contract, '接口 v2');
+  assert.equal((await first.read()).projects[0].state.modules[0].contract, '接口 v2');
 });
 
 test('concurrent imports and writes preserve independent runs and deduplicate the same spec', async () => {
@@ -55,7 +62,7 @@ test('concurrent imports and writes preserve independent runs and deduplicate th
   ]);
   assert.equal(original.id, duplicate.id);
   assert.notEqual(original.id, different.id);
-  const [runA, runB] = first.read().projects;
+  const [runA, runB] = (await first.read()).projects;
   const [completeA, completeB] = await Promise.all([
     dispatchModule(runA.state, 'D1'), dispatchModule(runB.state, 'D1'),
   ]);
@@ -65,21 +72,22 @@ test('concurrent imports and writes preserve independent runs and deduplicate th
 
   assert.equal(updateA.conflict, false);
   assert.equal(updateB.conflict, false);
-  assert.deepEqual(first.read().projects.map(run => run.state.modules[0].status), ['completed', 'completed']);
+  assert.deepEqual((await first.read()).projects.map(run => run.state.modules[0].status), ['completed', 'completed']);
 });
 
-test('legacy saved runs start at version zero and keep their saved view preference', async () => {
+test('legacy saved runs migrate once and keep their saved view preference', async () => {
   const browser = sharedBrowser();
   const state = newRun('已保存项目');
   browser.storage.setItem(routerStorageKey, JSON.stringify({active: '1', open: true,
     projects: [{id: '1', source: JSON.stringify(state.spec), state}]}));
 
   const tab = browser.tab();
-  assert.equal(tab.initial.active, '1');
-  assert.equal(tab.initial.open, true);
-  assert.equal(tab.initial.projects[0].version, 0);
-  const {cache, conflict} = await tab.update(tab.initial.projects[0], state => state);
+  assert.equal(tab.legacyPreference.active, '1');
+  assert.equal(tab.legacyPreference.open, true);
+  const initial = await tab.ready;
+  assert.equal(initial.projects[0].version, 0);
+  const {cache, conflict} = await tab.update(initial.projects[0], state => state);
   assert.equal(conflict, false);
   assert.equal(cache.projects[0].version, 1);
-  assert.equal(cache.active, '1');
+  assert.equal((await browser.tab().ready).projects[0].version, 1);
 });

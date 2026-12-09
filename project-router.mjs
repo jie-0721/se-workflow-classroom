@@ -23,17 +23,19 @@ function normalizeSpec(spec) {
     check(new Set(dependencies).size === dependencies.length, `${id} 的依赖编号重复`);
     check(Array.isArray(module.acceptance) && module.acceptance.length, `${id} 缺少验收标准`);
     const acceptanceIds = new Set();
-    const acceptance = module.acceptance.map(value => {
-      const criterion = requiredText(value, `${id} 的验收标准`);
+    const acceptance = module.acceptance.map((value, index) => {
+      const label = `${id} 的第 ${index + 1} 条验收标准`;
+      const criterion = requiredText(value, label);
       const match = /^(AC-0*[1-9]\d*|R[1-9]\d*)(?=[\s:：·.．、–—|｜-])(.+)$/s.exec(criterion);
       const description = match?.[2].replace(/^[\s:：·.．、–—|｜-]+/, '');
-      check(description, `${id} 的验收标准需要编号和正文，例如 AC-01 或 R1`);
+      check(description, `${label}需要编号和正文，例如 AC-01 或 R1`);
       const criterionId = match[1].replace(/^AC-0+/, 'AC-');
       check(!acceptanceIds.has(criterionId), `${id} 的验收标准编号重复：${match[1]}`);
-      check(!criteriaById.has(criterionId) || criteriaById.get(criterionId) === description,
-        `验收标准 ${match[1]} 在不同模块中的内容冲突`);
+      const previous = criteriaById.get(criterionId);
+      check(!previous || previous.description === description,
+        `验收标准 ${match[1]} 在不同模块中的内容冲突：${previous?.moduleId} 与 ${id}`);
       acceptanceIds.add(criterionId);
-      criteriaById.set(criterionId, description);
+      criteriaById.set(criterionId, {moduleId: id, description});
       return criterion;
     });
     return {id, title: requiredText(module.title, `${id} 的名称`), design: requiredText(module.design, `${id} 的设计`),

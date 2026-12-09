@@ -1,6 +1,6 @@
 import example from './examples/router-spec.json';
 import { createProjectRouter, dispatchModule, requestModuleChange, resolveModuleChange } from './project-router.mjs';
-import { createRouterStore } from './router-store.mjs';
+import { createRouterStore, openRouterDatabase } from './router-store.mjs';
 import { statusBadge } from './status.mjs';
 
 const preferenceKey = 'se-workflow.router.preferences.v1';
@@ -134,19 +134,18 @@ export function createRouterPanel(root) {
   const contractInput = byId('change-contract');
   const stepButton = byId('step');
   const draft = byId('draft');
+  const draftForm = byId('draft-form');
   const draftJson = byId('draft-json');
   const draftConfirm = byId('draft-confirm');
   const feedback = byId('message');
   const errorText = byId('error');
   const exampleSource = JSON.stringify(createProjectRouter(example).spec);
-  const store = createRouterStore({
-    getItem: key => localStorage.getItem(key),
-    setItem: (key, value) => localStorage.setItem(key, value),
-  }, navigator.locks);
-  let projects;
+  const store = createRouterStore({getItem: key => localStorage.getItem(key)}, () => openRouterDatabase(indexedDB));
+  let projects = new Map();
   let active;
   let open;
   let busy = false;
+  let initializing = true;
 
   function readPreference(provider) {
     try { return JSON.parse(provider().getItem(preferenceKey)); } catch { return null; }
@@ -164,19 +163,18 @@ export function createRouterPanel(root) {
     if (!projects.has(active)) active = projects.keys().next().value ?? '';
   }
 
-  const preference = readPreference(() => sessionStorage) ?? readPreference(() => localStorage) ?? store.initial;
+  const preference = readPreference(() => sessionStorage) ?? readPreference(() => localStorage) ?? store.legacyPreference;
   active = preference.active;
   open = preference.open === true;
-  refresh(store.initial);
-  errorText.textContent = store.warning;
 
   function render() {
     const run = projects.get(active);
     const state = run?.state;
-    byId('empty').hidden = Boolean(state);
+    byId('empty').hidden = initializing || Boolean(state);
     byId('workspace').hidden = !state;
     byId('project-select').hidden = !state;
-    importInput.disabled = exampleButton.disabled = newExampleButton.disabled = projectSelect.disabled = busy;
+    importInput.disabled = exampleButton.disabled = newExampleButton.disabled = projectSelect.disabled =
+      draftForm.querySelector('button[type="submit"]').disabled = busy || initializing;
     if (!state) return;
 
     const {spec, modules, changes, events} = state;
@@ -237,7 +235,7 @@ export function createRouterPanel(root) {
   }
 
   async function action(fn) {
-    if (busy) return false;
+    if (busy || initializing) return false;
     busy = true;
     errorText.textContent = store.warning;
     render();
@@ -255,7 +253,7 @@ export function createRouterPanel(root) {
   }
 
   async function step() {
-    if (busy) return;
+    if (busy || initializing) return;
     const run = projects.get(active);
     const {state} = run;
     const nextModule = state.modules.find(module => module.status === 'ready') ??
@@ -290,8 +288,8 @@ export function createRouterPanel(root) {
   });
   projectSelect.addEventListener('change', () => {
     const id = projectSelect.value;
-    void action(() => {
-      refresh(store.read());
+    void action(async () => {
+      refresh(await store.read());
       if (projects.has(id)) selectProject(id, '已切换项目。');
     });
   });
@@ -305,7 +303,7 @@ export function createRouterPanel(root) {
       changeForm.reset();
     });
   });
-  byId('draft-form').addEventListener('submit', event => {
+  draftForm.addEventListener('submit', event => {
     event.preventDefault();
     if (busy || !draftConfirm.checked) return;
     void action(async () => {
@@ -316,7 +314,15 @@ export function createRouterPanel(root) {
     });
   });
 
+  feedback.textContent = '正在读取协调进度。';
   render();
+  void store.ready.then(cache => {
+    refresh(cache);
+    initializing = false;
+    feedback.textContent = '';
+    errorText.textContent = store.warning;
+    render();
+  });
   return {
     wasOpen: () => open,
     setOpen(value) {
