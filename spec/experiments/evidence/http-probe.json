@@ -1,0 +1,49 @@
+{
+  "generatedAt": "2026-12-09T10:48:20.547Z",
+  "node": "v24.21.0",
+  "commit": "unknown",
+  "base": "http://127.0.0.1:8765",
+  "note": "无 DEEPSEEK_API_KEY 时工作台的在线生成不可用；本文件只记录实测原始响应，不含密钥。",
+  "probes": [
+    {
+      "name": "静态页面",
+      "method": "GET",
+      "path": "/",
+      "requestBytes": 0,
+      "status": 200,
+      "body": "<!doctype html>\r\n<html lang=\"zh-CN\">\r\n<head>\r\n  <meta charset=\"utf-8\">\r\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\r\n  <title>SE Workflow · 软件工程工作台</title>\r\n  <link rel=\"stylesheet\" href=\"./style.css\">\r\n  <style>\r\n    [hidden] { display: none !important; }\r\n    .startup {\r\n      max-width: 44rem;\r\n      margin: 48px auto;\r\n      padding: 28px;\r\n      border: 1px solid #d"
+    },
+    {
+      "name": "状态接口（无密钥）",
+      "method": "GET",
+      "path": "/api/status",
+      "requestBytes": 0,
+      "status": 200,
+      "body": "{\"model\":\"deepseek-flash\",\"configured\":false}"
+    },
+    {
+      "name": "规格正文（已确认 v1.0，8196 字节）",
+      "method": "POST",
+      "path": "/api/decompose",
+      "requestBytes": 8265,
+      "status": 503,
+      "body": "{\"error\":\"请点击右上角「DeepSeek 密钥」并填写密钥。\"}"
+    },
+    {
+      "name": "超过 4000 字的规格正文",
+      "method": "POST",
+      "path": "/api/decompose",
+      "requestBytes": 4211,
+      "status": 400,
+      "body": "{\"error\":\"请输入 15 至 4000 字的产品想法或设计规格\"}"
+    },
+    {
+      "name": "少于 15 字的规格正文",
+      "method": "POST",
+      "path": "/api/decompose",
+      "requestBytes": 17,
+      "status": 400,
+      "body": "{\"error\":\"请输入 15 至 4000 字的产品想法或设计规格\"}"
+    }
+  ]
+}

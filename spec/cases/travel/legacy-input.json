@@ -1,0 +1,83 @@
+{
+  "requirements": {
+    "project": "多人旅行行程分配",
+    "goal": "为多人旅行生成按天分配的行程，让同伴看到同一天一共玩多久、哪些景点没排进去。",
+    "scope": "手工录入景点与时长，生成按天分配结果，支持一天内的一次移动与撤销；不做地图、路线、交通与账号。",
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "录入旅行天数与景点清单；提交前校验天数为 1 至 14 的整数、每个景点有名称且时长在 0.5 至 12 小时之间，无效输入阻止提交并在对应字段旁给出提示。",
+        "acceptance": "AC-1：输入框下方出现「天数需为 1 至 14 的整数」，「生成行程」按钮为 disabled，页面停留在录入页"
+      },
+      {
+        "id": "R2",
+        "text": "按录入顺序把景点分配到每天，每天游玩总时长不超过 8 小时。",
+        "acceptance": "AC-2：第 1 天合计 8 小时且含两个景点，第 2 天合计 0 小时且为空，未排入列表为空；AC-3：第 1 天合计 8 小时含 A、B，第 2 天合计 4 小时含 C，未排入列表为空；不出现任何越界标签"
+      },
+      {
+        "id": "R3",
+        "text": "同名景点在生成的行程中最多出现一次；重复输入的时长按 RULE-1 的决定保留其中一条，并告知用户合并了几条。",
+        "acceptance": "AC-4：第 1 天为「博物馆 2 小时 + 公园 6 小时」合计 8 小时，第 2 天为空，未排入列表为空，并出现「已合并同名景点 1 条，保留首次时长」"
+      },
+      {
+        "id": "R4",
+        "text": "展示未排入的景点与时长：只有所有日期都放不下时才进入未排入列表，并给出原因。",
+        "acceptance": "AC-5：第 1 天为空，未排入列表含 1 条「大峡谷 9 小时」，原因文本为「单日超过 8 小时上限」；AC-8：未排入区域显示「全部景点已排入」，不含任何景点条目"
+      },
+      {
+        "id": "R5",
+        "text": "按天展示行程：每天列出景点、时长与当天合计，合计超过 8 小时时在当天卡片上给出超出上限的标识。",
+        "acceptance": "AC-6：第 1 天卡片显示「当天合计 10 小时」并出现「超出上限 2 小时」，第 2 天显示「当天合计 0 小时」，撤销按钮可见"
+      },
+      {
+        "id": "R6",
+        "text": "允许把某天的景点移到另一天；移动后超出 8 小时按 RULE-2 处理，并支持撤销回移动前状态。",
+        "acceptance": "AC-6：第 1 天卡片显示「当天合计 10 小时」并出现「超出上限 2 小时」，第 2 天显示「当天合计 0 小时」，撤销按钮可见；AC-7：第 1 天恢复为 8 小时（A、B），第 2 天恢复为 2 小时（C），「超出上限」标签消失，撤销按钮消失"
+      }
+    ]
+  },
+  "design": {
+    "summary": "总体架构：D1 录入与校验；D2 分配引擎（纯函数）；D3 行程展示；D4 移动与撤销。模块依赖：MOD-3→MOD-2、MOD-4→MOD-2。数据实体：旅行输入 Trip、景点 Spot、行程 Plan、某天 Day。",
+    "components": [
+      {
+        "id": "D1",
+        "title": "录入与校验",
+        "requirements": [
+          "R1"
+        ],
+        "design": "只负责把表单内容变成合法的 Trip，或给出行级错误；不做任何排程计算。\n关键规则：输入合法性：旅行天数为 1 至 14 的整数，景点名称非空，时长在 0.5 至 12 小时之间且为 0.5 的整数倍。",
+        "contract": "inputs: formState: {days: string, spots: [{name: string, hours: string}]}\noutputs: trip: {days: integer, spots: [{name: string, hours: number}]} | errors: [{field: 'days'|'spots[i].hours', message: string}]\nerrors: E_DAYS_INVALID | E_SPOT_HOURS_INVALID | E_EMPTY_SPOTS"
+      },
+      {
+        "id": "D2",
+        "title": "分配引擎（纯函数）",
+        "requirements": [
+          "R2",
+          "R3",
+          "R4"
+        ],
+        "design": "只负责调用一次 allocate(trip) 得到 Plan；无 DOM、无存储、无网络，可用单元测试直接验证。\n关键规则：同名景点最多出现一次，同名判定为去空白后文本完全相等。；自动分配按录入顺序逐个尝试，放入第一个放得下的日期。；景点只有在所有日期都放不下时才进入未排入列表。",
+        "contract": "inputs: trip: {days: integer, spots: [{name: string, hours: number}]}\noutputs: plan: {days: [{dayIndex: integer, items: [{name, hours}], totalHours: number}], unscheduled: [{name, hours, reason}], merged: [{name, kept, dropped}]}\nerrors: E_EMPTY_SPOTS | E_DAYS_OUT_OF_RANGE"
+      },
+      {
+        "id": "D3",
+        "title": "行程展示",
+        "requirements": [
+          "R4",
+          "R5"
+        ],
+        "design": "只负责把 Plan 渲染成按天卡片与未排入区，并计算每张卡片的合计与越界标识；不修改 Plan。\n关键规则：手动移动导致某天合计超过 8 小时时的处理方式。；每天 8 小时的上限在自动分配阶段是硬约束，在手动移动阶段只作为提示阈值。；景点只有在所有日期都放不下时才进入未排入列表。",
+        "contract": "inputs: plan: Plan（来自 MOD-2）\noutputs: dom: 每天卡片 {items, totalHours, overLabel} | unscheduledView: {count, items[]}\nerrors: E_PLAN_INVALID（plan.days 长度与 trip.days 不一致时）"
+      },
+      {
+        "id": "D4",
+        "title": "移动与撤销",
+        "requirements": [
+          "R6"
+        ],
+        "design": "只负责一次移动的合法性与前后状态：产出新 Plan 与提示状态，并保留一步撤销；不重算未排入以外的规则。\n关键规则：手动移动导致某天合计超过 8 小时时的处理方式。；每天 8 小时的上限在自动分配阶段是硬约束，在手动移动阶段只作为提示阈值。",
+        "contract": "inputs: plan: Plan | move: {fromDay: integer, toDay: integer, spotName: string}\noutputs: plan: Plan（新实例） | notice: {kind: 'overLimit', excessHours: number} | null | undoable: true\nerrors: E_TARGET_DAY_INVALID（toDay 越界或等于 fromDay） | E_SPOT_NOT_IN_DAY"
+      }
+    ]
+  }
+}

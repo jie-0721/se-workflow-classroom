@@ -1,0 +1,15 @@
+{
+  "run": "A · 直接生成",
+  "model": "deepseek-flash",
+  "generatedBy": "DeepSeek（本机 agent，非工作台在线调用）",
+  "generatedAt": "2026-12-08T22:10:00+08:00",
+  "input": "../material.md（产品想法原话，逐字，无补充）",
+  "pipeline": [
+    {"step": 1, "route": "/api/requirements", "prompt": "requirementsPrompt（server.mjs:44）", "output": "requirements.json", "attempts": 1},
+    {"step": 2, "route": "/api/design", "prompt": "designPrompt（server.mjs:48）", "output": "design.json", "attempts": 1},
+    {"step": 3, "route": "/api/decompose", "prompt": "linkedTaskPrompt（server.mjs:52）", "output": "plan.json", "attempts": 1}
+  ],
+  "noKey": true,
+  "note": "工作台需要 DEEPSEEK_API_KEY 才能在线跑（实测 503），本组本轮无密钥，故由同为 deepseek-flash 的模型按旧版提示词原样生成；原文未润色，可离线回放。",
+  "legacyCheck": "把 requirements.json + design.json + plan.json 交给旧版 validateRequirements / validateDesign / validateTaskLinks，结果为通过（见 scorecard.md 第一行）。"
+}

@@ -28,6 +28,18 @@
 
 `app.browser.js` 是构建生成的浏览器脚本。改动 `app.mjs`、`examples.mjs` 或 `workflow.mjs` 后，先在项目目录运行一次 `npm ci`，再运行 `npm run build` 并刷新页面。改了 `server.mjs` 或编排逻辑后，重启服务再验证。
 
+## 设计规格（一号交付物）
+
+`spec/` 放旧版实测结论与可导入的设计规格，是下一轮「已确认设计 → 任务分解」的输入：
+
+- `spec/REPORT-一号任务.md`：断点清单、规格模板、两次生成对照、给二号的交接说明
+- `spec/cases/travel/spec.confirmed.json`：旅行行程案例的已确认规格（v1.0）
+- `spec/HANDOFF-给2号.md`：模块划分、接口约定、编号化验收条件与接棒自检清单
+
+导入前先跑 `node spec/tools/validate-spec.mjs spec/cases/travel/spec.confirmed.json`。
+旧版工作台吃 `node spec/tools/to-legacy.mjs` 生成的 `legacy-input.json`（`requirements` + `design` 两个对象）；
+送 `/api/decompose` 的正文用 `spec.brief.md`，它已被压到 4000 字以内。
+
 ## 构建可双击运行的程序
 
 在 Windows x64 上使用 Node.js 26 或更新版本。运行 `npm ci` 和 `npm run build:windows` 后，生成文件是 `dist/SE-Workflow-Classroom.exe`。

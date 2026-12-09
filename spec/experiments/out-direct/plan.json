@@ -1,0 +1,65 @@
+{
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "录入页表单与天数校验",
+      "role": "前端",
+      "requirements": ["R1"],
+      "designs": ["D1"],
+      "inputs": [],
+      "output": "entry_form",
+      "acceptance": "天数与景点行可填写、可增删；非法输入时页面提示并阻止提交"
+    },
+    {
+      "id": "T2",
+      "title": "景点行数据结构与提交流程",
+      "role": "前端",
+      "requirements": ["R1"],
+      "designs": ["D1"],
+      "inputs": ["entry_form"],
+      "output": "entry_submit",
+      "acceptance": "提交时输出 {days, spots} 结构，字段缺失给出提示"
+    },
+    {
+      "id": "T3",
+      "title": "分配模块输入输出契约",
+      "role": "产品设计",
+      "kind": "contract",
+      "requirements": ["R2", "R3"],
+      "designs": ["D2"],
+      "inputs": [],
+      "output": "allocate_contract",
+      "acceptance": "契约写明输入 {days, spots}、输出 {plan, unscheduled} 与异常情形"
+    },
+    {
+      "id": "T4",
+      "title": "按天分配与未排入判定",
+      "role": "后端",
+      "requirements": ["R2", "R3"],
+      "designs": ["D2"],
+      "inputs": ["allocate_contract", "entry_submit"],
+      "output": "allocate_impl",
+      "acceptance": "每天合计不超过 8 小时，同名景点只出现一次，所有天都放不下时进入未排入列表"
+    },
+    {
+      "id": "T5",
+      "title": "行程页按天渲染",
+      "role": "前端",
+      "requirements": ["R2", "R3", "R4"],
+      "designs": ["D3"],
+      "inputs": ["allocate_impl"],
+      "output": "itinerary_view",
+      "acceptance": "按天显示景点、时长与合计，未排入列表单独显示"
+    },
+    {
+      "id": "T6",
+      "title": "拖动移动与超时提醒",
+      "role": "前端",
+      "requirements": ["R4"],
+      "designs": ["D3"],
+      "inputs": ["itinerary_view"],
+      "output": "move_warning",
+      "acceptance": "景点可拖到另一天，挪动后合计超过 8 小时时显示提醒"
+    }
+  ]
+}
