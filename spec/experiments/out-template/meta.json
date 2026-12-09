@@ -1,0 +1,24 @@
+{
+  "run": "B · 模板约束生成",
+  "model": "deepseek-flash",
+  "generatedBy": "DeepSeek（本机 agent，非工作台在线调用）",
+  "generatedAt": "2026-12-08T22:25:00+08:00",
+  "input": "../material.md（与 A 组逐字相同）",
+  "prompt": "prompt-template.md",
+  "output": {
+    "draft": "../cases/travel/spec.json",
+    "draftVersion": "v0.9",
+    "draftStatus": "review",
+    "confirmed": "../cases/travel/spec.confirmed.json",
+    "confirmedVersion": "v1.0",
+    "confirmedStatus": "confirmed",
+    "digest": "sha256:479b249e83d1ee0254a363ba5cf7fcf2"
+  },
+  "artifacts": {
+    "legacy": "../cases/travel/legacy-input.json",
+    "brief": "../cases/travel/spec.brief.md",
+    "briefChars": 3753
+  },
+  "attempts": 1,
+  "note": "原样输出就是 cases/travel/spec.json（v0.9，三条待确认项未定）；人工裁定后是 spec.confirmed.json（v1.0）。两版差异由 diff-spec.mjs 逐字段列出，确认动作不改规则正文，只改状态与决定。"
+}

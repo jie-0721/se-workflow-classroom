@@ -1,0 +1,1837 @@
+{
+  "direct": {
+    "requirements": {
+      "project": "多人旅行行程分配",
+      "goal": "让一起出行的几个人把想去的景点按天分配好，每天控制在 8 小时以内，排不下的景点也能看见。",
+      "scope": "网页端手工录入天数、景点名称与预计时长；生成按天行程；支持手动把景点挪到另一天。不做地图、路线与账号。",
+      "requirements": [
+        {
+          "id": "R1",
+          "text": "用户可以填写旅行天数，并逐个添加景点的名称和预计游玩时长。",
+          "acceptance": "天数或时长为空、非正数时给出提示并阻止生成行程。"
+        },
+        {
+          "id": "R2",
+          "text": "系统把景点分配到每一天，每天游玩总时长不超过 8 小时，同一个景点最多出现一次。",
+          "acceptance": "生成的行程中每天合计不超过 8 小时，且没有景点重复出现。"
+        },
+        {
+          "id": "R3",
+          "text": "排不进任何一天的景点单独列出来，不混在行程里。",
+          "acceptance": "存在排不下的景点时，页面上有单独的未排入列表并显示景点名与时长。"
+        },
+        {
+          "id": "R4",
+          "text": "用户可以把某个景点从一天挪到另一天，挪过去超过 8 小时时给出提醒。",
+          "acceptance": "移动后当天合计超过 8 小时时页面给出超时提醒。"
+        }
+      ]
+    },
+    "design": {
+      "summary": "前端分两块：录入页收集天数与景点清单，行程页按天展示结果并支持拖动。分配与排不下的判定放在独立的分配模块，由前端调用，返回每天的景点列表和未排入列表。景点用名称唯一标识。",
+      "components": [
+        {
+          "id": "D1",
+          "title": "录入页",
+          "requirements": [
+            "R1"
+          ],
+          "design": "表单包含天数输入与景点行列表，景点行可增加删除。提交时先做基础校验，不合法就在页面提示并拦截。",
+          "contract": "提交结构：{days: number, spots: [{name: string, hours: number}]}"
+        },
+        {
+          "id": "D2",
+          "title": "分配模块",
+          "requirements": [
+            "R2",
+            "R3"
+          ],
+          "design": "按景点录入顺序依次尝试放入靠前的日期，放得下就放，放不下顺延到下一天；所有天都放不下时进入未排入列表。同名景点只保留一条。",
+          "contract": "输入 {days, spots}，输出 {plan: [{day, items: [{name, hours}], total}], unscheduled: [{name, hours}]}"
+        },
+        {
+          "id": "D3",
+          "title": "行程页",
+          "requirements": [
+            "R2",
+            "R3",
+            "R4"
+          ],
+          "design": "按天渲染卡片，显示景点、时长与当天合计。景点可拖到另一天的卡片上，拖动后就地重新计算合计，超过 8 小时显示提醒。",
+          "contract": "从分配模块取结果渲染；拖动后在前端重算合计，不重新分配"
+        }
+      ]
+    },
+    "plan": {
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "录入页表单与天数校验",
+          "role": "前端",
+          "requirements": [
+            "R1"
+          ],
+          "designs": [
+            "D1"
+          ],
+          "inputs": [],
+          "output": "entry_form",
+          "acceptance": "天数与景点行可填写、可增删；非法输入时页面提示并阻止提交"
+        },
+        {
+          "id": "T2",
+          "title": "景点行数据结构与提交流程",
+          "role": "前端",
+          "requirements": [
+            "R1"
+          ],
+          "designs": [
+            "D1"
+          ],
+          "inputs": [
+            "entry_form"
+          ],
+          "output": "entry_submit",
+          "acceptance": "提交时输出 {days, spots} 结构，字段缺失给出提示"
+        },
+        {
+          "id": "T3",
+          "title": "分配模块输入输出契约",
+          "role": "产品设计",
+          "kind": "contract",
+          "requirements": [
+            "R2",
+            "R3"
+          ],
+          "designs": [
+            "D2"
+          ],
+          "inputs": [],
+          "output": "allocate_contract",
+          "acceptance": "契约写明输入 {days, spots}、输出 {plan, unscheduled} 与异常情形"
+        },
+        {
+          "id": "T4",
+          "title": "按天分配与未排入判定",
+          "role": "后端",
+          "requirements": [
+            "R2",
+            "R3"
+          ],
+          "designs": [
+            "D2"
+          ],
+          "inputs": [
+            "allocate_contract",
+            "entry_submit"
+          ],
+          "output": "allocate_impl",
+          "acceptance": "每天合计不超过 8 小时，同名景点只出现一次，所有天都放不下时进入未排入列表"
+        },
+        {
+          "id": "T5",
+          "title": "行程页按天渲染",
+          "role": "前端",
+          "requirements": [
+            "R2",
+            "R3",
+            "R4"
+          ],
+          "designs": [
+            "D3"
+          ],
+          "inputs": [
+            "allocate_impl"
+          ],
+          "output": "itinerary_view",
+          "acceptance": "按天显示景点、时长与合计，未排入列表单独显示"
+        },
+        {
+          "id": "T6",
+          "title": "拖动移动与超时提醒",
+          "role": "前端",
+          "requirements": [
+            "R4"
+          ],
+          "designs": [
+            "D3"
+          ],
+          "inputs": [
+            "itinerary_view"
+          ],
+          "output": "move_warning",
+          "acceptance": "景点可拖到另一天，挪动后合计超过 8 小时时显示提醒"
+        }
+      ]
+    }
+  },
+  "template": {
+    "draft": {
+      "meta": {
+        "project": "多人旅行行程分配",
+        "goal": "为多人旅行生成按天分配的行程，让同伴看到同一天一共玩多久、哪些景点没排进去。",
+        "scope": "手工录入景点与时长，生成按天分配结果，支持一天内的一次移动与撤销；不做地图、路线、交通与账号。",
+        "specId": "SPEC-TRAVEL",
+        "version": "v0.9",
+        "status": "review",
+        "confirmedBy": "",
+        "confirmedAt": "",
+        "supersedes": null,
+        "changeNote": "首版：把产品想法原话拆成需求、数据、规则、边界、页面行为与编号化验收；三条业务决定留给成员2 裁定。",
+        "digest": ""
+      },
+      "sources": [
+        {
+          "id": "SRC-1",
+          "kind": "用户原话",
+          "text": "我想做个多人旅行用的网页。大家填旅行天数、景点名字和预计时长，系统帮我们分到每天。每天最多玩 8 小时，同一个景点别排两次，排不下的单独列出来。同行的人还可以手动挪景点，挪过去超时就提醒。",
+          "where": "examples.mjs 案例「旅游行程分配」的产品想法；本组第一次想法提出材料"
+        },
+        {
+          "id": "SRC-2",
+          "kind": "技术事实",
+          "text": "旧版工作台对规格正文有 4000 字上限，模块 contract 字段 600 字上限；规格必须同时提供一份不超过 4000 字的正文版。",
+          "where": "server.mjs:292-294、pipeline.mjs:42；实测见 spec/experiments/evidence/"
+        },
+        {
+          "id": "SRC-3",
+          "kind": "假设",
+          "text": "同一份行程由一个浏览器会话操作，同行者共用同一份结果，不做实时协同与权限控制。",
+          "where": "H-01，置信状态：待验证"
+        }
+      ],
+      "requirements": [
+        {
+          "id": "R1",
+          "text": "录入旅行天数与景点清单；提交前校验天数为 1 至 14 的整数、每个景点有名称且时长在 0.5 至 12 小时之间，无效输入阻止提交并在对应字段旁给出提示。",
+          "modules": [
+            "MOD-1"
+          ],
+          "acceptance": [
+            "AC-1"
+          ],
+          "source": [
+            "SRC-1",
+            "SRC-3"
+          ]
+        },
+        {
+          "id": "R2",
+          "text": "按录入顺序把景点分配到每天，每天游玩总时长不超过 8 小时。",
+          "modules": [
+            "MOD-2"
+          ],
+          "acceptance": [
+            "AC-2",
+            "AC-3"
+          ],
+          "source": [
+            "SRC-1"
+          ]
+        },
+        {
+          "id": "R3",
+          "text": "同名景点在生成的行程中最多出现一次；重复输入的时长按 RULE-1 的决定保留其中一条，并告知用户合并了几条。",
+          "modules": [
+            "MOD-2"
+          ],
+          "acceptance": [
+            "AC-4"
+          ],
+          "source": [
+            "SRC-1"
+          ]
+        },
+        {
+          "id": "R4",
+          "text": "展示未排入的景点与时长：只有所有日期都放不下时才进入未排入列表，并给出原因。",
+          "modules": [
+            "MOD-2",
+            "MOD-3"
+          ],
+          "acceptance": [
+            "AC-5",
+            "AC-8"
+          ],
+          "source": [
+            "SRC-1"
+          ]
+        },
+        {
+          "id": "R5",
+          "text": "按天展示行程：每天列出景点、时长与当天合计，合计超过 8 小时时在当天卡片上给出超出上限的标识。",
+          "modules": [
+            "MOD-3"
+          ],
+          "acceptance": [
+            "AC-6"
+          ],
+          "source": [
+            "SRC-1"
+          ]
+        },
+        {
+          "id": "R6",
+          "text": "允许把某天的景点移到另一天；移动后超出 8 小时按 RULE-2 处理，并支持撤销回移动前状态。",
+          "modules": [
+            "MOD-4"
+          ],
+          "acceptance": [
+            "AC-6",
+            "AC-7"
+          ],
+          "source": [
+            "SRC-1"
+          ]
+        }
+      ],
+      "data": [
+        {
+          "id": "ENT-1",
+          "name": "旅行输入 Trip",
+          "fields": [
+            {
+              "name": "days",
+              "type": "integer",
+              "constraint": "1 ≤ days ≤ 14，无默认值",
+              "source": [
+                "SRC-1",
+                "SRC-3"
+              ]
+            },
+            {
+              "name": "spots",
+              "type": "array<Spot>",
+              "constraint": "1 ≤ 长度 ≤ 30，保持录入顺序",
+              "source": [
+                "SRC-1"
+              ]
+            }
+          ],
+          "unique": []
+        },
+        {
+          "id": "ENT-2",
+          "name": "景点 Spot",
+          "fields": [
+            {
+              "name": "name",
+              "type": "string",
+              "constraint": "去首尾空白后 1 至 40 字符；同名比较按去空白后的完全相等",
+              "source": [
+                "SRC-1"
+              ]
+            },
+            {
+              "name": "hours",
+              "type": "number",
+              "constraint": "0.5 ≤ hours ≤ 12，以 0.5 为网格（避免浮点误差）",
+              "source": [
+                "SRC-1"
+              ]
+            }
+          ],
+          "unique": [
+            "同一 Trip 内 name 唯一（去重后）"
+          ]
+        },
+        {
+          "id": "ENT-3",
+          "name": "行程 Plan",
+          "fields": [
+            {
+              "name": "days",
+              "type": "array<Day>",
+              "constraint": "长度等于 Trip.days",
+              "source": [
+                "SRC-1"
+              ]
+            },
+            {
+              "name": "unscheduled",
+              "type": "array<Spot+reason>",
+              "constraint": "与已排入景点互斥，无重复",
+              "source": [
+                "SRC-1"
+              ]
+            },
+            {
+              "name": "merged",
+              "type": "array<{name,kept,dropped}>",
+              "constraint": "记录被合并的同名景点条数",
+              "source": [
+                "SRC-1"
+              ]
+            }
+          ],
+          "unique": []
+        },
+        {
+          "id": "ENT-4",
+          "name": "某天 Day",
+          "fields": [
+            {
+              "name": "dayIndex",
+              "type": "integer",
+              "constraint": "1 ≤ dayIndex ≤ Trip.days",
+              "source": [
+                "SRC-1"
+              ]
+            },
+            {
+              "name": "items",
+              "type": "array<Spot>",
+              "constraint": "顺序即展示顺序",
+              "source": [
+                "SRC-1"
+              ]
+            },
+            {
+              "name": "totalHours",
+              "type": "number",
+              "constraint": "等于 items 的 hours 之和，0.5 的整数倍",
+              "source": [
+                "SRC-1"
+              ]
+            }
+          ],
+          "unique": []
+        }
+      ],
+      "rules": [
+        {
+          "id": "RULE-1",
+          "text": "同名景点最多出现一次，同名判定为去空白后文本完全相等。",
+          "decision": "建议保留首次出现的时长，丢弃后续同名条目，并在合并提示里写明合并条数（待成员2 裁定）。",
+          "source": [
+            "SRC-1"
+          ],
+          "counterExample": "同名景点两次填 2 小时与 5 小时：保留首次则第 1 天为 2+6=8 小时，保留末次则为 5+6=11 小时且公园被挤出，两种排程不同。",
+          "status": "待确认"
+        },
+        {
+          "id": "RULE-2",
+          "text": "手动移动导致某天合计超过 8 小时时的处理方式。",
+          "decision": "建议允许保留超时结果并提示，不拒绝移动；撤销恢复移动前状态（待成员2 裁定）。",
+          "source": [
+            "SRC-1"
+          ],
+          "counterExample": "第 1 天 8 小时、第 2 天 2 小时，把第 2 天的景点移到第 1 天：拒绝移动则仍是 8／2，允许并提示则显示 10／0 且标注超出 2 小时。",
+          "status": "待确认"
+        },
+        {
+          "id": "RULE-3",
+          "text": "每天 8 小时的上限在自动分配阶段是硬约束，在手动移动阶段只作为提示阈值。",
+          "decision": "建议自动分配绝不越界；手动移动可以越界，但越界必须给出可观察提示（待成员2 裁定）。",
+          "source": [
+            "SRC-1"
+          ],
+          "counterExample": "两天、四个 6 小时景点：自动分配得到 8／8 且第 4 个未排入，而不是 12／8 的超时结果。",
+          "status": "待确认"
+        },
+        {
+          "id": "RULE-4",
+          "text": "自动分配按录入顺序逐个尝试，放入第一个放得下的日期。",
+          "decision": "建议按录入顺序逐个尝试、放入第一个放得下的日期，放不下顺延（待成员2 裁定）。",
+          "source": [
+            "SRC-1"
+          ],
+          "counterExample": "景点顺序 6、6、2、两天：顺序算法得到 8／6，若先放 2 再放 6 会得到 8／6 但景点分布不同，验收需按顺序断言。",
+          "status": "待确认"
+        },
+        {
+          "id": "RULE-5",
+          "text": "景点只有在所有日期都放不下时才进入未排入列表。",
+          "decision": "建议某一天放不下只表示顺延，所有日期都放不下才进入未排入（待成员2 裁定）。",
+          "source": [
+            "SRC-1"
+          ],
+          "counterExample": "两天、景点顺序 A9：第 1 天放不下但第 2 天也放不下，才进入未排入；若顺序为 A6、B6、C2 则 C 会排入第 1 天而非未排入。",
+          "status": "待确认"
+        },
+        {
+          "id": "RULE-6",
+          "text": "输入合法性：旅行天数为 1 至 14 的整数，景点名称非空，时长在 0.5 至 12 小时之间且为 0.5 的整数倍。",
+          "decision": "不合法即阻止提交，错误定位到具体字段，不做静默四舍五入或截断。",
+          "source": [
+            "SRC-1"
+          ],
+          "counterExample": "天数填 1.5、时长填 13 小时：应阻止提交并在该字段旁提示，而不是取整后继续生成行程。",
+          "status": "confirmed"
+        }
+      ],
+      "boundaries": [
+        {
+          "id": "BND-1",
+          "kind": "不做",
+          "text": "不做地图、路线规划、交通与天气信息。",
+          "source": [
+            "SRC-1"
+          ]
+        },
+        {
+          "id": "BND-2",
+          "kind": "不做",
+          "text": "不做账号体系、实时协同与权限控制；同一份行程由同一浏览器会话操作。",
+          "source": [
+            "SRC-3"
+          ]
+        },
+        {
+          "id": "BND-3",
+          "kind": "异常",
+          "text": "时长为空、为 0、为负或超过 12 小时：阻止提交，在该行给出「时长需在 0.5 至 12 小时之间」。",
+          "page": "PG-1",
+          "source": [
+            "SRC-1"
+          ]
+        },
+        {
+          "id": "BND-4",
+          "kind": "异常",
+          "text": "单个景点时长大于 8 小时：任何一天都放不下，直接进入未排入列表并注明「单日超过 8 小时上限」。",
+          "page": "PG-2",
+          "source": [
+            "SRC-1"
+          ]
+        },
+        {
+          "id": "BND-5",
+          "kind": "异常",
+          "text": "景点数量为 0 时提交：不生成行程，提示「至少添加一个景点」。",
+          "page": "PG-1",
+          "source": [
+            "SRC-1"
+          ]
+        }
+      ],
+      "pages": [
+        {
+          "id": "PG-1",
+          "name": "录入页",
+          "behaviors": [
+            {
+              "id": "PG-1.1",
+              "trigger": "天数输入框失焦",
+              "state": "天数非整数或小于 1 或大于 14",
+              "observable": "输入框下方红字「天数需为 1 至 14 的整数」，按钮「生成行程」置灰不可点",
+              "source": [
+                "SRC-1"
+              ]
+            },
+            {
+              "id": "PG-1.2",
+              "trigger": "景点行填写完成",
+              "state": "时长为空、非数字、小于 0.5 或大于 12",
+              "observable": "该行行内红字提示，按钮置灰，已填其他行不受影响",
+              "source": [
+                "SRC-1"
+              ]
+            },
+            {
+              "id": "PG-1.3",
+              "trigger": "点击「生成行程」",
+              "state": "存在去空白后同名的多个景点",
+              "observable": "行程页顶部出现提示条「已合并同名景点 N 条，保留首次时长」",
+              "source": [
+                "SRC-1"
+              ]
+            },
+            {
+              "id": "PG-1.4",
+              "trigger": "点击「生成行程」",
+              "state": "校验全部通过",
+              "observable": "跳转到行程页，按天展示结果",
+              "source": [
+                "SRC-1"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "PG-2",
+          "name": "行程页",
+          "behaviors": [
+            {
+              "id": "PG-2.1",
+              "trigger": "行程生成或移动后重绘",
+              "state": "任意状态",
+              "observable": "每天一张卡片，卡片内列出景点名与时长，卡片标题右侧显示「当天合计 X 小时」",
+              "source": [
+                "SRC-1"
+              ]
+            },
+            {
+              "id": "PG-2.2",
+              "trigger": "某天合计超过 8 小时",
+              "state": "手动移动造成越界",
+              "observable": "该卡片出现黄色标签「超出上限 X 小时」，其中 X 为合计减 8",
+              "source": [
+                "SRC-1"
+              ]
+            },
+            {
+              "id": "PG-2.3",
+              "trigger": "进入行程页",
+              "state": "未排入列表为空或非空",
+              "observable": "非空时显示「未排入（N）」列表与每条原因；为空时显示「全部景点已排入」",
+              "source": [
+                "SRC-1"
+              ]
+            },
+            {
+              "id": "PG-2.4",
+              "trigger": "在景点上点击「移到其他天」并选择目标日期后确认",
+              "state": "目标日期合法",
+              "observable": "两张卡片的列表与合计立即更新，若越界则同时出现 PG-2.2 的标签与「撤销」按钮",
+              "source": [
+                "SRC-1"
+              ]
+            },
+            {
+              "id": "PG-2.5",
+              "trigger": "点击「撤销」",
+              "state": "存在可撤销的最近一次移动",
+              "observable": "两张卡片恢复移动前的列表与合计，越界标签消失，撤销按钮消失",
+              "source": [
+                "SRC-1"
+              ]
+            }
+          ]
+        }
+      ],
+      "acceptance": [
+        {
+          "id": "AC-1",
+          "requirements": [
+            "R1"
+          ],
+          "rules": [
+            "RULE-6"
+          ],
+          "given": "录入页，天数填 1.5，添加一个景点「公园 6 小时」。",
+          "when": "天数输入框失焦后点击「生成行程」。",
+          "then": "输入框下方出现「天数需为 1 至 14 的整数」，「生成行程」按钮为 disabled，页面停留在录入页。",
+          "evidence": "DOM 断言：按钮 disabled 属性为 true，提示节点文本匹配；截图一张。",
+          "source": [
+            "SRC-1"
+          ]
+        },
+        {
+          "id": "AC-2",
+          "requirements": [
+            "R2"
+          ],
+          "rules": [
+            "RULE-4",
+            "RULE-5"
+          ],
+          "given": "两天，景点依次为「公园 6 小时、博物馆 2 小时」。",
+          "when": "点击「生成行程」。",
+          "then": "第 1 天合计 8 小时且含两个景点，第 2 天合计 0 小时且为空，未排入列表为空。",
+          "evidence": "页面文本断言第 1 天「当天合计 8 小时」；截图一张。",
+          "source": [
+            "SRC-1"
+          ],
+          "blockedBy": [
+            "OPEN-4"
+          ]
+        },
+        {
+          "id": "AC-3",
+          "requirements": [
+            "R2",
+            "R4"
+          ],
+          "rules": [
+            "RULE-4",
+            "RULE-5"
+          ],
+          "given": "两天，景点依次为「A 4 小时、B 4 小时、C 4 小时」。",
+          "when": "点击「生成行程」。",
+          "then": "第 1 天合计 8 小时含 A、B，第 2 天合计 4 小时含 C，未排入列表为空；不出现任何越界标签。",
+          "evidence": "页面文本断言两天合计分别为 8 与 4；截图一张。",
+          "source": [
+            "SRC-1"
+          ],
+          "blockedBy": [
+            "OPEN-4"
+          ]
+        },
+        {
+          "id": "AC-4",
+          "requirements": [
+            "R3"
+          ],
+          "rules": [
+            "RULE-1"
+          ],
+          "given": "两天，景点依次为「博物馆 2 小时、博物馆 5 小时、公园 6 小时」。",
+          "when": "点击「生成行程」。",
+          "then": "第 1 天为「博物馆 2 小时 + 公园 6 小时」合计 8 小时，第 2 天为空，未排入列表为空，并出现「已合并同名景点 1 条，保留首次时长」。",
+          "evidence": "页面文本断言第 1 天合计 8 且博物馆显示 2 小时；截图一张。",
+          "blockedBy": [
+            "OPEN-1"
+          ],
+          "source": [
+            "SRC-1"
+          ]
+        },
+        {
+          "id": "AC-5",
+          "requirements": [
+            "R4"
+          ],
+          "rules": [
+            "RULE-5"
+          ],
+          "given": "一天，景点为「大峡谷 9 小时」。",
+          "when": "点击「生成行程」。",
+          "then": "第 1 天为空，未排入列表含 1 条「大峡谷 9 小时」，原因文本为「单日超过 8 小时上限」。",
+          "evidence": "页面文本断言未排入计数为 1 且含原因文本；截图一张。",
+          "source": [
+            "SRC-1"
+          ]
+        },
+        {
+          "id": "AC-6",
+          "requirements": [
+            "R5",
+            "R6"
+          ],
+          "rules": [
+            "RULE-2",
+            "RULE-3"
+          ],
+          "given": "两天，景点「A 6 小时、B 2 小时、C 2 小时」，生成后第 1 天 8 小时（A+B）、第 2 天 2 小时（C）。",
+          "when": "把第 2 天的 C 移到第 1 天并确认。",
+          "then": "第 1 天卡片显示「当天合计 10 小时」并出现「超出上限 2 小时」，第 2 天显示「当天合计 0 小时」，撤销按钮可见。",
+          "evidence": "操作前后截图各一张，DOM 断言合计文本与标签文本。",
+          "blockedBy": [
+            "OPEN-2"
+          ],
+          "source": [
+            "SRC-1"
+          ]
+        },
+        {
+          "id": "AC-7",
+          "requirements": [
+            "R6"
+          ],
+          "rules": [
+            "RULE-2"
+          ],
+          "given": "承接 AC-6 的状态（第 1 天 10 小时、第 2 天 0 小时、越界标签存在）。",
+          "when": "点击「撤销」。",
+          "then": "第 1 天恢复为 8 小时（A、B），第 2 天恢复为 2 小时（C），「超出上限」标签消失，撤销按钮消失。",
+          "evidence": "操作后截图一张，DOM 断言标签节点不存在。",
+          "blockedBy": [
+            "OPEN-2"
+          ],
+          "source": [
+            "SRC-1"
+          ]
+        },
+        {
+          "id": "AC-8",
+          "requirements": [
+            "R4"
+          ],
+          "rules": [],
+          "noRule": true,
+          "noRuleReason": "纯展示文案，不承载业务判定，期望值由 AC-2 的排布结果推导。",
+          "given": "承接 AC-2 的生成结果（全部景点已排入）。",
+          "when": "查看行程页底部。",
+          "then": "未排入区域显示「全部景点已排入」，不含任何景点条目。",
+          "evidence": "页面文本断言；截图一张。",
+          "source": [
+            "SRC-1"
+          ]
+        }
+      ],
+      "modules": [
+        {
+          "id": "MOD-1",
+          "title": "录入与校验",
+          "requirements": [
+            "R1"
+          ],
+          "responsibility": "只负责把表单内容变成合法的 Trip，或给出行级错误；不做任何排程计算。",
+          "contract": {
+            "inputs": [
+              "formState: {days: string, spots: [{name: string, hours: string}]}"
+            ],
+            "outputs": [
+              "trip: {days: integer, spots: [{name: string, hours: number}]}",
+              "errors: [{field: 'days'|'spots[i].hours', message: string}]"
+            ],
+            "errors": [
+              "E_DAYS_INVALID",
+              "E_SPOT_HOURS_INVALID",
+              "E_EMPTY_SPOTS"
+            ]
+          },
+          "dependencies": []
+        },
+        {
+          "id": "MOD-2",
+          "title": "分配引擎（纯函数）",
+          "requirements": [
+            "R2",
+            "R3",
+            "R4"
+          ],
+          "responsibility": "只负责调用一次 allocate(trip) 得到 Plan；无 DOM、无存储、无网络，可用单元测试直接验证。",
+          "contract": {
+            "inputs": [
+              "trip: {days: integer, spots: [{name: string, hours: number}]}"
+            ],
+            "outputs": [
+              "plan: {days: [{dayIndex: integer, items: [{name, hours}], totalHours: number}], unscheduled: [{name, hours, reason}], merged: [{name, kept, dropped}]}"
+            ],
+            "errors": [
+              "E_EMPTY_SPOTS",
+              "E_DAYS_OUT_OF_RANGE"
+            ]
+          },
+          "dependencies": []
+        },
+        {
+          "id": "MOD-3",
+          "title": "行程展示",
+          "requirements": [
+            "R4",
+            "R5"
+          ],
+          "responsibility": "只负责把 Plan 渲染成按天卡片与未排入区，并计算每张卡片的合计与越界标识；不修改 Plan。",
+          "contract": {
+            "inputs": [
+              "plan: Plan（来自 MOD-2）"
+            ],
+            "outputs": [
+              "dom: 每天卡片 {items, totalHours, overLabel}",
+              "unscheduledView: {count, items[]}"
+            ],
+            "errors": [
+              "E_PLAN_INVALID（plan.days 长度与 trip.days 不一致时）"
+            ]
+          },
+          "dependencies": [
+            "MOD-2"
+          ]
+        },
+        {
+          "id": "MOD-4",
+          "title": "移动与撤销",
+          "requirements": [
+            "R6"
+          ],
+          "responsibility": "只负责一次移动的合法性与前后状态：产出新 Plan 与提示状态，并保留一步撤销；不重算未排入以外的规则。",
+          "contract": {
+            "inputs": [
+              "plan: Plan",
+              "move: {fromDay: integer, toDay: integer, spotName: string}"
+            ],
+            "outputs": [
+              "plan: Plan（新实例）",
+              "notice: {kind: 'overLimit', excessHours: number} | null",
+              "undoable: true"
+            ],
+            "errors": [
+              "E_TARGET_DAY_INVALID（toDay 越界或等于 fromDay）",
+              "E_SPOT_NOT_IN_DAY"
+            ]
+          },
+          "dependencies": [
+            "MOD-2"
+          ]
+        }
+      ],
+      "open": [
+        {
+          "id": "OPEN-1",
+          "question": "同名景点两次填写不同时长时，保留第一次还是最后一次？",
+          "options": [
+            "保留首次时长（并提示合并）",
+            "保留末次时长（并提示合并）",
+            "不自动合并，提示用户手动改"
+          ],
+          "impact": "决定 AC-4 的期望值：保留首次则第 1 天 2+6=8 小时；保留末次则 5+6=11 超出上限、公园进未排入。两种结果完全不同。",
+          "owner": "成员2（需求负责人）",
+          "status": "待确认",
+          "neededBy": "二号拆任务前；否则测试方案无法写期望值"
+        },
+        {
+          "id": "OPEN-2",
+          "question": "手动移动导致超过 8 小时时，是允许并提示，还是拒绝移动？",
+          "options": [
+            "允许保留并提示超出多少小时",
+            "拒绝移动并提示原因"
+          ],
+          "impact": "决定 AC-6／AC-7：允许则显示 10／0 且可撤销；拒绝则保持 8／2 且不产生越界状态。原话是「超时就提醒」，旧版规格第 3 条写的是「拒绝并提示」，两处冲突。",
+          "owner": "成员2（需求负责人）与其确认的旧规格修订人",
+          "status": "待确认",
+          "neededBy": "二号接入真实模块前"
+        },
+        {
+          "id": "OPEN-3",
+          "question": "时长精度与旅行天数上限取多少？",
+          "options": [
+            "0.5 小时网格、天数 1 至 14",
+            "1 小时网格、天数 1 至 30",
+            "其他，由需求负责人给值"
+          ],
+          "impact": "决定 ENT-1／ENT-2 的约束与 AC-1 的边界值；网格不同会让合计出现浮点尾数，影响「合计等于 8」这类断言的写法。",
+          "owner": "成员2（需求负责人）",
+          "status": "待确认",
+          "neededBy": "一号交出规格后、二号开始拆 Module 接口前"
+        },
+        {
+          "id": "OPEN-4",
+          "question": "自动分配按什么顺序取景点、什么情况算「排不下」？",
+          "options": [
+            "按录入顺序贪心：放入第一个放得下的日期，所有日期都放不下才算未排入",
+            "按时长从长到短贪心",
+            "其他策略，由需求负责人给规则"
+          ],
+          "impact": "决定 AC-2／AC-3 的景点分布：顺序不同，同样输入会得到不同的每天景点组合，「排不下」的判定也会变。",
+          "owner": "成员2（需求负责人）",
+          "status": "待确认",
+          "chosen": null,
+          "decidedBy": null,
+          "decidedAt": null,
+          "neededBy": "二号拆分配引擎任务前"
+        }
+      ]
+    },
+    "confirmed": {
+      "meta": {
+        "project": "多人旅行行程分配",
+        "goal": "为多人旅行生成按天分配的行程，让同伴看到同一天一共玩多久、哪些景点没排进去。",
+        "scope": "手工录入景点与时长，生成按天分配结果，支持一天内的一次移动与撤销；不做地图、路线、交通与账号。",
+        "specId": "SPEC-TRAVEL",
+        "version": "v1.0",
+        "status": "confirmed",
+        "confirmedBy": "成员1（主持人）",
+        "confirmedAt": "2026-12-08T21:40:00+08:00",
+        "supersedes": "v0.9",
+        "changeNote": "按产品想法原话与老师报告第五章 TC2 建议算例裁定，生成一份可导入的已确认样例；成员2 复核后把 decidedBy 换成自己并重算摘要，本文件即确认记录。",
+        "digest": "sha256:479b249e83d1ee0254a363ba5cf7fcf2"
+      },
+      "sources": [
+        {
+          "id": "SRC-1",
+          "kind": "用户原话",
+          "text": "我想做个多人旅行用的网页。大家填旅行天数、景点名字和预计时长，系统帮我们分到每天。每天最多玩 8 小时，同一个景点别排两次，排不下的单独列出来。同行的人还可以手动挪景点，挪过去超时就提醒。",
+          "where": "examples.mjs 案例「旅游行程分配」的产品想法；本组第一次想法提出材料"
+        },
+        {
+          "id": "SRC-2",
+          "kind": "技术事实",
+          "text": "旧版工作台对规格正文有 4000 字上限，模块 contract 字段 600 字上限；规格必须同时提供一份不超过 4000 字的正文版。",
+          "where": "server.mjs:292-294、pipeline.mjs:42；实测见 spec/experiments/evidence/"
+        },
+        {
+          "id": "SRC-3",
+          "kind": "假设",
+          "text": "同一份行程由一个浏览器会话操作，同行者共用同一份结果，不做实时协同与权限控制。",
+          "where": "H-01，置信状态：待验证"
+        }
+      ],
+      "requirements": [
+        {
+          "id": "R1",
+          "text": "录入旅行天数与景点清单；提交前校验天数为 1 至 14 的整数、每个景点有名称且时长在 0.5 至 12 小时之间，无效输入阻止提交并在对应字段旁给出提示。",
+          "modules": [
+            "MOD-1"
+          ],
+          "acceptance": [
+            "AC-1"
+          ],
+          "source": [
+            "SRC-1",
+            "SRC-3"
+          ]
+        },
+        {
+          "id": "R2",
+          "text": "按录入顺序把景点分配到每天，每天游玩总时长不超过 8 小时。",
+          "modules": [
+            "MOD-2"
+          ],
+          "acceptance": [
+            "AC-2",
+            "AC-3"
+          ],
+          "source": [
+            "SRC-1"
+          ]
+        },
+        {
+          "id": "R3",
+          "text": "同名景点在生成的行程中最多出现一次；重复输入的时长按 RULE-1 的决定保留其中一条，并告知用户合并了几条。",
+          "modules": [
+            "MOD-2"
+          ],
+          "acceptance": [
+            "AC-4"
+          ],
+          "source": [
+            "SRC-1"
+          ]
+        },
+        {
+          "id": "R4",
+          "text": "展示未排入的景点与时长：只有所有日期都放不下时才进入未排入列表，并给出原因。",
+          "modules": [
+            "MOD-2",
+            "MOD-3"
+          ],
+          "acceptance": [
+            "AC-5",
+            "AC-8"
+          ],
+          "source": [
+            "SRC-1"
+          ]
+        },
+        {
+          "id": "R5",
+          "text": "按天展示行程：每天列出景点、时长与当天合计，合计超过 8 小时时在当天卡片上给出超出上限的标识。",
+          "modules": [
+            "MOD-3"
+          ],
+          "acceptance": [
+            "AC-6"
+          ],
+          "source": [
+            "SRC-1"
+          ]
+        },
+        {
+          "id": "R6",
+          "text": "允许把某天的景点移到另一天；移动后超出 8 小时按 RULE-2 处理，并支持撤销回移动前状态。",
+          "modules": [
+            "MOD-4"
+          ],
+          "acceptance": [
+            "AC-6",
+            "AC-7"
+          ],
+          "source": [
+            "SRC-1"
+          ]
+        }
+      ],
+      "data": [
+        {
+          "id": "ENT-1",
+          "name": "旅行输入 Trip",
+          "fields": [
+            {
+              "name": "days",
+              "type": "integer",
+              "constraint": "1 ≤ days ≤ 14，无默认值",
+              "source": [
+                "SRC-1",
+                "SRC-3"
+              ]
+            },
+            {
+              "name": "spots",
+              "type": "array<Spot>",
+              "constraint": "1 ≤ 长度 ≤ 30，保持录入顺序",
+              "source": [
+                "SRC-1"
+              ]
+            }
+          ],
+          "unique": []
+        },
+        {
+          "id": "ENT-2",
+          "name": "景点 Spot",
+          "fields": [
+            {
+              "name": "name",
+              "type": "string",
+              "constraint": "去首尾空白后 1 至 40 字符；同名比较按去空白后的完全相等",
+              "source": [
+                "SRC-1"
+              ]
+            },
+            {
+              "name": "hours",
+              "type": "number",
+              "constraint": "0.5 ≤ hours ≤ 12，以 0.5 为网格（避免浮点误差）",
+              "source": [
+                "SRC-1"
+              ]
+            }
+          ],
+          "unique": [
+            "同一 Trip 内 name 唯一（去重后）"
+          ]
+        },
+        {
+          "id": "ENT-3",
+          "name": "行程 Plan",
+          "fields": [
+            {
+              "name": "days",
+              "type": "array<Day>",
+              "constraint": "长度等于 Trip.days",
+              "source": [
+                "SRC-1"
+              ]
+            },
+            {
+              "name": "unscheduled",
+              "type": "array<Spot+reason>",
+              "constraint": "与已排入景点互斥，无重复",
+              "source": [
+                "SRC-1"
+              ]
+            },
+            {
+              "name": "merged",
+              "type": "array<{name,kept,dropped}>",
+              "constraint": "记录被合并的同名景点条数",
+              "source": [
+                "SRC-1"
+              ]
+            }
+          ],
+          "unique": []
+        },
+        {
+          "id": "ENT-4",
+          "name": "某天 Day",
+          "fields": [
+            {
+              "name": "dayIndex",
+              "type": "integer",
+              "constraint": "1 ≤ dayIndex ≤ Trip.days",
+              "source": [
+                "SRC-1"
+              ]
+            },
+            {
+              "name": "items",
+              "type": "array<Spot>",
+              "constraint": "顺序即展示顺序",
+              "source": [
+                "SRC-1"
+              ]
+            },
+            {
+              "name": "totalHours",
+              "type": "number",
+              "constraint": "等于 items 的 hours 之和，0.5 的整数倍",
+              "source": [
+                "SRC-1"
+              ]
+            }
+          ],
+          "unique": []
+        }
+      ],
+      "rules": [
+        {
+          "id": "RULE-1",
+          "text": "同名景点最多出现一次，同名判定为去空白后文本完全相等。",
+          "decision": "保留首次出现的时长，丢弃后续同名条目，并在合并提示里写明合并条数。",
+          "source": [
+            "SRC-1"
+          ],
+          "counterExample": "同名景点两次填 2 小时与 5 小时：保留首次则第 1 天为 2+6=8 小时，保留末次则为 5+6=11 小时且公园被挤出，两种排程不同。",
+          "status": "confirmed"
+        },
+        {
+          "id": "RULE-2",
+          "text": "手动移动导致某天合计超过 8 小时时的处理方式。",
+          "decision": "允许保留超时结果并显示超出小时数，不拒绝移动；撤销恢复移动前状态。",
+          "source": [
+            "SRC-1"
+          ],
+          "counterExample": "第 1 天 8 小时、第 2 天 2 小时，把第 2 天的景点移到第 1 天：拒绝移动则仍是 8／2，允许并提示则显示 10／0 且标注超出 2 小时。",
+          "status": "confirmed"
+        },
+        {
+          "id": "RULE-3",
+          "text": "每天 8 小时的上限在自动分配阶段是硬约束，在手动移动阶段只作为提示阈值。",
+          "decision": "自动分配绝不越界；手动移动可以越界，但越界必须给出可观察提示。",
+          "source": [
+            "SRC-1"
+          ],
+          "counterExample": "两天、四个 6 小时景点：自动分配得到 8／8 且第 4 个未排入，而不是 12／8 的超时结果。",
+          "status": "confirmed"
+        },
+        {
+          "id": "RULE-4",
+          "text": "自动分配按录入顺序逐个尝试，放入第一个放得下的日期。",
+          "decision": "按录入顺序逐个尝试，放入第一个放得下的日期，放不下顺延；不做全局最优或回溯。",
+          "source": [
+            "SRC-1"
+          ],
+          "counterExample": "景点顺序 6、6、2、两天：顺序算法得到 8／6，若先放 2 再放 6 会得到 8／6 但景点分布不同，验收需按顺序断言。",
+          "status": "confirmed"
+        },
+        {
+          "id": "RULE-5",
+          "text": "景点只有在所有日期都放不下时才进入未排入列表。",
+          "decision": "某一天放不下只表示顺延到后面的日期；所有日期都放不下才进入未排入。",
+          "source": [
+            "SRC-1"
+          ],
+          "counterExample": "两天、景点顺序 A9：第 1 天放不下但第 2 天也放不下，才进入未排入；若顺序为 A6、B6、C2 则 C 会排入第 1 天而非未排入。",
+          "status": "confirmed"
+        },
+        {
+          "id": "RULE-6",
+          "text": "输入合法性：旅行天数为 1 至 14 的整数，景点名称非空，时长在 0.5 至 12 小时之间且为 0.5 的整数倍。",
+          "decision": "不合法即阻止提交，错误定位到具体字段，不做静默四舍五入或截断。",
+          "source": [
+            "SRC-1"
+          ],
+          "counterExample": "天数填 1.5、时长填 13 小时：应阻止提交并在该字段旁提示，而不是取整后继续生成行程。",
+          "status": "confirmed"
+        }
+      ],
+      "boundaries": [
+        {
+          "id": "BND-1",
+          "kind": "不做",
+          "text": "不做地图、路线规划、交通与天气信息。",
+          "source": [
+            "SRC-1"
+          ]
+        },
+        {
+          "id": "BND-2",
+          "kind": "不做",
+          "text": "不做账号体系、实时协同与权限控制；同一份行程由同一浏览器会话操作。",
+          "source": [
+            "SRC-3"
+          ]
+        },
+        {
+          "id": "BND-3",
+          "kind": "异常",
+          "text": "时长为空、为 0、为负或超过 12 小时：阻止提交，在该行给出「时长需在 0.5 至 12 小时之间」。",
+          "page": "PG-1",
+          "source": [
+            "SRC-1"
+          ]
+        },
+        {
+          "id": "BND-4",
+          "kind": "异常",
+          "text": "单个景点时长大于 8 小时：任何一天都放不下，直接进入未排入列表并注明「单日超过 8 小时上限」。",
+          "page": "PG-2",
+          "source": [
+            "SRC-1"
+          ]
+        },
+        {
+          "id": "BND-5",
+          "kind": "异常",
+          "text": "景点数量为 0 时提交：不生成行程，提示「至少添加一个景点」。",
+          "page": "PG-1",
+          "source": [
+            "SRC-1"
+          ]
+        }
+      ],
+      "pages": [
+        {
+          "id": "PG-1",
+          "name": "录入页",
+          "behaviors": [
+            {
+              "id": "PG-1.1",
+              "trigger": "天数输入框失焦",
+              "state": "天数非整数或小于 1 或大于 14",
+              "observable": "输入框下方红字「天数需为 1 至 14 的整数」，按钮「生成行程」置灰不可点",
+              "source": [
+                "SRC-1"
+              ]
+            },
+            {
+              "id": "PG-1.2",
+              "trigger": "景点行填写完成",
+              "state": "时长为空、非数字、小于 0.5 或大于 12",
+              "observable": "该行行内红字提示，按钮置灰，已填其他行不受影响",
+              "source": [
+                "SRC-1"
+              ]
+            },
+            {
+              "id": "PG-1.3",
+              "trigger": "点击「生成行程」",
+              "state": "存在去空白后同名的多个景点",
+              "observable": "行程页顶部出现提示条「已合并同名景点 N 条，保留首次时长」",
+              "source": [
+                "SRC-1"
+              ]
+            },
+            {
+              "id": "PG-1.4",
+              "trigger": "点击「生成行程」",
+              "state": "校验全部通过",
+              "observable": "跳转到行程页，按天展示结果",
+              "source": [
+                "SRC-1"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "PG-2",
+          "name": "行程页",
+          "behaviors": [
+            {
+              "id": "PG-2.1",
+              "trigger": "行程生成或移动后重绘",
+              "state": "任意状态",
+              "observable": "每天一张卡片，卡片内列出景点名与时长，卡片标题右侧显示「当天合计 X 小时」",
+              "source": [
+                "SRC-1"
+              ]
+            },
+            {
+              "id": "PG-2.2",
+              "trigger": "某天合计超过 8 小时",
+              "state": "手动移动造成越界",
+              "observable": "该卡片出现黄色标签「超出上限 X 小时」，其中 X 为合计减 8",
+              "source": [
+                "SRC-1"
+              ]
+            },
+            {
+              "id": "PG-2.3",
+              "trigger": "进入行程页",
+              "state": "未排入列表为空或非空",
+              "observable": "非空时显示「未排入（N）」列表与每条原因；为空时显示「全部景点已排入」",
+              "source": [
+                "SRC-1"
+              ]
+            },
+            {
+              "id": "PG-2.4",
+              "trigger": "在景点上点击「移到其他天」并选择目标日期后确认",
+              "state": "目标日期合法",
+              "observable": "两张卡片的列表与合计立即更新，若越界则同时出现 PG-2.2 的标签与「撤销」按钮",
+              "source": [
+                "SRC-1"
+              ]
+            },
+            {
+              "id": "PG-2.5",
+              "trigger": "点击「撤销」",
+              "state": "存在可撤销的最近一次移动",
+              "observable": "两张卡片恢复移动前的列表与合计，越界标签消失，撤销按钮消失",
+              "source": [
+                "SRC-1"
+              ]
+            }
+          ]
+        }
+      ],
+      "acceptance": [
+        {
+          "id": "AC-1",
+          "requirements": [
+            "R1"
+          ],
+          "rules": [
+            "RULE-6"
+          ],
+          "given": "录入页，天数填 1.5，添加一个景点「公园 6 小时」。",
+          "when": "天数输入框失焦后点击「生成行程」。",
+          "then": "输入框下方出现「天数需为 1 至 14 的整数」，「生成行程」按钮为 disabled，页面停留在录入页。",
+          "evidence": "DOM 断言：按钮 disabled 属性为 true，提示节点文本匹配；截图一张。",
+          "source": [
+            "SRC-1"
+          ]
+        },
+        {
+          "id": "AC-2",
+          "requirements": [
+            "R2"
+          ],
+          "rules": [
+            "RULE-4",
+            "RULE-5"
+          ],
+          "given": "两天，景点依次为「公园 6 小时、博物馆 2 小时」。",
+          "when": "点击「生成行程」。",
+          "then": "第 1 天合计 8 小时且含两个景点，第 2 天合计 0 小时且为空，未排入列表为空。",
+          "evidence": "页面文本断言第 1 天「当天合计 8 小时」；截图一张。",
+          "source": [
+            "SRC-1"
+          ]
+        },
+        {
+          "id": "AC-3",
+          "requirements": [
+            "R2",
+            "R4"
+          ],
+          "rules": [
+            "RULE-4",
+            "RULE-5"
+          ],
+          "given": "两天，景点依次为「A 4 小时、B 4 小时、C 4 小时」。",
+          "when": "点击「生成行程」。",
+          "then": "第 1 天合计 8 小时含 A、B，第 2 天合计 4 小时含 C，未排入列表为空；不出现任何越界标签。",
+          "evidence": "页面文本断言两天合计分别为 8 与 4；截图一张。",
+          "source": [
+            "SRC-1"
+          ]
+        },
+        {
+          "id": "AC-4",
+          "requirements": [
+            "R3"
+          ],
+          "rules": [
+            "RULE-1"
+          ],
+          "given": "两天，景点依次为「博物馆 2 小时、博物馆 5 小时、公园 6 小时」。",
+          "when": "点击「生成行程」。",
+          "then": "第 1 天为「博物馆 2 小时 + 公园 6 小时」合计 8 小时，第 2 天为空，未排入列表为空，并出现「已合并同名景点 1 条，保留首次时长」。",
+          "evidence": "页面文本断言第 1 天合计 8 且博物馆显示 2 小时；截图一张。",
+          "source": [
+            "SRC-1"
+          ]
+        },
+        {
+          "id": "AC-5",
+          "requirements": [
+            "R4"
+          ],
+          "rules": [
+            "RULE-5"
+          ],
+          "given": "一天，景点为「大峡谷 9 小时」。",
+          "when": "点击「生成行程」。",
+          "then": "第 1 天为空，未排入列表含 1 条「大峡谷 9 小时」，原因文本为「单日超过 8 小时上限」。",
+          "evidence": "页面文本断言未排入计数为 1 且含原因文本；截图一张。",
+          "source": [
+            "SRC-1"
+          ]
+        },
+        {
+          "id": "AC-6",
+          "requirements": [
+            "R5",
+            "R6"
+          ],
+          "rules": [
+            "RULE-2",
+            "RULE-3"
+          ],
+          "given": "两天，景点「A 6 小时、B 2 小时、C 2 小时」，生成后第 1 天 8 小时（A+B）、第 2 天 2 小时（C）。",
+          "when": "把第 2 天的 C 移到第 1 天并确认。",
+          "then": "第 1 天卡片显示「当天合计 10 小时」并出现「超出上限 2 小时」，第 2 天显示「当天合计 0 小时」，撤销按钮可见。",
+          "evidence": "操作前后截图各一张，DOM 断言合计文本与标签文本。",
+          "source": [
+            "SRC-1"
+          ]
+        },
+        {
+          "id": "AC-7",
+          "requirements": [
+            "R6"
+          ],
+          "rules": [
+            "RULE-2"
+          ],
+          "given": "承接 AC-6 的状态（第 1 天 10 小时、第 2 天 0 小时、越界标签存在）。",
+          "when": "点击「撤销」。",
+          "then": "第 1 天恢复为 8 小时（A、B），第 2 天恢复为 2 小时（C），「超出上限」标签消失，撤销按钮消失。",
+          "evidence": "操作后截图一张，DOM 断言标签节点不存在。",
+          "source": [
+            "SRC-1"
+          ]
+        },
+        {
+          "id": "AC-8",
+          "requirements": [
+            "R4"
+          ],
+          "rules": [],
+          "noRule": true,
+          "noRuleReason": "纯展示文案，不承载业务判定，期望值由 AC-2 的排布结果推导。",
+          "given": "承接 AC-2 的生成结果（全部景点已排入）。",
+          "when": "查看行程页底部。",
+          "then": "未排入区域显示「全部景点已排入」，不含任何景点条目。",
+          "evidence": "页面文本断言；截图一张。",
+          "source": [
+            "SRC-1"
+          ]
+        }
+      ],
+      "modules": [
+        {
+          "id": "MOD-1",
+          "title": "录入与校验",
+          "requirements": [
+            "R1"
+          ],
+          "responsibility": "只负责把表单内容变成合法的 Trip，或给出行级错误；不做任何排程计算。",
+          "contract": {
+            "inputs": [
+              "formState: {days: string, spots: [{name: string, hours: string}]}"
+            ],
+            "outputs": [
+              "trip: {days: integer, spots: [{name: string, hours: number}]}",
+              "errors: [{field: 'days'|'spots[i].hours', message: string}]"
+            ],
+            "errors": [
+              "E_DAYS_INVALID",
+              "E_SPOT_HOURS_INVALID",
+              "E_EMPTY_SPOTS"
+            ]
+          },
+          "dependencies": []
+        },
+        {
+          "id": "MOD-2",
+          "title": "分配引擎（纯函数）",
+          "requirements": [
+            "R2",
+            "R3",
+            "R4"
+          ],
+          "responsibility": "只负责调用一次 allocate(trip) 得到 Plan；无 DOM、无存储、无网络，可用单元测试直接验证。",
+          "contract": {
+            "inputs": [
+              "trip: {days: integer, spots: [{name: string, hours: number}]}"
+            ],
+            "outputs": [
+              "plan: {days: [{dayIndex: integer, items: [{name, hours}], totalHours: number}], unscheduled: [{name, hours, reason}], merged: [{name, kept, dropped}]}"
+            ],
+            "errors": [
+              "E_EMPTY_SPOTS",
+              "E_DAYS_OUT_OF_RANGE"
+            ]
+          },
+          "dependencies": []
+        },
+        {
+          "id": "MOD-3",
+          "title": "行程展示",
+          "requirements": [
+            "R4",
+            "R5"
+          ],
+          "responsibility": "只负责把 Plan 渲染成按天卡片与未排入区，并计算每张卡片的合计与越界标识；不修改 Plan。",
+          "contract": {
+            "inputs": [
+              "plan: Plan（来自 MOD-2）"
+            ],
+            "outputs": [
+              "dom: 每天卡片 {items, totalHours, overLabel}",
+              "unscheduledView: {count, items[]}"
+            ],
+            "errors": [
+              "E_PLAN_INVALID（plan.days 长度与 trip.days 不一致时）"
+            ]
+          },
+          "dependencies": [
+            "MOD-2"
+          ]
+        },
+        {
+          "id": "MOD-4",
+          "title": "移动与撤销",
+          "requirements": [
+            "R6"
+          ],
+          "responsibility": "只负责一次移动的合法性与前后状态：产出新 Plan 与提示状态，并保留一步撤销；不重算未排入以外的规则。",
+          "contract": {
+            "inputs": [
+              "plan: Plan",
+              "move: {fromDay: integer, toDay: integer, spotName: string}"
+            ],
+            "outputs": [
+              "plan: Plan（新实例）",
+              "notice: {kind: 'overLimit', excessHours: number} | null",
+              "undoable: true"
+            ],
+            "errors": [
+              "E_TARGET_DAY_INVALID（toDay 越界或等于 fromDay）",
+              "E_SPOT_NOT_IN_DAY"
+            ]
+          },
+          "dependencies": [
+            "MOD-2"
+          ]
+        }
+      ],
+      "open": [
+        {
+          "id": "OPEN-1",
+          "question": "同名景点两次填写不同时长时，保留第一次还是最后一次？",
+          "options": [
+            "保留首次时长（并提示合并）",
+            "保留末次时长（并提示合并）",
+            "不自动合并，提示用户手动改"
+          ],
+          "impact": "决定 AC-4 的期望值：保留首次则第 1 天 2+6=8 小时；保留末次则 5+6=11 超出上限、公园进未排入。两种结果完全不同。",
+          "owner": "成员2（需求负责人）",
+          "status": "已定",
+          "neededBy": "二号拆任务前；否则测试方案无法写期望值",
+          "chosen": "保留首次时长（并提示合并）",
+          "decidedBy": "成员1（主持人）",
+          "decidedAt": "2026-12-08T21:40:00+08:00"
+        },
+        {
+          "id": "OPEN-2",
+          "question": "手动移动导致超过 8 小时时，是允许并提示，还是拒绝移动？",
+          "options": [
+            "允许保留并提示超出多少小时",
+            "拒绝移动并提示原因"
+          ],
+          "impact": "决定 AC-6／AC-7：允许则显示 10／0 且可撤销；拒绝则保持 8／2 且不产生越界状态。原话是「超时就提醒」，旧版规格第 3 条写的是「拒绝并提示」，两处冲突。",
+          "owner": "成员2（需求负责人）与其确认的旧规格修订人",
+          "status": "已定",
+          "neededBy": "二号接入真实模块前",
+          "chosen": "允许保留并提示超出多少小时",
+          "decidedBy": "成员1（主持人）",
+          "decidedAt": "2026-12-08T21:40:00+08:00"
+        },
+        {
+          "id": "OPEN-3",
+          "question": "时长精度与旅行天数上限取多少？",
+          "options": [
+            "0.5 小时网格、天数 1 至 14",
+            "1 小时网格、天数 1 至 30",
+            "其他，由需求负责人给值"
+          ],
+          "impact": "决定 ENT-1／ENT-2 的约束与 AC-1 的边界值；网格不同会让合计出现浮点尾数，影响「合计等于 8」这类断言的写法。",
+          "owner": "成员2（需求负责人）",
+          "status": "已定",
+          "neededBy": "一号交出规格后、二号开始拆 Module 接口前",
+          "chosen": "0.5 小时网格、天数 1 至 14",
+          "decidedBy": "成员1（主持人）",
+          "decidedAt": "2026-12-08T21:40:00+08:00"
+        },
+        {
+          "id": "OPEN-4",
+          "question": "自动分配按什么顺序取景点、什么情况算「排不下」？",
+          "options": [
+            "按录入顺序贪心：放入第一个放得下的日期，所有日期都放不下才算未排入",
+            "按时长从长到短贪心",
+            "其他策略，由需求负责人给规则"
+          ],
+          "impact": "决定 AC-2／AC-3 的景点分布：顺序不同，同样输入会得到不同的每天景点组合，「排不下」的判定也会变。",
+          "owner": "成员2（需求负责人）",
+          "status": "已定",
+          "chosen": "按录入顺序贪心：放入第一个放得下的日期，所有日期都放不下才算未排入",
+          "decidedBy": "成员1（主持人）",
+          "decidedAt": "2026-12-08T21:40:00+08:00",
+          "neededBy": "二号拆分配引擎任务前"
+        }
+      ]
+    },
+    "legacy": {
+      "requirements": {
+        "project": "多人旅行行程分配",
+        "goal": "为多人旅行生成按天分配的行程，让同伴看到同一天一共玩多久、哪些景点没排进去。",
+        "scope": "手工录入景点与时长，生成按天分配结果，支持一天内的一次移动与撤销；不做地图、路线、交通与账号。",
+        "requirements": [
+          {
+            "id": "R1",
+            "text": "录入旅行天数与景点清单；提交前校验天数为 1 至 14 的整数、每个景点有名称且时长在 0.5 至 12 小时之间，无效输入阻止提交并在对应字段旁给出提示。",
+            "acceptance": "AC-1：输入框下方出现「天数需为 1 至 14 的整数」，「生成行程」按钮为 disabled，页面停留在录入页"
+          },
+          {
+            "id": "R2",
+            "text": "按录入顺序把景点分配到每天，每天游玩总时长不超过 8 小时。",
+            "acceptance": "AC-2：第 1 天合计 8 小时且含两个景点，第 2 天合计 0 小时且为空，未排入列表为空；AC-3：第 1 天合计 8 小时含 A、B，第 2 天合计 4 小时含 C，未排入列表为空；不出现任何越界标签"
+          },
+          {
+            "id": "R3",
+            "text": "同名景点在生成的行程中最多出现一次；重复输入的时长按 RULE-1 的决定保留其中一条，并告知用户合并了几条。",
+            "acceptance": "AC-4：第 1 天为「博物馆 2 小时 + 公园 6 小时」合计 8 小时，第 2 天为空，未排入列表为空，并出现「已合并同名景点 1 条，保留首次时长」"
+          },
+          {
+            "id": "R4",
+            "text": "展示未排入的景点与时长：只有所有日期都放不下时才进入未排入列表，并给出原因。",
+            "acceptance": "AC-5：第 1 天为空，未排入列表含 1 条「大峡谷 9 小时」，原因文本为「单日超过 8 小时上限」；AC-8：未排入区域显示「全部景点已排入」，不含任何景点条目"
+          },
+          {
+            "id": "R5",
+            "text": "按天展示行程：每天列出景点、时长与当天合计，合计超过 8 小时时在当天卡片上给出超出上限的标识。",
+            "acceptance": "AC-6：第 1 天卡片显示「当天合计 10 小时」并出现「超出上限 2 小时」，第 2 天显示「当天合计 0 小时」，撤销按钮可见"
+          },
+          {
+            "id": "R6",
+            "text": "允许把某天的景点移到另一天；移动后超出 8 小时按 RULE-2 处理，并支持撤销回移动前状态。",
+            "acceptance": "AC-6：第 1 天卡片显示「当天合计 10 小时」并出现「超出上限 2 小时」，第 2 天显示「当天合计 0 小时」，撤销按钮可见；AC-7：第 1 天恢复为 8 小时（A、B），第 2 天恢复为 2 小时（C），「超出上限」标签消失，撤销按钮消失"
+          }
+        ]
+      },
+      "design": {
+        "summary": "总体架构：D1 录入与校验；D2 分配引擎（纯函数）；D3 行程展示；D4 移动与撤销。模块依赖：MOD-3→MOD-2、MOD-4→MOD-2。数据实体：旅行输入 Trip、景点 Spot、行程 Plan、某天 Day。",
+        "components": [
+          {
+            "id": "D1",
+            "title": "录入与校验",
+            "requirements": [
+              "R1"
+            ],
+            "design": "只负责把表单内容变成合法的 Trip，或给出行级错误；不做任何排程计算。\n关键规则：输入合法性：旅行天数为 1 至 14 的整数，景点名称非空，时长在 0.5 至 12 小时之间且为 0.5 的整数倍。",
+            "contract": "inputs: formState: {days: string, spots: [{name: string, hours: string}]}\noutputs: trip: {days: integer, spots: [{name: string, hours: number}]} | errors: [{field: 'days'|'spots[i].hours', message: string}]\nerrors: E_DAYS_INVALID | E_SPOT_HOURS_INVALID | E_EMPTY_SPOTS"
+          },
+          {
+            "id": "D2",
+            "title": "分配引擎（纯函数）",
+            "requirements": [
+              "R2",
+              "R3",
+              "R4"
+            ],
+            "design": "只负责调用一次 allocate(trip) 得到 Plan；无 DOM、无存储、无网络，可用单元测试直接验证。\n关键规则：同名景点最多出现一次，同名判定为去空白后文本完全相等。；自动分配按录入顺序逐个尝试，放入第一个放得下的日期。；景点只有在所有日期都放不下时才进入未排入列表。",
+            "contract": "inputs: trip: {days: integer, spots: [{name: string, hours: number}]}\noutputs: plan: {days: [{dayIndex: integer, items: [{name, hours}], totalHours: number}], unscheduled: [{name, hours, reason}], merged: [{name, kept, dropped}]}\nerrors: E_EMPTY_SPOTS | E_DAYS_OUT_OF_RANGE"
+          },
+          {
+            "id": "D3",
+            "title": "行程展示",
+            "requirements": [
+              "R4",
+              "R5"
+            ],
+            "design": "只负责把 Plan 渲染成按天卡片与未排入区，并计算每张卡片的合计与越界标识；不修改 Plan。\n关键规则：手动移动导致某天合计超过 8 小时时的处理方式。；每天 8 小时的上限在自动分配阶段是硬约束，在手动移动阶段只作为提示阈值。；景点只有在所有日期都放不下时才进入未排入列表。",
+            "contract": "inputs: plan: Plan（来自 MOD-2）\noutputs: dom: 每天卡片 {items, totalHours, overLabel} | unscheduledView: {count, items[]}\nerrors: E_PLAN_INVALID（plan.days 长度与 trip.days 不一致时）"
+          },
+          {
+            "id": "D4",
+            "title": "移动与撤销",
+            "requirements": [
+              "R6"
+            ],
+            "design": "只负责一次移动的合法性与前后状态：产出新 Plan 与提示状态，并保留一步撤销；不重算未排入以外的规则。\n关键规则：手动移动导致某天合计超过 8 小时时的处理方式。；每天 8 小时的上限在自动分配阶段是硬约束，在手动移动阶段只作为提示阈值。",
+            "contract": "inputs: plan: Plan | move: {fromDay: integer, toDay: integer, spotName: string}\noutputs: plan: Plan（新实例） | notice: {kind: 'overLimit', excessHours: number} | null | undoable: true\nerrors: E_TARGET_DAY_INVALID（toDay 越界或等于 fromDay） | E_SPOT_NOT_IN_DAY"
+          }
+        ]
+      }
+    }
+  },
+  "rows": [
+    {
+      "metric": "需求条数",
+      "direct": 4,
+      "template": 6
+    },
+    {
+      "metric": "验收条件条数",
+      "direct": 4,
+      "template": 8
+    },
+    {
+      "metric": "验收含可观察落点",
+      "direct": 4,
+      "template": 8
+    },
+    {
+      "metric": "验收带编号（AC/TC）",
+      "direct": 0,
+      "template": 8
+    },
+    {
+      "metric": "验收写明证据形式",
+      "direct": 0,
+      "template": 8
+    },
+    {
+      "metric": "数据实体字段数",
+      "direct": 0,
+      "template": 10
+    },
+    {
+      "metric": "规则条目数",
+      "direct": 0,
+      "template": 6
+    },
+    {
+      "metric": "规则含反例",
+      "direct": 0,
+      "template": 6
+    },
+    {
+      "metric": "页面行为条目数",
+      "direct": 0,
+      "template": 9
+    },
+    {
+      "metric": "异常/边界条目数",
+      "direct": 0,
+      "template": 5
+    },
+    {
+      "metric": "模块契约三件套齐全",
+      "direct": 0,
+      "template": 4
+    },
+    {
+      "metric": "待人工确认项（草稿态）",
+      "direct": 0,
+      "template": 4
+    },
+    {
+      "metric": "已声明被待确认项阻塞的验收（草稿态）",
+      "direct": 0,
+      "template": 5
+    },
+    {
+      "metric": "有版本/确认人/摘要",
+      "direct": 0,
+      "template": 1
+    },
+    {
+      "metric": "旧版校验通过（经转换后）",
+      "direct": 1,
+      "template": 1
+    }
+  ],
+  "directLegacy": {
+    "ok": true,
+    "steps": [
+      [
+        "validateRequirements",
+        true,
+        ""
+      ],
+      [
+        "validateDesign",
+        true,
+        ""
+      ],
+      [
+        "addTestTasks + schedule + validateTaskLinks",
+        true,
+        ""
+      ]
+    ]
+  },
+  "templateLegacy": {
+    "ok": true,
+    "steps": [
+      [
+        "validateRequirements",
+        true,
+        ""
+      ],
+      [
+        "validateDesign",
+        true,
+        ""
+      ]
+    ]
+  }
+}

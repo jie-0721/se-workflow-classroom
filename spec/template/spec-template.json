@@ -1,0 +1,148 @@
+{
+  "_readme": "一号交付物：可导入规格模板（骨架版）。字段说明见 spec-template.md，校验见 tools/validate-spec.mjs。填空时保留 id 前缀与连续编号，删除本行。",
+  "meta": {
+    "project": "<项目名称>",
+    "goal": "<一句话：为谁解决什么，旧版工作台必填>",
+    "scope": "<一句话：本期范围与不做的东西，旧版工作台必填>",
+    "specId": "SPEC-<短名>",
+    "version": "v0.1",
+    "status": "draft",
+    "confirmedBy": "<确认人：姓名/角色，status=confirmed 时必填>",
+    "confirmedAt": "<ISO 时间，status=confirmed 时必填>",
+    "supersedes": null,
+    "changeNote": "<相对上一版改了什么，一句话>",
+    "digest": "sha256:<由 tools/validate-spec.mjs --digest 生成，确认后回填>"
+  },
+  "sources": [
+    {
+      "id": "SRC-1",
+      "kind": "用户原话",
+      "text": "<原文照抄，不改写>",
+      "where": "<出处：文件/行号、聊天记录、会议纪要>"
+    },
+    {
+      "id": "SRC-2",
+      "kind": "讨论决定",
+      "text": "<决定内容>",
+      "where": "<D-xx>"
+    },
+    {
+      "id": "SRC-3",
+      "kind": "技术事实",
+      "text": "<可从代码、接口、环境直接核对的事实>",
+      "where": "<源码位置或命令输出>"
+    },
+    {
+      "id": "SRC-4",
+      "kind": "假设",
+      "text": "<还没确认、先按此推进的内容>",
+      "where": "<H-xx>",
+      "uncertainty": "high"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "<需求一句话，可判定>",
+      "modules": ["MOD-1"],
+      "acceptance": ["AC-1"],
+      "source": ["SRC-1"]
+    }
+  ],
+  "data": [
+    {
+      "id": "ENT-1",
+      "name": "<实体名>",
+      "fields": [
+        {
+          "name": "<字段名>",
+          "type": "integer",
+          "constraint": "<范围/格式/单位/默认值>",
+          "source": ["SRC-1"]
+        }
+      ],
+      "unique": ["<唯一键组合，没有写空数组>"]
+    }
+  ],
+  "rules": [
+    {
+      "id": "RULE-1",
+      "text": "<业务规则，写成一个可判真假的条件>",
+      "decision": "<遇到冲突时怎么办：保留首条/末条/提示，必须写明>",
+      "source": ["SRC-2"],
+      "counterExample": "<至少一个让规则产生分歧的输入>",
+      "status": "confirmed"
+    }
+  ],
+  "boundaries": [
+    {
+      "id": "BND-1",
+      "kind": "不做",
+      "text": "<明确不做的内容>",
+      "source": ["SRC-1"]
+    },
+    {
+      "id": "BND-2",
+      "kind": "异常",
+      "text": "<异常输入/极端情况及其处理>",
+      "page": "PG-1",
+      "source": ["SRC-1"]
+    }
+  ],
+  "pages": [
+    {
+      "id": "PG-1",
+      "name": "<页面名>",
+      "behaviors": [
+        {
+          "id": "PG-1.1",
+          "trigger": "<用户动作或系统条件>",
+          "state": "<此时的状态>",
+          "observable": "<页面上能看见的现象：文案、颜色、按钮可点性>",
+          "source": ["SRC-1"]
+        }
+      ]
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "AC-1",
+      "requirements": ["R1"],
+      "rules": ["RULE-1"],
+      "given": "<前置数据与环境>",
+      "when": "<执行的动作或命令>",
+      "then": "<可观察、可判定的结果，含具体数值/文案>",
+      "evidence": "<截图/DOM 断言/命令输出/退出码>",
+      "blockedBy": ["OPEN-1"],
+      "source": ["SRC-2"]
+    }
+  ],
+  "modules": [
+    {
+      "id": "MOD-1",
+      "title": "<模块名>",
+      "requirements": ["R1"],
+      "responsibility": "<这个模块唯一负责什么>",
+      "contract": {
+        "inputs": ["<入参名与类型>"],
+        "outputs": ["<出参名与类型>"],
+        "errors": ["<错误码/提示文案>"]
+      },
+      "dependencies": ["MOD-2"]
+    }
+  ],
+  "open": [
+    {
+      "id": "OPEN-1",
+      "question": "<必须由人定、模型不得代填的问题>",
+      "options": ["<选项A>", "<选项B>"],
+      "impact": "<不同选择会让哪些需求/验收/期望值不同>",
+      "owner": "<谁有权定：姓名/角色>",
+      "status": "待确认",
+      "chosen": null,
+      "decidedBy": null,
+      "decidedAt": null,
+      "neededBy": "<最晚何时要定，否则阻塞哪一步>"
+    }
+  ]
+}
