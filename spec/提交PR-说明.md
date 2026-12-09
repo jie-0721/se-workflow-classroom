@@ -54,8 +54,9 @@ git push fork HEAD:refs/heads/feature/spec-handoff
 ```
 
 - 成功的话，终端最后会出现一个 GitHub 链接，直接点它。
-- 如果报 `Permission denied (publickey)`：说明这台电脑没配 GitHub 的 SSH 密钥。
-  改用网页上传也行，或者让组长帮你推（把 `repo` 文件夹打包发他）。
+- 你电脑上已经有 `~/.ssh/id_rsa`，GitHub 那边也配过这个 key（否则当初克隆不下来），所以大概率直接就通，不用再输密码。
+- 如果报 `Permission denied (publickey)`：说明这个 key 没加到 GitHub 账号，去 GitHub → Settings → SSH and GPG keys 里贴 `id_rsa.pub` 的内容。
+- **顺便说明**：这一步我在自己的受限沙箱里试过，SSH 子进程被系统拦掉了（`spawn` 报错），所以只能留给你在自己的终端里跑。提交本身（`a2dcd94`、`15a01d6`）已经在本地做好了，你只需要推。
 
 ### 3.2 然后开 PR
 
