@@ -204,3 +204,22 @@ test('a dispatch job cannot complete a different run of the same project', () =>
     /另一份项目运行记录/);
   assert.equal(moduleOf(current.state, 'D1').status, 'running');
 });
+
+test('contract consumers start independently and an approved provider change invalidates their branch', async () => {
+  const input = structuredClone(spec);
+  input.modules[1].dependencies = [];
+  input.modules[1].contractDependencies = ['D1'];
+  const initial = createProjectRouter(input);
+  let state = await dispatchModule(initial, 'D2');
+  state = await dispatchModule(state, 'D3');
+  const pending = requestModuleChange(state, changeRequest);
+  assert.deepEqual(statuses(pending), ['suspended', 'suspended', 'suspended', 'ready']);
+  const rejected = resolveModuleChange(pending, 'CR1', false);
+  assert.deepEqual(rejected.modules, state.modules);
+  const approved = resolveModuleChange(pending, 'CR1', true);
+  const {job} = beginModuleDispatch(approved, 'D2', {executor: 'agent'});
+  assert.deepEqual(job.inputs, []);
+  assert.deepEqual(job.contractInputs, [{moduleId: 'D1', revision: 2, contract: changeRequest.contract}]);
+  assert.equal(moduleOf(approved, 'D1').attempts, 0);
+  assert.equal(moduleOf(approved, 'D3').status, 'waiting');
+});

@@ -110,6 +110,741 @@
     ]
   };
 
+  // spec/cases/travel/spec.confirmed.json
+  var spec_confirmed_default = {
+    meta: {
+      project: "\u591A\u4EBA\u65C5\u884C\u884C\u7A0B\u5206\u914D",
+      goal: "\u4E3A\u591A\u4EBA\u65C5\u884C\u751F\u6210\u6309\u5929\u5206\u914D\u7684\u884C\u7A0B\uFF0C\u8BA9\u540C\u4F34\u770B\u5230\u540C\u4E00\u5929\u4E00\u5171\u73A9\u591A\u4E45\u3001\u54EA\u4E9B\u666F\u70B9\u6CA1\u6392\u8FDB\u53BB\u3002",
+      scope: "\u624B\u5DE5\u5F55\u5165\u666F\u70B9\u4E0E\u65F6\u957F\uFF0C\u751F\u6210\u6309\u5929\u5206\u914D\u7ED3\u679C\uFF0C\u652F\u6301\u4E00\u5929\u5185\u7684\u4E00\u6B21\u79FB\u52A8\u4E0E\u64A4\u9500\uFF1B\u4E0D\u505A\u5730\u56FE\u3001\u8DEF\u7EBF\u3001\u4EA4\u901A\u4E0E\u8D26\u53F7\u3002",
+      specId: "SPEC-TRAVEL",
+      version: "v1.0",
+      status: "confirmed",
+      confirmedBy: "\u6210\u54581\uFF08\u4E3B\u6301\u4EBA\uFF09",
+      confirmedAt: "2026-12-08T21:40:00+08:00",
+      supersedes: "v0.9",
+      changeNote: "\u6309\u4EA7\u54C1\u60F3\u6CD5\u539F\u8BDD\u4E0E\u8001\u5E08\u62A5\u544A\u7B2C\u4E94\u7AE0 TC2 \u5EFA\u8BAE\u7B97\u4F8B\u88C1\u5B9A\uFF0C\u751F\u6210\u4E00\u4EFD\u53EF\u5BFC\u5165\u7684\u5DF2\u786E\u8BA4\u6837\u4F8B\uFF1B\u6210\u54582 \u590D\u6838\u540E\u628A decidedBy \u6362\u6210\u81EA\u5DF1\u5E76\u91CD\u7B97\u6458\u8981\uFF0C\u672C\u6587\u4EF6\u5373\u786E\u8BA4\u8BB0\u5F55\u3002",
+      digest: "sha256:479b249e83d1ee0254a363ba5cf7fcf2"
+    },
+    sources: [
+      {
+        id: "SRC-1",
+        kind: "\u7528\u6237\u539F\u8BDD",
+        text: "\u6211\u60F3\u505A\u4E2A\u591A\u4EBA\u65C5\u884C\u7528\u7684\u7F51\u9875\u3002\u5927\u5BB6\u586B\u65C5\u884C\u5929\u6570\u3001\u666F\u70B9\u540D\u5B57\u548C\u9884\u8BA1\u65F6\u957F\uFF0C\u7CFB\u7EDF\u5E2E\u6211\u4EEC\u5206\u5230\u6BCF\u5929\u3002\u6BCF\u5929\u6700\u591A\u73A9 8 \u5C0F\u65F6\uFF0C\u540C\u4E00\u4E2A\u666F\u70B9\u522B\u6392\u4E24\u6B21\uFF0C\u6392\u4E0D\u4E0B\u7684\u5355\u72EC\u5217\u51FA\u6765\u3002\u540C\u884C\u7684\u4EBA\u8FD8\u53EF\u4EE5\u624B\u52A8\u632A\u666F\u70B9\uFF0C\u632A\u8FC7\u53BB\u8D85\u65F6\u5C31\u63D0\u9192\u3002",
+        where: "examples.mjs \u6848\u4F8B\u300C\u65C5\u6E38\u884C\u7A0B\u5206\u914D\u300D\u7684\u4EA7\u54C1\u60F3\u6CD5\uFF1B\u672C\u7EC4\u7B2C\u4E00\u6B21\u60F3\u6CD5\u63D0\u51FA\u6750\u6599"
+      },
+      {
+        id: "SRC-2",
+        kind: "\u6280\u672F\u4E8B\u5B9E",
+        text: "\u65E7\u7248\u5DE5\u4F5C\u53F0\u5BF9\u89C4\u683C\u6B63\u6587\u6709 4000 \u5B57\u4E0A\u9650\uFF0C\u6A21\u5757 contract \u5B57\u6BB5 600 \u5B57\u4E0A\u9650\uFF1B\u89C4\u683C\u5FC5\u987B\u540C\u65F6\u63D0\u4F9B\u4E00\u4EFD\u4E0D\u8D85\u8FC7 4000 \u5B57\u7684\u6B63\u6587\u7248\u3002",
+        where: "server.mjs:292-294\u3001pipeline.mjs:42\uFF1B\u5B9E\u6D4B\u89C1 spec/experiments/evidence/"
+      },
+      {
+        id: "SRC-3",
+        kind: "\u5047\u8BBE",
+        text: "\u540C\u4E00\u4EFD\u884C\u7A0B\u7531\u4E00\u4E2A\u6D4F\u89C8\u5668\u4F1A\u8BDD\u64CD\u4F5C\uFF0C\u540C\u884C\u8005\u5171\u7528\u540C\u4E00\u4EFD\u7ED3\u679C\uFF0C\u4E0D\u505A\u5B9E\u65F6\u534F\u540C\u4E0E\u6743\u9650\u63A7\u5236\u3002",
+        where: "H-01\uFF0C\u7F6E\u4FE1\u72B6\u6001\uFF1A\u5F85\u9A8C\u8BC1"
+      }
+    ],
+    requirements: [
+      {
+        id: "R1",
+        text: "\u5F55\u5165\u65C5\u884C\u5929\u6570\u4E0E\u666F\u70B9\u6E05\u5355\uFF1B\u63D0\u4EA4\u524D\u6821\u9A8C\u5929\u6570\u4E3A 1 \u81F3 14 \u7684\u6574\u6570\u3001\u6BCF\u4E2A\u666F\u70B9\u6709\u540D\u79F0\u4E14\u65F6\u957F\u5728 0.5 \u81F3 12 \u5C0F\u65F6\u4E4B\u95F4\uFF0C\u65E0\u6548\u8F93\u5165\u963B\u6B62\u63D0\u4EA4\u5E76\u5728\u5BF9\u5E94\u5B57\u6BB5\u65C1\u7ED9\u51FA\u63D0\u793A\u3002",
+        modules: [
+          "MOD-1"
+        ],
+        acceptance: [
+          "AC-1"
+        ],
+        source: [
+          "SRC-1",
+          "SRC-3"
+        ]
+      },
+      {
+        id: "R2",
+        text: "\u6309\u5F55\u5165\u987A\u5E8F\u628A\u666F\u70B9\u5206\u914D\u5230\u6BCF\u5929\uFF0C\u6BCF\u5929\u6E38\u73A9\u603B\u65F6\u957F\u4E0D\u8D85\u8FC7 8 \u5C0F\u65F6\u3002",
+        modules: [
+          "MOD-2"
+        ],
+        acceptance: [
+          "AC-2",
+          "AC-3"
+        ],
+        source: [
+          "SRC-1"
+        ]
+      },
+      {
+        id: "R3",
+        text: "\u540C\u540D\u666F\u70B9\u5728\u751F\u6210\u7684\u884C\u7A0B\u4E2D\u6700\u591A\u51FA\u73B0\u4E00\u6B21\uFF1B\u91CD\u590D\u8F93\u5165\u7684\u65F6\u957F\u6309 RULE-1 \u7684\u51B3\u5B9A\u4FDD\u7559\u5176\u4E2D\u4E00\u6761\uFF0C\u5E76\u544A\u77E5\u7528\u6237\u5408\u5E76\u4E86\u51E0\u6761\u3002",
+        modules: [
+          "MOD-2"
+        ],
+        acceptance: [
+          "AC-4"
+        ],
+        source: [
+          "SRC-1"
+        ]
+      },
+      {
+        id: "R4",
+        text: "\u5C55\u793A\u672A\u6392\u5165\u7684\u666F\u70B9\u4E0E\u65F6\u957F\uFF1A\u53EA\u6709\u6240\u6709\u65E5\u671F\u90FD\u653E\u4E0D\u4E0B\u65F6\u624D\u8FDB\u5165\u672A\u6392\u5165\u5217\u8868\uFF0C\u5E76\u7ED9\u51FA\u539F\u56E0\u3002",
+        modules: [
+          "MOD-2",
+          "MOD-3"
+        ],
+        acceptance: [
+          "AC-5",
+          "AC-8"
+        ],
+        source: [
+          "SRC-1"
+        ]
+      },
+      {
+        id: "R5",
+        text: "\u6309\u5929\u5C55\u793A\u884C\u7A0B\uFF1A\u6BCF\u5929\u5217\u51FA\u666F\u70B9\u3001\u65F6\u957F\u4E0E\u5F53\u5929\u5408\u8BA1\uFF0C\u5408\u8BA1\u8D85\u8FC7 8 \u5C0F\u65F6\u65F6\u5728\u5F53\u5929\u5361\u7247\u4E0A\u7ED9\u51FA\u8D85\u51FA\u4E0A\u9650\u7684\u6807\u8BC6\u3002",
+        modules: [
+          "MOD-3"
+        ],
+        acceptance: [
+          "AC-6"
+        ],
+        source: [
+          "SRC-1"
+        ]
+      },
+      {
+        id: "R6",
+        text: "\u5141\u8BB8\u628A\u67D0\u5929\u7684\u666F\u70B9\u79FB\u5230\u53E6\u4E00\u5929\uFF1B\u79FB\u52A8\u540E\u8D85\u51FA 8 \u5C0F\u65F6\u6309 RULE-2 \u5904\u7406\uFF0C\u5E76\u652F\u6301\u64A4\u9500\u56DE\u79FB\u52A8\u524D\u72B6\u6001\u3002",
+        modules: [
+          "MOD-4"
+        ],
+        acceptance: [
+          "AC-6",
+          "AC-7"
+        ],
+        source: [
+          "SRC-1"
+        ]
+      }
+    ],
+    data: [
+      {
+        id: "ENT-1",
+        name: "\u65C5\u884C\u8F93\u5165 Trip",
+        fields: [
+          {
+            name: "days",
+            type: "integer",
+            constraint: "1 \u2264 days \u2264 14\uFF0C\u65E0\u9ED8\u8BA4\u503C",
+            source: [
+              "SRC-1",
+              "SRC-3"
+            ]
+          },
+          {
+            name: "spots",
+            type: "array<Spot>",
+            constraint: "1 \u2264 \u957F\u5EA6 \u2264 30\uFF0C\u4FDD\u6301\u5F55\u5165\u987A\u5E8F",
+            source: [
+              "SRC-1"
+            ]
+          }
+        ],
+        unique: []
+      },
+      {
+        id: "ENT-2",
+        name: "\u666F\u70B9 Spot",
+        fields: [
+          {
+            name: "name",
+            type: "string",
+            constraint: "\u53BB\u9996\u5C3E\u7A7A\u767D\u540E 1 \u81F3 40 \u5B57\u7B26\uFF1B\u540C\u540D\u6BD4\u8F83\u6309\u53BB\u7A7A\u767D\u540E\u7684\u5B8C\u5168\u76F8\u7B49",
+            source: [
+              "SRC-1"
+            ]
+          },
+          {
+            name: "hours",
+            type: "number",
+            constraint: "0.5 \u2264 hours \u2264 12\uFF0C\u4EE5 0.5 \u4E3A\u7F51\u683C\uFF08\u907F\u514D\u6D6E\u70B9\u8BEF\u5DEE\uFF09",
+            source: [
+              "SRC-1"
+            ]
+          }
+        ],
+        unique: [
+          "\u540C\u4E00 Trip \u5185 name \u552F\u4E00\uFF08\u53BB\u91CD\u540E\uFF09"
+        ]
+      },
+      {
+        id: "ENT-3",
+        name: "\u884C\u7A0B Plan",
+        fields: [
+          {
+            name: "days",
+            type: "array<Day>",
+            constraint: "\u957F\u5EA6\u7B49\u4E8E Trip.days",
+            source: [
+              "SRC-1"
+            ]
+          },
+          {
+            name: "unscheduled",
+            type: "array<Spot+reason>",
+            constraint: "\u4E0E\u5DF2\u6392\u5165\u666F\u70B9\u4E92\u65A5\uFF0C\u65E0\u91CD\u590D",
+            source: [
+              "SRC-1"
+            ]
+          },
+          {
+            name: "merged",
+            type: "array<{name,kept,dropped}>",
+            constraint: "\u8BB0\u5F55\u88AB\u5408\u5E76\u7684\u540C\u540D\u666F\u70B9\u6761\u6570",
+            source: [
+              "SRC-1"
+            ]
+          }
+        ],
+        unique: []
+      },
+      {
+        id: "ENT-4",
+        name: "\u67D0\u5929 Day",
+        fields: [
+          {
+            name: "dayIndex",
+            type: "integer",
+            constraint: "1 \u2264 dayIndex \u2264 Trip.days",
+            source: [
+              "SRC-1"
+            ]
+          },
+          {
+            name: "items",
+            type: "array<Spot>",
+            constraint: "\u987A\u5E8F\u5373\u5C55\u793A\u987A\u5E8F",
+            source: [
+              "SRC-1"
+            ]
+          },
+          {
+            name: "totalHours",
+            type: "number",
+            constraint: "\u7B49\u4E8E items \u7684 hours \u4E4B\u548C\uFF0C0.5 \u7684\u6574\u6570\u500D",
+            source: [
+              "SRC-1"
+            ]
+          }
+        ],
+        unique: []
+      }
+    ],
+    rules: [
+      {
+        id: "RULE-1",
+        text: "\u540C\u540D\u666F\u70B9\u6700\u591A\u51FA\u73B0\u4E00\u6B21\uFF0C\u540C\u540D\u5224\u5B9A\u4E3A\u53BB\u7A7A\u767D\u540E\u6587\u672C\u5B8C\u5168\u76F8\u7B49\u3002",
+        decision: "\u4FDD\u7559\u9996\u6B21\u51FA\u73B0\u7684\u65F6\u957F\uFF0C\u4E22\u5F03\u540E\u7EED\u540C\u540D\u6761\u76EE\uFF0C\u5E76\u5728\u5408\u5E76\u63D0\u793A\u91CC\u5199\u660E\u5408\u5E76\u6761\u6570\u3002",
+        source: [
+          "SRC-1"
+        ],
+        counterExample: "\u540C\u540D\u666F\u70B9\u4E24\u6B21\u586B 2 \u5C0F\u65F6\u4E0E 5 \u5C0F\u65F6\uFF1A\u4FDD\u7559\u9996\u6B21\u5219\u7B2C 1 \u5929\u4E3A 2+6=8 \u5C0F\u65F6\uFF0C\u4FDD\u7559\u672B\u6B21\u5219\u4E3A 5+6=11 \u5C0F\u65F6\u4E14\u516C\u56ED\u88AB\u6324\u51FA\uFF0C\u4E24\u79CD\u6392\u7A0B\u4E0D\u540C\u3002",
+        status: "confirmed"
+      },
+      {
+        id: "RULE-2",
+        text: "\u624B\u52A8\u79FB\u52A8\u5BFC\u81F4\u67D0\u5929\u5408\u8BA1\u8D85\u8FC7 8 \u5C0F\u65F6\u65F6\u7684\u5904\u7406\u65B9\u5F0F\u3002",
+        decision: "\u5141\u8BB8\u4FDD\u7559\u8D85\u65F6\u7ED3\u679C\u5E76\u663E\u793A\u8D85\u51FA\u5C0F\u65F6\u6570\uFF0C\u4E0D\u62D2\u7EDD\u79FB\u52A8\uFF1B\u64A4\u9500\u6062\u590D\u79FB\u52A8\u524D\u72B6\u6001\u3002",
+        source: [
+          "SRC-1"
+        ],
+        counterExample: "\u7B2C 1 \u5929 8 \u5C0F\u65F6\u3001\u7B2C 2 \u5929 2 \u5C0F\u65F6\uFF0C\u628A\u7B2C 2 \u5929\u7684\u666F\u70B9\u79FB\u5230\u7B2C 1 \u5929\uFF1A\u62D2\u7EDD\u79FB\u52A8\u5219\u4ECD\u662F 8\uFF0F2\uFF0C\u5141\u8BB8\u5E76\u63D0\u793A\u5219\u663E\u793A 10\uFF0F0 \u4E14\u6807\u6CE8\u8D85\u51FA 2 \u5C0F\u65F6\u3002",
+        status: "confirmed"
+      },
+      {
+        id: "RULE-3",
+        text: "\u6BCF\u5929 8 \u5C0F\u65F6\u7684\u4E0A\u9650\u5728\u81EA\u52A8\u5206\u914D\u9636\u6BB5\u662F\u786C\u7EA6\u675F\uFF0C\u5728\u624B\u52A8\u79FB\u52A8\u9636\u6BB5\u53EA\u4F5C\u4E3A\u63D0\u793A\u9608\u503C\u3002",
+        decision: "\u81EA\u52A8\u5206\u914D\u7EDD\u4E0D\u8D8A\u754C\uFF1B\u624B\u52A8\u79FB\u52A8\u53EF\u4EE5\u8D8A\u754C\uFF0C\u4F46\u8D8A\u754C\u5FC5\u987B\u7ED9\u51FA\u53EF\u89C2\u5BDF\u63D0\u793A\u3002",
+        source: [
+          "SRC-1"
+        ],
+        counterExample: "\u4E24\u5929\u3001\u56DB\u4E2A 6 \u5C0F\u65F6\u666F\u70B9\uFF1A\u81EA\u52A8\u5206\u914D\u5F97\u5230 8\uFF0F8 \u4E14\u7B2C 4 \u4E2A\u672A\u6392\u5165\uFF0C\u800C\u4E0D\u662F 12\uFF0F8 \u7684\u8D85\u65F6\u7ED3\u679C\u3002",
+        status: "confirmed"
+      },
+      {
+        id: "RULE-4",
+        text: "\u81EA\u52A8\u5206\u914D\u6309\u5F55\u5165\u987A\u5E8F\u9010\u4E2A\u5C1D\u8BD5\uFF0C\u653E\u5165\u7B2C\u4E00\u4E2A\u653E\u5F97\u4E0B\u7684\u65E5\u671F\u3002",
+        decision: "\u6309\u5F55\u5165\u987A\u5E8F\u9010\u4E2A\u5C1D\u8BD5\uFF0C\u653E\u5165\u7B2C\u4E00\u4E2A\u653E\u5F97\u4E0B\u7684\u65E5\u671F\uFF0C\u653E\u4E0D\u4E0B\u987A\u5EF6\uFF1B\u4E0D\u505A\u5168\u5C40\u6700\u4F18\u6216\u56DE\u6EAF\u3002",
+        source: [
+          "SRC-1"
+        ],
+        counterExample: "\u666F\u70B9\u987A\u5E8F 6\u30016\u30012\u3001\u4E24\u5929\uFF1A\u987A\u5E8F\u7B97\u6CD5\u5F97\u5230 8\uFF0F6\uFF0C\u82E5\u5148\u653E 2 \u518D\u653E 6 \u4F1A\u5F97\u5230 8\uFF0F6 \u4F46\u666F\u70B9\u5206\u5E03\u4E0D\u540C\uFF0C\u9A8C\u6536\u9700\u6309\u987A\u5E8F\u65AD\u8A00\u3002",
+        status: "confirmed"
+      },
+      {
+        id: "RULE-5",
+        text: "\u666F\u70B9\u53EA\u6709\u5728\u6240\u6709\u65E5\u671F\u90FD\u653E\u4E0D\u4E0B\u65F6\u624D\u8FDB\u5165\u672A\u6392\u5165\u5217\u8868\u3002",
+        decision: "\u67D0\u4E00\u5929\u653E\u4E0D\u4E0B\u53EA\u8868\u793A\u987A\u5EF6\u5230\u540E\u9762\u7684\u65E5\u671F\uFF1B\u6240\u6709\u65E5\u671F\u90FD\u653E\u4E0D\u4E0B\u624D\u8FDB\u5165\u672A\u6392\u5165\u3002",
+        source: [
+          "SRC-1"
+        ],
+        counterExample: "\u4E24\u5929\u3001\u666F\u70B9\u987A\u5E8F A9\uFF1A\u7B2C 1 \u5929\u653E\u4E0D\u4E0B\u4F46\u7B2C 2 \u5929\u4E5F\u653E\u4E0D\u4E0B\uFF0C\u624D\u8FDB\u5165\u672A\u6392\u5165\uFF1B\u82E5\u987A\u5E8F\u4E3A A6\u3001B6\u3001C2 \u5219 C \u4F1A\u6392\u5165\u7B2C 1 \u5929\u800C\u975E\u672A\u6392\u5165\u3002",
+        status: "confirmed"
+      },
+      {
+        id: "RULE-6",
+        text: "\u8F93\u5165\u5408\u6CD5\u6027\uFF1A\u65C5\u884C\u5929\u6570\u4E3A 1 \u81F3 14 \u7684\u6574\u6570\uFF0C\u666F\u70B9\u540D\u79F0\u975E\u7A7A\uFF0C\u65F6\u957F\u5728 0.5 \u81F3 12 \u5C0F\u65F6\u4E4B\u95F4\u4E14\u4E3A 0.5 \u7684\u6574\u6570\u500D\u3002",
+        decision: "\u4E0D\u5408\u6CD5\u5373\u963B\u6B62\u63D0\u4EA4\uFF0C\u9519\u8BEF\u5B9A\u4F4D\u5230\u5177\u4F53\u5B57\u6BB5\uFF0C\u4E0D\u505A\u9759\u9ED8\u56DB\u820D\u4E94\u5165\u6216\u622A\u65AD\u3002",
+        source: [
+          "SRC-1"
+        ],
+        counterExample: "\u5929\u6570\u586B 1.5\u3001\u65F6\u957F\u586B 13 \u5C0F\u65F6\uFF1A\u5E94\u963B\u6B62\u63D0\u4EA4\u5E76\u5728\u8BE5\u5B57\u6BB5\u65C1\u63D0\u793A\uFF0C\u800C\u4E0D\u662F\u53D6\u6574\u540E\u7EE7\u7EED\u751F\u6210\u884C\u7A0B\u3002",
+        status: "confirmed"
+      }
+    ],
+    boundaries: [
+      {
+        id: "BND-1",
+        kind: "\u4E0D\u505A",
+        text: "\u4E0D\u505A\u5730\u56FE\u3001\u8DEF\u7EBF\u89C4\u5212\u3001\u4EA4\u901A\u4E0E\u5929\u6C14\u4FE1\u606F\u3002",
+        source: [
+          "SRC-1"
+        ]
+      },
+      {
+        id: "BND-2",
+        kind: "\u4E0D\u505A",
+        text: "\u4E0D\u505A\u8D26\u53F7\u4F53\u7CFB\u3001\u5B9E\u65F6\u534F\u540C\u4E0E\u6743\u9650\u63A7\u5236\uFF1B\u540C\u4E00\u4EFD\u884C\u7A0B\u7531\u540C\u4E00\u6D4F\u89C8\u5668\u4F1A\u8BDD\u64CD\u4F5C\u3002",
+        source: [
+          "SRC-3"
+        ]
+      },
+      {
+        id: "BND-3",
+        kind: "\u5F02\u5E38",
+        text: "\u65F6\u957F\u4E3A\u7A7A\u3001\u4E3A 0\u3001\u4E3A\u8D1F\u6216\u8D85\u8FC7 12 \u5C0F\u65F6\uFF1A\u963B\u6B62\u63D0\u4EA4\uFF0C\u5728\u8BE5\u884C\u7ED9\u51FA\u300C\u65F6\u957F\u9700\u5728 0.5 \u81F3 12 \u5C0F\u65F6\u4E4B\u95F4\u300D\u3002",
+        page: "PG-1",
+        source: [
+          "SRC-1"
+        ]
+      },
+      {
+        id: "BND-4",
+        kind: "\u5F02\u5E38",
+        text: "\u5355\u4E2A\u666F\u70B9\u65F6\u957F\u5927\u4E8E 8 \u5C0F\u65F6\uFF1A\u4EFB\u4F55\u4E00\u5929\u90FD\u653E\u4E0D\u4E0B\uFF0C\u76F4\u63A5\u8FDB\u5165\u672A\u6392\u5165\u5217\u8868\u5E76\u6CE8\u660E\u300C\u5355\u65E5\u8D85\u8FC7 8 \u5C0F\u65F6\u4E0A\u9650\u300D\u3002",
+        page: "PG-2",
+        source: [
+          "SRC-1"
+        ]
+      },
+      {
+        id: "BND-5",
+        kind: "\u5F02\u5E38",
+        text: "\u666F\u70B9\u6570\u91CF\u4E3A 0 \u65F6\u63D0\u4EA4\uFF1A\u4E0D\u751F\u6210\u884C\u7A0B\uFF0C\u63D0\u793A\u300C\u81F3\u5C11\u6DFB\u52A0\u4E00\u4E2A\u666F\u70B9\u300D\u3002",
+        page: "PG-1",
+        source: [
+          "SRC-1"
+        ]
+      }
+    ],
+    pages: [
+      {
+        id: "PG-1",
+        name: "\u5F55\u5165\u9875",
+        behaviors: [
+          {
+            id: "PG-1.1",
+            trigger: "\u5929\u6570\u8F93\u5165\u6846\u5931\u7126",
+            state: "\u5929\u6570\u975E\u6574\u6570\u6216\u5C0F\u4E8E 1 \u6216\u5927\u4E8E 14",
+            observable: "\u8F93\u5165\u6846\u4E0B\u65B9\u7EA2\u5B57\u300C\u5929\u6570\u9700\u4E3A 1 \u81F3 14 \u7684\u6574\u6570\u300D\uFF0C\u6309\u94AE\u300C\u751F\u6210\u884C\u7A0B\u300D\u7F6E\u7070\u4E0D\u53EF\u70B9",
+            source: [
+              "SRC-1"
+            ]
+          },
+          {
+            id: "PG-1.2",
+            trigger: "\u666F\u70B9\u884C\u586B\u5199\u5B8C\u6210",
+            state: "\u65F6\u957F\u4E3A\u7A7A\u3001\u975E\u6570\u5B57\u3001\u5C0F\u4E8E 0.5 \u6216\u5927\u4E8E 12",
+            observable: "\u8BE5\u884C\u884C\u5185\u7EA2\u5B57\u63D0\u793A\uFF0C\u6309\u94AE\u7F6E\u7070\uFF0C\u5DF2\u586B\u5176\u4ED6\u884C\u4E0D\u53D7\u5F71\u54CD",
+            source: [
+              "SRC-1"
+            ]
+          },
+          {
+            id: "PG-1.3",
+            trigger: "\u70B9\u51FB\u300C\u751F\u6210\u884C\u7A0B\u300D",
+            state: "\u5B58\u5728\u53BB\u7A7A\u767D\u540E\u540C\u540D\u7684\u591A\u4E2A\u666F\u70B9",
+            observable: "\u884C\u7A0B\u9875\u9876\u90E8\u51FA\u73B0\u63D0\u793A\u6761\u300C\u5DF2\u5408\u5E76\u540C\u540D\u666F\u70B9 N \u6761\uFF0C\u4FDD\u7559\u9996\u6B21\u65F6\u957F\u300D",
+            source: [
+              "SRC-1"
+            ]
+          },
+          {
+            id: "PG-1.4",
+            trigger: "\u70B9\u51FB\u300C\u751F\u6210\u884C\u7A0B\u300D",
+            state: "\u6821\u9A8C\u5168\u90E8\u901A\u8FC7",
+            observable: "\u8DF3\u8F6C\u5230\u884C\u7A0B\u9875\uFF0C\u6309\u5929\u5C55\u793A\u7ED3\u679C",
+            source: [
+              "SRC-1"
+            ]
+          }
+        ]
+      },
+      {
+        id: "PG-2",
+        name: "\u884C\u7A0B\u9875",
+        behaviors: [
+          {
+            id: "PG-2.1",
+            trigger: "\u884C\u7A0B\u751F\u6210\u6216\u79FB\u52A8\u540E\u91CD\u7ED8",
+            state: "\u4EFB\u610F\u72B6\u6001",
+            observable: "\u6BCF\u5929\u4E00\u5F20\u5361\u7247\uFF0C\u5361\u7247\u5185\u5217\u51FA\u666F\u70B9\u540D\u4E0E\u65F6\u957F\uFF0C\u5361\u7247\u6807\u9898\u53F3\u4FA7\u663E\u793A\u300C\u5F53\u5929\u5408\u8BA1 X \u5C0F\u65F6\u300D",
+            source: [
+              "SRC-1"
+            ]
+          },
+          {
+            id: "PG-2.2",
+            trigger: "\u67D0\u5929\u5408\u8BA1\u8D85\u8FC7 8 \u5C0F\u65F6",
+            state: "\u624B\u52A8\u79FB\u52A8\u9020\u6210\u8D8A\u754C",
+            observable: "\u8BE5\u5361\u7247\u51FA\u73B0\u9EC4\u8272\u6807\u7B7E\u300C\u8D85\u51FA\u4E0A\u9650 X \u5C0F\u65F6\u300D\uFF0C\u5176\u4E2D X \u4E3A\u5408\u8BA1\u51CF 8",
+            source: [
+              "SRC-1"
+            ]
+          },
+          {
+            id: "PG-2.3",
+            trigger: "\u8FDB\u5165\u884C\u7A0B\u9875",
+            state: "\u672A\u6392\u5165\u5217\u8868\u4E3A\u7A7A\u6216\u975E\u7A7A",
+            observable: "\u975E\u7A7A\u65F6\u663E\u793A\u300C\u672A\u6392\u5165\uFF08N\uFF09\u300D\u5217\u8868\u4E0E\u6BCF\u6761\u539F\u56E0\uFF1B\u4E3A\u7A7A\u65F6\u663E\u793A\u300C\u5168\u90E8\u666F\u70B9\u5DF2\u6392\u5165\u300D",
+            source: [
+              "SRC-1"
+            ]
+          },
+          {
+            id: "PG-2.4",
+            trigger: "\u5728\u666F\u70B9\u4E0A\u70B9\u51FB\u300C\u79FB\u5230\u5176\u4ED6\u5929\u300D\u5E76\u9009\u62E9\u76EE\u6807\u65E5\u671F\u540E\u786E\u8BA4",
+            state: "\u76EE\u6807\u65E5\u671F\u5408\u6CD5",
+            observable: "\u4E24\u5F20\u5361\u7247\u7684\u5217\u8868\u4E0E\u5408\u8BA1\u7ACB\u5373\u66F4\u65B0\uFF0C\u82E5\u8D8A\u754C\u5219\u540C\u65F6\u51FA\u73B0 PG-2.2 \u7684\u6807\u7B7E\u4E0E\u300C\u64A4\u9500\u300D\u6309\u94AE",
+            source: [
+              "SRC-1"
+            ]
+          },
+          {
+            id: "PG-2.5",
+            trigger: "\u70B9\u51FB\u300C\u64A4\u9500\u300D",
+            state: "\u5B58\u5728\u53EF\u64A4\u9500\u7684\u6700\u8FD1\u4E00\u6B21\u79FB\u52A8",
+            observable: "\u4E24\u5F20\u5361\u7247\u6062\u590D\u79FB\u52A8\u524D\u7684\u5217\u8868\u4E0E\u5408\u8BA1\uFF0C\u8D8A\u754C\u6807\u7B7E\u6D88\u5931\uFF0C\u64A4\u9500\u6309\u94AE\u6D88\u5931",
+            source: [
+              "SRC-1"
+            ]
+          }
+        ]
+      }
+    ],
+    acceptance: [
+      {
+        id: "AC-1",
+        requirements: [
+          "R1"
+        ],
+        rules: [
+          "RULE-6"
+        ],
+        given: "\u5F55\u5165\u9875\uFF0C\u5929\u6570\u586B 1.5\uFF0C\u6DFB\u52A0\u4E00\u4E2A\u666F\u70B9\u300C\u516C\u56ED 6 \u5C0F\u65F6\u300D\u3002",
+        when: "\u5929\u6570\u8F93\u5165\u6846\u5931\u7126\u540E\u70B9\u51FB\u300C\u751F\u6210\u884C\u7A0B\u300D\u3002",
+        then: "\u8F93\u5165\u6846\u4E0B\u65B9\u51FA\u73B0\u300C\u5929\u6570\u9700\u4E3A 1 \u81F3 14 \u7684\u6574\u6570\u300D\uFF0C\u300C\u751F\u6210\u884C\u7A0B\u300D\u6309\u94AE\u4E3A disabled\uFF0C\u9875\u9762\u505C\u7559\u5728\u5F55\u5165\u9875\u3002",
+        evidence: "DOM \u65AD\u8A00\uFF1A\u6309\u94AE disabled \u5C5E\u6027\u4E3A true\uFF0C\u63D0\u793A\u8282\u70B9\u6587\u672C\u5339\u914D\uFF1B\u622A\u56FE\u4E00\u5F20\u3002",
+        source: [
+          "SRC-1"
+        ]
+      },
+      {
+        id: "AC-2",
+        requirements: [
+          "R2"
+        ],
+        rules: [
+          "RULE-4",
+          "RULE-5"
+        ],
+        given: "\u4E24\u5929\uFF0C\u666F\u70B9\u4F9D\u6B21\u4E3A\u300C\u516C\u56ED 6 \u5C0F\u65F6\u3001\u535A\u7269\u9986 2 \u5C0F\u65F6\u300D\u3002",
+        when: "\u70B9\u51FB\u300C\u751F\u6210\u884C\u7A0B\u300D\u3002",
+        then: "\u7B2C 1 \u5929\u5408\u8BA1 8 \u5C0F\u65F6\u4E14\u542B\u4E24\u4E2A\u666F\u70B9\uFF0C\u7B2C 2 \u5929\u5408\u8BA1 0 \u5C0F\u65F6\u4E14\u4E3A\u7A7A\uFF0C\u672A\u6392\u5165\u5217\u8868\u4E3A\u7A7A\u3002",
+        evidence: "\u9875\u9762\u6587\u672C\u65AD\u8A00\u7B2C 1 \u5929\u300C\u5F53\u5929\u5408\u8BA1 8 \u5C0F\u65F6\u300D\uFF1B\u622A\u56FE\u4E00\u5F20\u3002",
+        source: [
+          "SRC-1"
+        ]
+      },
+      {
+        id: "AC-3",
+        requirements: [
+          "R2",
+          "R4"
+        ],
+        rules: [
+          "RULE-4",
+          "RULE-5"
+        ],
+        given: "\u4E24\u5929\uFF0C\u666F\u70B9\u4F9D\u6B21\u4E3A\u300CA 4 \u5C0F\u65F6\u3001B 4 \u5C0F\u65F6\u3001C 4 \u5C0F\u65F6\u300D\u3002",
+        when: "\u70B9\u51FB\u300C\u751F\u6210\u884C\u7A0B\u300D\u3002",
+        then: "\u7B2C 1 \u5929\u5408\u8BA1 8 \u5C0F\u65F6\u542B A\u3001B\uFF0C\u7B2C 2 \u5929\u5408\u8BA1 4 \u5C0F\u65F6\u542B C\uFF0C\u672A\u6392\u5165\u5217\u8868\u4E3A\u7A7A\uFF1B\u4E0D\u51FA\u73B0\u4EFB\u4F55\u8D8A\u754C\u6807\u7B7E\u3002",
+        evidence: "\u9875\u9762\u6587\u672C\u65AD\u8A00\u4E24\u5929\u5408\u8BA1\u5206\u522B\u4E3A 8 \u4E0E 4\uFF1B\u622A\u56FE\u4E00\u5F20\u3002",
+        source: [
+          "SRC-1"
+        ]
+      },
+      {
+        id: "AC-4",
+        requirements: [
+          "R3"
+        ],
+        rules: [
+          "RULE-1"
+        ],
+        given: "\u4E24\u5929\uFF0C\u666F\u70B9\u4F9D\u6B21\u4E3A\u300C\u535A\u7269\u9986 2 \u5C0F\u65F6\u3001\u535A\u7269\u9986 5 \u5C0F\u65F6\u3001\u516C\u56ED 6 \u5C0F\u65F6\u300D\u3002",
+        when: "\u70B9\u51FB\u300C\u751F\u6210\u884C\u7A0B\u300D\u3002",
+        then: "\u7B2C 1 \u5929\u4E3A\u300C\u535A\u7269\u9986 2 \u5C0F\u65F6 + \u516C\u56ED 6 \u5C0F\u65F6\u300D\u5408\u8BA1 8 \u5C0F\u65F6\uFF0C\u7B2C 2 \u5929\u4E3A\u7A7A\uFF0C\u672A\u6392\u5165\u5217\u8868\u4E3A\u7A7A\uFF0C\u5E76\u51FA\u73B0\u300C\u5DF2\u5408\u5E76\u540C\u540D\u666F\u70B9 1 \u6761\uFF0C\u4FDD\u7559\u9996\u6B21\u65F6\u957F\u300D\u3002",
+        evidence: "\u9875\u9762\u6587\u672C\u65AD\u8A00\u7B2C 1 \u5929\u5408\u8BA1 8 \u4E14\u535A\u7269\u9986\u663E\u793A 2 \u5C0F\u65F6\uFF1B\u622A\u56FE\u4E00\u5F20\u3002",
+        source: [
+          "SRC-1"
+        ]
+      },
+      {
+        id: "AC-5",
+        requirements: [
+          "R4"
+        ],
+        rules: [
+          "RULE-5"
+        ],
+        given: "\u4E00\u5929\uFF0C\u666F\u70B9\u4E3A\u300C\u5927\u5CE1\u8C37 9 \u5C0F\u65F6\u300D\u3002",
+        when: "\u70B9\u51FB\u300C\u751F\u6210\u884C\u7A0B\u300D\u3002",
+        then: "\u7B2C 1 \u5929\u4E3A\u7A7A\uFF0C\u672A\u6392\u5165\u5217\u8868\u542B 1 \u6761\u300C\u5927\u5CE1\u8C37 9 \u5C0F\u65F6\u300D\uFF0C\u539F\u56E0\u6587\u672C\u4E3A\u300C\u5355\u65E5\u8D85\u8FC7 8 \u5C0F\u65F6\u4E0A\u9650\u300D\u3002",
+        evidence: "\u9875\u9762\u6587\u672C\u65AD\u8A00\u672A\u6392\u5165\u8BA1\u6570\u4E3A 1 \u4E14\u542B\u539F\u56E0\u6587\u672C\uFF1B\u622A\u56FE\u4E00\u5F20\u3002",
+        source: [
+          "SRC-1"
+        ]
+      },
+      {
+        id: "AC-6",
+        requirements: [
+          "R5",
+          "R6"
+        ],
+        rules: [
+          "RULE-2",
+          "RULE-3"
+        ],
+        given: "\u4E24\u5929\uFF0C\u666F\u70B9\u300CA 6 \u5C0F\u65F6\u3001B 2 \u5C0F\u65F6\u3001C 2 \u5C0F\u65F6\u300D\uFF0C\u751F\u6210\u540E\u7B2C 1 \u5929 8 \u5C0F\u65F6\uFF08A+B\uFF09\u3001\u7B2C 2 \u5929 2 \u5C0F\u65F6\uFF08C\uFF09\u3002",
+        when: "\u628A\u7B2C 2 \u5929\u7684 C \u79FB\u5230\u7B2C 1 \u5929\u5E76\u786E\u8BA4\u3002",
+        then: "\u7B2C 1 \u5929\u5361\u7247\u663E\u793A\u300C\u5F53\u5929\u5408\u8BA1 10 \u5C0F\u65F6\u300D\u5E76\u51FA\u73B0\u300C\u8D85\u51FA\u4E0A\u9650 2 \u5C0F\u65F6\u300D\uFF0C\u7B2C 2 \u5929\u663E\u793A\u300C\u5F53\u5929\u5408\u8BA1 0 \u5C0F\u65F6\u300D\uFF0C\u64A4\u9500\u6309\u94AE\u53EF\u89C1\u3002",
+        evidence: "\u64CD\u4F5C\u524D\u540E\u622A\u56FE\u5404\u4E00\u5F20\uFF0CDOM \u65AD\u8A00\u5408\u8BA1\u6587\u672C\u4E0E\u6807\u7B7E\u6587\u672C\u3002",
+        source: [
+          "SRC-1"
+        ]
+      },
+      {
+        id: "AC-7",
+        requirements: [
+          "R6"
+        ],
+        rules: [
+          "RULE-2"
+        ],
+        given: "\u627F\u63A5 AC-6 \u7684\u72B6\u6001\uFF08\u7B2C 1 \u5929 10 \u5C0F\u65F6\u3001\u7B2C 2 \u5929 0 \u5C0F\u65F6\u3001\u8D8A\u754C\u6807\u7B7E\u5B58\u5728\uFF09\u3002",
+        when: "\u70B9\u51FB\u300C\u64A4\u9500\u300D\u3002",
+        then: "\u7B2C 1 \u5929\u6062\u590D\u4E3A 8 \u5C0F\u65F6\uFF08A\u3001B\uFF09\uFF0C\u7B2C 2 \u5929\u6062\u590D\u4E3A 2 \u5C0F\u65F6\uFF08C\uFF09\uFF0C\u300C\u8D85\u51FA\u4E0A\u9650\u300D\u6807\u7B7E\u6D88\u5931\uFF0C\u64A4\u9500\u6309\u94AE\u6D88\u5931\u3002",
+        evidence: "\u64CD\u4F5C\u540E\u622A\u56FE\u4E00\u5F20\uFF0CDOM \u65AD\u8A00\u6807\u7B7E\u8282\u70B9\u4E0D\u5B58\u5728\u3002",
+        source: [
+          "SRC-1"
+        ]
+      },
+      {
+        id: "AC-8",
+        requirements: [
+          "R4"
+        ],
+        rules: [],
+        noRule: true,
+        noRuleReason: "\u7EAF\u5C55\u793A\u6587\u6848\uFF0C\u4E0D\u627F\u8F7D\u4E1A\u52A1\u5224\u5B9A\uFF0C\u671F\u671B\u503C\u7531 AC-2 \u7684\u6392\u5E03\u7ED3\u679C\u63A8\u5BFC\u3002",
+        given: "\u627F\u63A5 AC-2 \u7684\u751F\u6210\u7ED3\u679C\uFF08\u5168\u90E8\u666F\u70B9\u5DF2\u6392\u5165\uFF09\u3002",
+        when: "\u67E5\u770B\u884C\u7A0B\u9875\u5E95\u90E8\u3002",
+        then: "\u672A\u6392\u5165\u533A\u57DF\u663E\u793A\u300C\u5168\u90E8\u666F\u70B9\u5DF2\u6392\u5165\u300D\uFF0C\u4E0D\u542B\u4EFB\u4F55\u666F\u70B9\u6761\u76EE\u3002",
+        evidence: "\u9875\u9762\u6587\u672C\u65AD\u8A00\uFF1B\u622A\u56FE\u4E00\u5F20\u3002",
+        source: [
+          "SRC-1"
+        ]
+      }
+    ],
+    modules: [
+      {
+        id: "MOD-1",
+        title: "\u5F55\u5165\u4E0E\u6821\u9A8C",
+        requirements: [
+          "R1"
+        ],
+        responsibility: "\u53EA\u8D1F\u8D23\u628A\u8868\u5355\u5185\u5BB9\u53D8\u6210\u5408\u6CD5\u7684 Trip\uFF0C\u6216\u7ED9\u51FA\u884C\u7EA7\u9519\u8BEF\uFF1B\u4E0D\u505A\u4EFB\u4F55\u6392\u7A0B\u8BA1\u7B97\u3002",
+        contract: {
+          inputs: [
+            "formState: {days: string, spots: [{name: string, hours: string}]}"
+          ],
+          outputs: [
+            "trip: {days: integer, spots: [{name: string, hours: number}]}",
+            "errors: [{field: 'days'|'spots[i].hours', message: string}]"
+          ],
+          errors: [
+            "E_DAYS_INVALID",
+            "E_SPOT_HOURS_INVALID",
+            "E_EMPTY_SPOTS"
+          ]
+        },
+        dependencies: []
+      },
+      {
+        id: "MOD-2",
+        title: "\u5206\u914D\u5F15\u64CE\uFF08\u7EAF\u51FD\u6570\uFF09",
+        requirements: [
+          "R2",
+          "R3",
+          "R4"
+        ],
+        responsibility: "\u53EA\u8D1F\u8D23\u8C03\u7528\u4E00\u6B21 allocate(trip) \u5F97\u5230 Plan\uFF1B\u65E0 DOM\u3001\u65E0\u5B58\u50A8\u3001\u65E0\u7F51\u7EDC\uFF0C\u53EF\u7528\u5355\u5143\u6D4B\u8BD5\u76F4\u63A5\u9A8C\u8BC1\u3002",
+        contract: {
+          inputs: [
+            "trip: {days: integer, spots: [{name: string, hours: number}]}"
+          ],
+          outputs: [
+            "plan: {days: [{dayIndex: integer, items: [{name, hours}], totalHours: number}], unscheduled: [{name, hours, reason}], merged: [{name, kept, dropped}]}"
+          ],
+          errors: [
+            "E_EMPTY_SPOTS",
+            "E_DAYS_OUT_OF_RANGE"
+          ]
+        },
+        dependencies: []
+      },
+      {
+        id: "MOD-3",
+        title: "\u884C\u7A0B\u5C55\u793A",
+        requirements: [
+          "R4",
+          "R5"
+        ],
+        responsibility: "\u53EA\u8D1F\u8D23\u628A Plan \u6E32\u67D3\u6210\u6309\u5929\u5361\u7247\u4E0E\u672A\u6392\u5165\u533A\uFF0C\u5E76\u8BA1\u7B97\u6BCF\u5F20\u5361\u7247\u7684\u5408\u8BA1\u4E0E\u8D8A\u754C\u6807\u8BC6\uFF1B\u4E0D\u4FEE\u6539 Plan\u3002",
+        contract: {
+          inputs: [
+            "plan: Plan\uFF08\u6765\u81EA MOD-2\uFF09"
+          ],
+          outputs: [
+            "dom: \u6BCF\u5929\u5361\u7247 {items, totalHours, overLabel}",
+            "unscheduledView: {count, items[]}"
+          ],
+          errors: [
+            "E_PLAN_INVALID\uFF08plan.days \u957F\u5EA6\u4E0E trip.days \u4E0D\u4E00\u81F4\u65F6\uFF09"
+          ]
+        },
+        dependencies: [
+          "MOD-2"
+        ]
+      },
+      {
+        id: "MOD-4",
+        title: "\u79FB\u52A8\u4E0E\u64A4\u9500",
+        requirements: [
+          "R6"
+        ],
+        responsibility: "\u53EA\u8D1F\u8D23\u4E00\u6B21\u79FB\u52A8\u7684\u5408\u6CD5\u6027\u4E0E\u524D\u540E\u72B6\u6001\uFF1A\u4EA7\u51FA\u65B0 Plan \u4E0E\u63D0\u793A\u72B6\u6001\uFF0C\u5E76\u4FDD\u7559\u4E00\u6B65\u64A4\u9500\uFF1B\u4E0D\u91CD\u7B97\u672A\u6392\u5165\u4EE5\u5916\u7684\u89C4\u5219\u3002",
+        contract: {
+          inputs: [
+            "plan: Plan",
+            "move: {fromDay: integer, toDay: integer, spotName: string}"
+          ],
+          outputs: [
+            "plan: Plan\uFF08\u65B0\u5B9E\u4F8B\uFF09",
+            "notice: {kind: 'overLimit', excessHours: number} | null",
+            "undoable: true"
+          ],
+          errors: [
+            "E_TARGET_DAY_INVALID\uFF08toDay \u8D8A\u754C\u6216\u7B49\u4E8E fromDay\uFF09",
+            "E_SPOT_NOT_IN_DAY"
+          ]
+        },
+        dependencies: [
+          "MOD-2"
+        ]
+      }
+    ],
+    open: [
+      {
+        id: "OPEN-1",
+        question: "\u540C\u540D\u666F\u70B9\u4E24\u6B21\u586B\u5199\u4E0D\u540C\u65F6\u957F\u65F6\uFF0C\u4FDD\u7559\u7B2C\u4E00\u6B21\u8FD8\u662F\u6700\u540E\u4E00\u6B21\uFF1F",
+        options: [
+          "\u4FDD\u7559\u9996\u6B21\u65F6\u957F\uFF08\u5E76\u63D0\u793A\u5408\u5E76\uFF09",
+          "\u4FDD\u7559\u672B\u6B21\u65F6\u957F\uFF08\u5E76\u63D0\u793A\u5408\u5E76\uFF09",
+          "\u4E0D\u81EA\u52A8\u5408\u5E76\uFF0C\u63D0\u793A\u7528\u6237\u624B\u52A8\u6539"
+        ],
+        impact: "\u51B3\u5B9A AC-4 \u7684\u671F\u671B\u503C\uFF1A\u4FDD\u7559\u9996\u6B21\u5219\u7B2C 1 \u5929 2+6=8 \u5C0F\u65F6\uFF1B\u4FDD\u7559\u672B\u6B21\u5219 5+6=11 \u8D85\u51FA\u4E0A\u9650\u3001\u516C\u56ED\u8FDB\u672A\u6392\u5165\u3002\u4E24\u79CD\u7ED3\u679C\u5B8C\u5168\u4E0D\u540C\u3002",
+        owner: "\u6210\u54582\uFF08\u9700\u6C42\u8D1F\u8D23\u4EBA\uFF09",
+        status: "\u5DF2\u5B9A",
+        neededBy: "\u4E8C\u53F7\u62C6\u4EFB\u52A1\u524D\uFF1B\u5426\u5219\u6D4B\u8BD5\u65B9\u6848\u65E0\u6CD5\u5199\u671F\u671B\u503C",
+        chosen: "\u4FDD\u7559\u9996\u6B21\u65F6\u957F\uFF08\u5E76\u63D0\u793A\u5408\u5E76\uFF09",
+        decidedBy: "\u6210\u54581\uFF08\u4E3B\u6301\u4EBA\uFF09",
+        decidedAt: "2026-12-08T21:40:00+08:00"
+      },
+      {
+        id: "OPEN-2",
+        question: "\u624B\u52A8\u79FB\u52A8\u5BFC\u81F4\u8D85\u8FC7 8 \u5C0F\u65F6\u65F6\uFF0C\u662F\u5141\u8BB8\u5E76\u63D0\u793A\uFF0C\u8FD8\u662F\u62D2\u7EDD\u79FB\u52A8\uFF1F",
+        options: [
+          "\u5141\u8BB8\u4FDD\u7559\u5E76\u63D0\u793A\u8D85\u51FA\u591A\u5C11\u5C0F\u65F6",
+          "\u62D2\u7EDD\u79FB\u52A8\u5E76\u63D0\u793A\u539F\u56E0"
+        ],
+        impact: "\u51B3\u5B9A AC-6\uFF0FAC-7\uFF1A\u5141\u8BB8\u5219\u663E\u793A 10\uFF0F0 \u4E14\u53EF\u64A4\u9500\uFF1B\u62D2\u7EDD\u5219\u4FDD\u6301 8\uFF0F2 \u4E14\u4E0D\u4EA7\u751F\u8D8A\u754C\u72B6\u6001\u3002\u539F\u8BDD\u662F\u300C\u8D85\u65F6\u5C31\u63D0\u9192\u300D\uFF0C\u65E7\u7248\u89C4\u683C\u7B2C 3 \u6761\u5199\u7684\u662F\u300C\u62D2\u7EDD\u5E76\u63D0\u793A\u300D\uFF0C\u4E24\u5904\u51B2\u7A81\u3002",
+        owner: "\u6210\u54582\uFF08\u9700\u6C42\u8D1F\u8D23\u4EBA\uFF09\u4E0E\u5176\u786E\u8BA4\u7684\u65E7\u89C4\u683C\u4FEE\u8BA2\u4EBA",
+        status: "\u5DF2\u5B9A",
+        neededBy: "\u4E8C\u53F7\u63A5\u5165\u771F\u5B9E\u6A21\u5757\u524D",
+        chosen: "\u5141\u8BB8\u4FDD\u7559\u5E76\u63D0\u793A\u8D85\u51FA\u591A\u5C11\u5C0F\u65F6",
+        decidedBy: "\u6210\u54581\uFF08\u4E3B\u6301\u4EBA\uFF09",
+        decidedAt: "2026-12-08T21:40:00+08:00"
+      },
+      {
+        id: "OPEN-3",
+        question: "\u65F6\u957F\u7CBE\u5EA6\u4E0E\u65C5\u884C\u5929\u6570\u4E0A\u9650\u53D6\u591A\u5C11\uFF1F",
+        options: [
+          "0.5 \u5C0F\u65F6\u7F51\u683C\u3001\u5929\u6570 1 \u81F3 14",
+          "1 \u5C0F\u65F6\u7F51\u683C\u3001\u5929\u6570 1 \u81F3 30",
+          "\u5176\u4ED6\uFF0C\u7531\u9700\u6C42\u8D1F\u8D23\u4EBA\u7ED9\u503C"
+        ],
+        impact: "\u51B3\u5B9A ENT-1\uFF0FENT-2 \u7684\u7EA6\u675F\u4E0E AC-1 \u7684\u8FB9\u754C\u503C\uFF1B\u7F51\u683C\u4E0D\u540C\u4F1A\u8BA9\u5408\u8BA1\u51FA\u73B0\u6D6E\u70B9\u5C3E\u6570\uFF0C\u5F71\u54CD\u300C\u5408\u8BA1\u7B49\u4E8E 8\u300D\u8FD9\u7C7B\u65AD\u8A00\u7684\u5199\u6CD5\u3002",
+        owner: "\u6210\u54582\uFF08\u9700\u6C42\u8D1F\u8D23\u4EBA\uFF09",
+        status: "\u5DF2\u5B9A",
+        neededBy: "\u4E00\u53F7\u4EA4\u51FA\u89C4\u683C\u540E\u3001\u4E8C\u53F7\u5F00\u59CB\u62C6 Module \u63A5\u53E3\u524D",
+        chosen: "0.5 \u5C0F\u65F6\u7F51\u683C\u3001\u5929\u6570 1 \u81F3 14",
+        decidedBy: "\u6210\u54581\uFF08\u4E3B\u6301\u4EBA\uFF09",
+        decidedAt: "2026-12-08T21:40:00+08:00"
+      },
+      {
+        id: "OPEN-4",
+        question: "\u81EA\u52A8\u5206\u914D\u6309\u4EC0\u4E48\u987A\u5E8F\u53D6\u666F\u70B9\u3001\u4EC0\u4E48\u60C5\u51B5\u7B97\u300C\u6392\u4E0D\u4E0B\u300D\uFF1F",
+        options: [
+          "\u6309\u5F55\u5165\u987A\u5E8F\u8D2A\u5FC3\uFF1A\u653E\u5165\u7B2C\u4E00\u4E2A\u653E\u5F97\u4E0B\u7684\u65E5\u671F\uFF0C\u6240\u6709\u65E5\u671F\u90FD\u653E\u4E0D\u4E0B\u624D\u7B97\u672A\u6392\u5165",
+          "\u6309\u65F6\u957F\u4ECE\u957F\u5230\u77ED\u8D2A\u5FC3",
+          "\u5176\u4ED6\u7B56\u7565\uFF0C\u7531\u9700\u6C42\u8D1F\u8D23\u4EBA\u7ED9\u89C4\u5219"
+        ],
+        impact: "\u51B3\u5B9A AC-2\uFF0FAC-3 \u7684\u666F\u70B9\u5206\u5E03\uFF1A\u987A\u5E8F\u4E0D\u540C\uFF0C\u540C\u6837\u8F93\u5165\u4F1A\u5F97\u5230\u4E0D\u540C\u7684\u6BCF\u5929\u666F\u70B9\u7EC4\u5408\uFF0C\u300C\u6392\u4E0D\u4E0B\u300D\u7684\u5224\u5B9A\u4E5F\u4F1A\u53D8\u3002",
+        owner: "\u6210\u54582\uFF08\u9700\u6C42\u8D1F\u8D23\u4EBA\uFF09",
+        status: "\u5DF2\u5B9A",
+        chosen: "\u6309\u5F55\u5165\u987A\u5E8F\u8D2A\u5FC3\uFF1A\u653E\u5165\u7B2C\u4E00\u4E2A\u653E\u5F97\u4E0B\u7684\u65E5\u671F\uFF0C\u6240\u6709\u65E5\u671F\u90FD\u653E\u4E0D\u4E0B\u624D\u7B97\u672A\u6392\u5165",
+        decidedBy: "\u6210\u54581\uFF08\u4E3B\u6301\u4EBA\uFF09",
+        decidedAt: "2026-12-08T21:40:00+08:00",
+        neededBy: "\u4E8C\u53F7\u62C6\u5206\u914D\u5F15\u64CE\u4EFB\u52A1\u524D"
+      }
+    ]
+  };
+
   // project-router.mjs
   function check(condition, message) {
     if (!condition) throw new Error(message);
@@ -132,6 +867,8 @@
       check(Array.isArray(module.dependencies), `${id} \u7684\u4F9D\u8D56\u9700\u4F7F\u7528\u6570\u7EC4`);
       const dependencies = module.dependencies.map((value) => requiredText(value, `${id} \u7684\u4F9D\u8D56\u7F16\u53F7`));
       check(new Set(dependencies).size === dependencies.length, `${id} \u7684\u4F9D\u8D56\u7F16\u53F7\u91CD\u590D`);
+      const contractDependencies = module.contractDependencies ?? [];
+      check(Array.isArray(contractDependencies) && contractDependencies.every((ref) => typeof ref === "string" && ref !== id && !dependencies.includes(ref)) && new Set(contractDependencies).size === contractDependencies.length, `${id} \u7684\u5951\u7EA6\u4F9D\u8D56\u65E0\u6548\u6216\u91CD\u590D`);
       check(Array.isArray(module.acceptance) && module.acceptance.length, `${id} \u7F3A\u5C11\u9A8C\u6536\u6807\u51C6`);
       const acceptanceIds = /* @__PURE__ */ new Set();
       const acceptance = module.acceptance.map((value, index) => {
@@ -157,10 +894,17 @@
         design: requiredText(module.design, `${id} \u7684\u8BBE\u8BA1`),
         contract: requiredText(module.contract, `${id} \u7684\u63A5\u53E3\u7EA6\u5B9A`),
         dependencies,
-        acceptance
+        acceptance,
+        ...contractDependencies.length ? { contractDependencies: [...contractDependencies] } : {},
+        ...module.trace ? { trace: structuredClone(module.trace) } : {}
       };
     });
     const modulesById = new Map(modules.map((module) => [module.id, module]));
+    for (const module of modules) {
+      for (const ref of module.contractDependencies ?? []) {
+        check(modulesById.has(ref), `${module.id} \u7684\u5951\u7EA6\u6765\u6E90 ${ref} \u4E0D\u5B58\u5728`);
+      }
+    }
     const visiting = /* @__PURE__ */ new Set();
     const visited = /* @__PURE__ */ new Set();
     function visit(id) {
@@ -173,7 +917,14 @@
       visited.add(id);
     }
     modules.forEach((module) => visit(module.id));
-    return { project, summary, confirmed: true, modules };
+    return {
+      project,
+      summary,
+      confirmed: true,
+      modules,
+      ...spec2.source ? { source: structuredClone(spec2.source) } : {},
+      ...spec2.reference ? { reference: structuredClone(spec2.reference) } : {}
+    };
   }
   function recordEvent(state, event) {
     return { ...state, events: [...state.events, { id: state.events.length + 1, at: (/* @__PURE__ */ new Date()).toISOString(), ...event }] };
@@ -230,16 +981,24 @@
     }
     const provenance = inputs.every((input) => inputProvenance(input) === executor) ? executor : "mixed";
     const running = { ...module, status: "running", attempts: module.attempts + 1, evidence: null, error: null };
+    const contractInputs = (module.contractDependencies ?? []).map((id) => {
+      const provider = getModule(state, id);
+      return { moduleId: id, revision: provider.revision, contract: provider.contract };
+    });
     const job = structuredClone({
       runId: state.runId,
       project: state.spec.project,
       module: running,
       inputs,
+      contractInputs,
+      ...state.spec.source ? { source: state.spec.source } : {},
+      ...state.spec.reference ? { reference: state.spec.reference } : {},
       attempt: running.attempts,
       executor,
       provenance
     });
-    const detail2 = inputs.length ? `\u5DF2\u4F20\u5165\u76F4\u63A5\u4F9D\u8D56\uFF1A${inputs.map((input) => `${input.moduleId} v${input.revision}`).join("\u3001")}\u3002` : "\u65E0\u524D\u7F6E\u6A21\u5757\u3002";
+    const describe = (refs) => refs.map((ref) => `${ref.moduleId} v${ref.revision}`).join("\u3001");
+    const detail2 = (inputs.length ? `\u5DF2\u4F20\u5165\u4EA4\u4ED8\u7269\uFF1A${describe(inputs)}\u3002` : "\u65E0\u9700\u7B49\u5F85\u4E0A\u6E38\u5B9E\u73B0\u3002") + (contractInputs.length ? `\u5DF2\u4F20\u5165\u51BB\u7ED3\u5951\u7EA6\uFF1A${describe(contractInputs)}\u3002` : "");
     const next = recordEvent(replaceModule(state, running), {
       type: "module_dispatched",
       moduleId,
@@ -313,7 +1072,7 @@
       detail: issue ?? evidence.summary
     });
   }
-  function mockModuleRunner({ module, inputs }) {
+  function mockModuleRunner({ module, inputs, contractInputs = [] }) {
     const summary = `\u5DF2\u6A21\u62DF ${module.title} v${module.revision} \u7684\u4EA4\u4ED8\u4E0E\u9A8C\u6536\u3002`;
     const inputSummary = inputs.map((input) => `- ${input.moduleId} v${input.revision}\uFF1A${input.contract}`);
     const acceptance = module.acceptance.map((criterion) => ({
@@ -327,6 +1086,7 @@
       "",
       "## \u672C\u6A21\u5757\u63A5\u53E3",
       module.contract,
+      ...contractInputs.flatMap((input) => ["", `## \u51BB\u7ED3\u63A5\u53E3 \xB7 ${input.moduleId} v${input.revision}`, input.contract]),
       "",
       "## \u76F4\u63A5\u4F9D\u8D56",
       ...inputSummary.length ? inputSummary : ["\u65E0"],
@@ -351,7 +1111,9 @@
     const ids = /* @__PURE__ */ new Set([moduleId]);
     const dependents = new Map(state.modules.map((module) => [module.id, []]));
     for (const module of state.modules) {
-      for (const dependency of module.dependencies) dependents.get(dependency).push(module.id);
+      for (const dependency of [...module.dependencies, ...module.contractDependencies ?? []]) {
+        dependents.get(dependency).push(module.id);
+      }
     }
     for (const id of ids) {
       dependents.get(id).forEach((dependent) => ids.add(dependent));
@@ -598,8 +1360,159 @@
     return affected;
   }
 
+  // travel-spec.mjs
+  function check2(condition, message) {
+    if (!condition) throw new Error(message);
+  }
+  function hasText(value) {
+    return typeof value === "string" && value.trim().length > 0;
+  }
+  function stable(value) {
+    if (Array.isArray(value)) return value.map(stable);
+    if (value && typeof value === "object") {
+      return Object.fromEntries(Object.keys(value).sort().filter((key) => key !== "digest").map((key) => [key, stable(value[key])]));
+    }
+    return value;
+  }
+  async function verifyDigest(spec2) {
+    const digest = spec2.meta.digest;
+    check2(typeof digest === "string" && /^sha256:[a-f0-9]{32}$/.test(digest), "\u786E\u8BA4\u89C4\u683C\u7F3A\u5C11\u6709\u6548\u7684\u51BB\u7ED3\u6458\u8981 meta.digest");
+    check2(globalThis.crypto?.subtle, "\u5F53\u524D\u73AF\u5883\u65E0\u6CD5\u590D\u7B97\u51BB\u7ED3\u6458\u8981\uFF0C\u8BF7\u4ECE\u672C\u673A\u5DE5\u4F5C\u53F0\u6253\u5F00");
+    const bytes = new TextEncoder().encode(JSON.stringify(stable(spec2)));
+    const hash = new Uint8Array(await globalThis.crypto.subtle.digest("SHA-256", bytes));
+    const actual = "sha256:" + Array.from(hash.slice(0, 16), (byte) => byte.toString(16).padStart(2, "0")).join("");
+    check2(actual === digest, "\u51BB\u7ED3\u6458\u8981\u4E0E\u5F53\u524D\u89C4\u683C\u5185\u5BB9\u4E0D\u4E00\u81F4\uFF0C\u786E\u8BA4\u5DF2\u5931\u6548");
+  }
+  function indexEntries(spec2, key, prefix, allowEmpty = false) {
+    const entries2 = spec2[key];
+    check2(Array.isArray(entries2) && (allowEmpty || entries2.length), `\u5B8C\u6574\u89C4\u683C\u7F3A\u5C11 ${key} \u6E05\u5355`);
+    const format = new RegExp(`^${prefix}[1-9]\\d*$`);
+    const index = /* @__PURE__ */ new Map();
+    for (const entry of entries2) {
+      const id = entry?.id;
+      check2(typeof id === "string" && format.test(id) && !index.has(id), `${key} \u6E05\u5355\u7684\u7F16\u53F7\u65E0\u6548\u6216\u91CD\u590D\uFF1A${id}`);
+      index.set(id, entry);
+    }
+    return index;
+  }
+  function checkReferences(refs, existing, label, allowEmpty = false) {
+    check2(Array.isArray(refs) && (allowEmpty || refs.length) && new Set(refs).size === refs.length && refs.every((id) => existing.has(id)), `${label}\u5F15\u7528\u7F3A\u5931\u3001\u91CD\u590D\u6216\u4E0D\u5B58\u5728`);
+  }
+  function verifyConfirmed(spec2) {
+    const { meta } = spec2;
+    check2(meta?.status === "confirmed", `\u5B8C\u6574\u89C4\u683C\u7684\u72B6\u6001\u4E3A ${meta?.status ?? "\u672A\u6807\u8BB0"}\uFF0C\u9700\u7531\u4E00\u53F7\u786E\u8BA4\u540E\u518D\u5BFC\u5165`);
+    check2(
+      hasText(meta.specId) && typeof meta.version === "string" && /^v\d+\.\d+$/.test(meta.version),
+      "\u5B8C\u6574\u89C4\u683C\u7F3A\u5C11\u89C4\u683C\u7F16\u53F7\u6216\u7248\u672C"
+    );
+    check2(hasText(meta.project) && hasText(meta.goal) && hasText(meta.scope), "\u5B8C\u6574\u89C4\u683C\u7F3A\u5C11\u9879\u76EE\u540D\u79F0\u3001\u76EE\u6807\u6216\u8303\u56F4");
+    check2(
+      hasText(meta.confirmedBy) && hasText(meta.confirmedAt) && Number.isFinite(Date.parse(meta.confirmedAt)),
+      "\u5B8C\u6574\u89C4\u683C\u7F3A\u5C11\u786E\u8BA4\u4EBA\u6216\u6709\u6548\u7684\u786E\u8BA4\u65F6\u95F4"
+    );
+    const open = indexEntries(spec2, "open", "OPEN-", true);
+    for (const item of open.values()) {
+      check2(["\u5DF2\u5B9A", "\u8F6C\u4E0B\u6E38"].includes(item.status), `${item.id} \u4ECD\u6709\u5F85\u786E\u8BA4\u4E8B\u9879\uFF0C\u4E0D\u80FD\u4F5C\u4E3A\u6D3E\u5DE5\u57FA\u7EBF`);
+      if (item.status === "\u5DF2\u5B9A") {
+        check2(
+          hasText(item.chosen) && Array.isArray(item.options) && item.options.includes(item.chosen) && hasText(item.decidedBy) && hasText(item.decidedAt) && Number.isFinite(Date.parse(item.decidedAt)),
+          `${item.id} \u7F3A\u5C11\u6709\u6548\u7684\u88C1\u5B9A\u9009\u9879\u3001\u88C1\u5B9A\u4EBA\u6216\u88C1\u5B9A\u65F6\u95F4`
+        );
+      }
+    }
+    const modules = indexEntries(spec2, "modules", "MOD-");
+    const requirements = indexEntries(spec2, "requirements", "R");
+    const criteria = indexEntries(spec2, "acceptance", "AC-");
+    const rules = indexEntries(spec2, "rules", "RULE-", true);
+    const sources = indexEntries(spec2, "sources", "SRC-");
+    indexEntries(spec2, "data", "ENT-", true);
+    indexEntries(spec2, "boundaries", "BND-", true);
+    indexEntries(spec2, "pages", "PG-", true);
+    for (const rule of rules.values()) {
+      check2(rule.status === "confirmed" && hasText(rule.text) && hasText(rule.decision), `${rule.id} \u7684\u89C4\u5219\u5C1A\u672A\u786E\u8BA4`);
+      checkReferences(rule.source, sources, `${rule.id} \u7684\u4F9D\u636E`);
+    }
+    for (const requirement of requirements.values()) {
+      check2(hasText(requirement.text), `${requirement.id} \u7F3A\u5C11\u9700\u6C42\u63CF\u8FF0`);
+      checkReferences(requirement.modules, modules, `${requirement.id} \u7684\u6A21\u5757`);
+      checkReferences(requirement.acceptance, criteria, `${requirement.id} \u7684\u9A8C\u6536`);
+      checkReferences(requirement.source, sources, `${requirement.id} \u7684\u4F9D\u636E`);
+    }
+    for (const criterion of criteria.values()) {
+      check2(
+        criterion.blockedBy === void 0 || Array.isArray(criterion.blockedBy) && !criterion.blockedBy.length,
+        `${criterion.id} \u4ECD\u6709\u9A8C\u6536\u963B\u585E\uFF08blockedBy\uFF09\uFF0C\u8BF7\u5148\u89E3\u9664\u963B\u585E`
+      );
+      checkReferences(criterion.requirements, requirements, `${criterion.id} \u7684\u9700\u6C42`);
+      checkReferences(criterion.rules, rules, `${criterion.id} \u7684\u89C4\u5219`, criterion.noRule === true && hasText(criterion.noRuleReason));
+      checkReferences(criterion.source, sources, `${criterion.id} \u7684\u4F9D\u636E`);
+      check2(
+        [criterion.given, criterion.when, criterion.then, criterion.evidence].every(hasText),
+        `${criterion.id} \u7F3A\u5C11\u524D\u7F6E\u6761\u4EF6\u3001\u64CD\u4F5C\u3001\u9884\u671F\u7ED3\u679C\u6216\u8BC1\u636E\u5F62\u5F0F`
+      );
+    }
+    for (const module of modules.values()) {
+      check2(hasText(module.title) && hasText(module.responsibility), `${module.id} \u7F3A\u5C11\u6A21\u5757\u540D\u79F0\u6216\u804C\u8D23`);
+      checkReferences(module.dependencies, modules, `${module.id} \u7684\u4F9D\u8D56`, true);
+      checkReferences(module.requirements, requirements, `${module.id} \u7684\u9700\u6C42`);
+      check2(!module.dependencies.includes(module.id), `${module.id} \u4E0D\u80FD\u4F9D\u8D56\u81EA\u8EAB`);
+      check2(
+        module.requirements.every((id) => requirements.get(id).modules.includes(module.id)) && spec2.requirements.every((requirement) => !requirement.modules.includes(module.id) || module.requirements.includes(requirement.id)),
+        `${module.id} \u4E0E\u5176\u9700\u6C42\u7684\u5173\u8054\u4E0D\u4E00\u81F4`
+      );
+      for (const field of ["inputs", "outputs", "errors"]) {
+        const values = module.contract?.[field];
+        check2(Array.isArray(values) && values.length && values.every(hasText), `${module.id} \u7F3A\u5C11\u63A5\u53E3\u5B57\u6BB5 ${field}`);
+      }
+    }
+  }
+  function contractText(contract) {
+    return [["\u8F93\u5165", contract.inputs], ["\u8F93\u51FA", contract.outputs], ["\u5F02\u5E38", contract.errors]].map(([label, values]) => [`${label}\uFF1A`, ...values.map((value) => `- ${value}`)].join("\n")).join("\n");
+  }
+  function acceptanceText(criterion) {
+    return `${criterion.id} \xB7 \u524D\u7F6E\u6761\u4EF6\uFF1A${criterion.given} \u64CD\u4F5C\uFF1A${criterion.when} \u9884\u671F\u7ED3\u679C\uFF1A${criterion.then} \u8BC1\u636E\u5F62\u5F0F\uFF1A${criterion.evidence}`;
+  }
+  async function importConfirmedSpec(input) {
+    check2(input && typeof input === "object" && !Array.isArray(input), "\u8BF7\u5BFC\u5165 JSON \u89C4\u683C\u5BF9\u8C61");
+    if (!Object.hasOwn(input, "meta")) {
+      check2(typeof input.project === "string" && Array.isArray(input.modules), "\u89C4\u683C\u683C\u5F0F\u4E0D\u5B8C\u6574\uFF0C\u7F3A\u5C11 meta \u6216\u9879\u76EE\u6A21\u5757");
+      return input;
+    }
+    const spec2 = structuredClone(input);
+    verifyConfirmed(spec2);
+    await verifyDigest(spec2);
+    const tripProvider = spec2.meta.specId === "SPEC-TRAVEL" && spec2.modules.find((module) => module.id === "MOD-1");
+    const modules = spec2.modules.map((module) => {
+      const requirements = spec2.requirements.filter((requirement) => module.requirements.includes(requirement.id));
+      const ids = new Set(requirements.flatMap((requirement) => requirement.acceptance));
+      const acceptance = spec2.acceptance.filter((criterion) => ids.has(criterion.id) || criterion.requirements.some((id) => module.requirements.includes(id)));
+      const ruleIds = new Set(acceptance.flatMap((criterion) => criterion.rules));
+      const rules = spec2.rules.filter((rule) => ruleIds.has(rule.id));
+      const sourceIds = new Set([...requirements, ...acceptance, ...rules].flatMap((item) => item.source));
+      const sources = spec2.sources.filter((source2) => sourceIds.has(source2.id));
+      const acceptanceIds = new Set(acceptance.map((item) => item.id));
+      const open = spec2.open.filter((item) => typeof item.impact === "string" && (item.impact.match(/\bAC-[1-9]\d*\b/g) ?? []).some((id) => acceptanceIds.has(id)));
+      const usesTripContract = tripProvider && module.id === "MOD-2" && !module.dependencies.includes(tripProvider.id) && module.contract.inputs.some((input2) => input2.startsWith("trip:") && tripProvider.contract.outputs.includes(input2));
+      return {
+        id: module.id,
+        title: module.title,
+        design: module.responsibility,
+        contract: contractText(module.contract),
+        dependencies: module.dependencies,
+        ...usesTripContract ? { contractDependencies: [tripProvider.id] } : {},
+        acceptance: acceptance.map(acceptanceText),
+        trace: { contract: module.contract, requirements, rules, acceptance, open, sources }
+      };
+    });
+    const { project, goal, scope, ...source } = spec2.meta;
+    const { data, boundaries, pages } = spec2;
+    return { project, summary: `${goal}
+\u8303\u56F4\uFF1A${scope}`, confirmed: true, source, reference: { data, boundaries, pages }, modules };
+  }
+
   // router-panel.mjs
   var preferenceKey = "se-workflow.router.preferences.v1";
+  var examples2 = { travel: spec_confirmed_default, campus: router_spec_default };
   var statusLabels = {
     ready: ["ready", "\u53EF\u8C03\u5EA6"],
     waiting: ["waiting", "\u7B49\u5F85\u4F9D\u8D56"],
@@ -655,17 +1568,25 @@
     heading.append(element("h4", module.id + " \xB7 " + module.title), statusBadge(...statusLabels[module.status]));
     const dependencies = module.dependencies.map((id) => modulesById.get(id));
     const description = dependencies.map((item) => item.id + " " + item.title + "\uFF08" + statusLabels[item.status][1] + "\uFF09");
+    const contracts = (module.contractDependencies ?? []).map((id) => modulesById.get(id));
     node2.append(
       heading,
-      element("p", "\u7248\u672C v" + module.revision + " \xB7 \u6267\u884C " + module.attempts + " \u6B21", "hint"),
-      element("p", "\u524D\u7F6E\u6A21\u5757\uFF1A" + (description.join("\u3001") || "\u65E0"), "router-dependencies"),
-      detail(
-        "\u8BBE\u8BA1\u5185\u5BB9\u3001\u63A5\u53E3\u7EA6\u5B9A\u4E0E\u9A8C\u6536\u6761\u4EF6",
-        element("p", module.design),
-        element("p", module.contract),
-        list(module.acceptance)
-      )
+      element("p", "\u8FD0\u884C\u4FEE\u8BA2 v" + module.revision + " \xB7 \u6267\u884C " + module.attempts + " \u6B21", "hint"),
+      element("p", "\u4EA4\u4ED8\u4F9D\u8D56\uFF1A" + (description.join("\u3001") || "\u65E0"), "router-dependencies")
     );
+    if (contracts.length) {
+      node2.append(detail(
+        "\u5951\u7EA6\u5F15\u7528 \xB7 " + contracts.map((item) => item.id + " " + item.title).join("\u3001"),
+        element("p", "\u8C03\u5EA6\u65F6\u8BFB\u53D6\u5F53\u524D\u63A5\u53E3\u7EA6\u5B9A\uFF0C\u65E0\u9700\u7B49\u5F85\u5BF9\u5E94\u6A21\u5757\u4EA4\u4ED8\u3002"),
+        ...contracts.map((item) => detail(item.id + " \xB7 \u8FD0\u884C\u4FEE\u8BA2 v" + item.revision, element("p", item.contract)))
+      ));
+    }
+    node2.append(detail(
+      "\u8BBE\u8BA1\u5185\u5BB9\u3001\u63A5\u53E3\u7EA6\u5B9A\u4E0E\u9A8C\u6536\u6761\u4EF6",
+      element("p", module.design),
+      element("p", module.contract),
+      list(module.acceptance)
+    ));
     if (module.error) node2.append(element("p", module.error, "error"));
     if (module.evidence) node2.append(evidenceView(module.evidence));
     return node2;
@@ -735,13 +1656,18 @@
       throw new Error("\u8BBE\u8BA1\u89C4\u683C\u4E0D\u662F\u6709\u6548\u7684 JSON\u3002");
     }
   }
+  function dispatchable(module) {
+    return module.status === "ready" || module.status === "failed";
+  }
   function createRouterPanel(root) {
     const byId2 = (id) => root.querySelector("#router-" + id);
     const importInput = byId2("import");
+    const exampleSelect = byId2("example-case");
     const exampleButton = byId2("example");
     const newExampleButton = byId2("new-example");
     const projectSelect = byId2("project");
     const moduleSelect = byId2("change-module");
+    const dispatchSelect = byId2("dispatch-module");
     const changeForm = byId2("change-form");
     const reasonInput = byId2("change-reason");
     const contractInput = byId2("change-contract");
@@ -752,7 +1678,6 @@
     const draftConfirm = byId2("draft-confirm");
     const feedback = byId2("message");
     const errorText = byId2("error");
-    const exampleSource = JSON.stringify(createProjectRouter(router_spec_default).spec);
     const store = createRouterStore({ getItem: (key) => localStorage.getItem(key) }, () => openRouterDatabase(indexedDB));
     let projects = /* @__PURE__ */ new Map();
     let active2;
@@ -788,7 +1713,7 @@
       byId2("empty").hidden = initializing || Boolean(state);
       byId2("workspace").hidden = !state;
       byId2("project-select").hidden = !state;
-      importInput.disabled = exampleButton.disabled = newExampleButton.disabled = projectSelect.disabled = draftForm.querySelector('button[type="submit"]').disabled = busy2 || initializing;
+      importInput.disabled = exampleSelect.disabled = exampleButton.disabled = newExampleButton.disabled = projectSelect.disabled = draftForm.querySelector('button[type="submit"]').disabled = busy2 || initializing;
       if (!state) return;
       const { spec: spec2, modules, changes, events } = state;
       const counts = /* @__PURE__ */ new Map();
@@ -803,15 +1728,30 @@
         indexes.set(name, index);
         return [run3.id, counts.get(name) > 1 ? name + " \xB7 \u8FD0\u884C " + index : name];
       }), active2);
-      newExampleButton.hidden = ![...projects.values()].some((run3) => run3.source === exampleSource);
       byId2("project-name").textContent = spec2.project;
       byId2("project-summary").textContent = spec2.summary;
       byId2("project-status").textContent = projectStatus(modules, changes);
+      const baseline = byId2("baseline");
+      baseline.hidden = !spec2.source;
+      baseline.replaceChildren();
+      if (spec2.source) {
+        const { specId, version, digest, confirmedBy, confirmedAt } = spec2.source;
+        const label = "\u786E\u8BA4\u89C4\u683C\u57FA\u7EBF \xB7 " + specId + " \xB7 " + version;
+        baseline.append(detail(
+          label,
+          element("p", [confirmedBy, confirmedAt].filter(Boolean).join(" \xB7 ")),
+          element("p", "\u786E\u8BA4\u89C4\u683C\u6458\u8981"),
+          element("code", digest)
+        ));
+      }
       const complete = modules.filter((module) => module.status === "completed").length;
-      const available = modules.filter((module) => module.status === "ready" || module.status === "failed").length;
+      const available = modules.filter(dispatchable);
       const waiting = modules.filter((module) => module.status === "waiting" || module.status === "suspended").length;
-      byId2("modules-summary").textContent = complete + " / " + modules.length + " \u4E2A\u6A21\u5757\u5DF2\u5B8C\u6210 \xB7 " + available + " \u4E2A\u53EF\u6D3E\u53D1\u6216\u91CD\u8BD5 \xB7 " + waiting + " \u4E2A\u7B49\u5F85\u6216\u6302\u8D77";
-      stepButton.disabled = busy2 || !available;
+      byId2("modules-summary").textContent = complete + " / " + modules.length + " \u4E2A\u6A21\u5757\u5DF2\u5B8C\u6210 \xB7 " + available.length + " \u4E2A\u53EF\u6D3E\u53D1\u6216\u91CD\u8BD5 \xB7 " + waiting + " \u4E2A\u7B49\u5F85\u6216\u6302\u8D77";
+      const availableOptions = available.map((module) => [module.id, module.id + " \xB7 " + module.title + (module.status === "failed" ? "\uFF08\u53EF\u91CD\u8BD5\uFF09" : "")]);
+      const selectedDispatch = available.find((module) => module.id === dispatchSelect.value) ?? available.find((module) => module.status === "ready") ?? available[0];
+      fillSelect(dispatchSelect, availableOptions.length ? availableOptions : [["", "\u6682\u65E0\u53EF\u6D3E\u53D1\u6A21\u5757"]], selectedDispatch?.id);
+      stepButton.disabled = dispatchSelect.disabled = busy2 || !available.length;
       const modulesById = new Map(modules.map((module) => [module.id, module]));
       byId2("modules").replaceChildren(...modules.map((module) => moduleView(module, modulesById)));
       for (const control of changeForm.elements) control.disabled = busy2;
@@ -832,10 +1772,12 @@
       active2 = id;
       changeForm.reset();
       moduleSelect.replaceChildren();
+      dispatchSelect.replaceChildren();
       feedback.textContent = message;
       savePreference();
     }
-    async function loadSpec(spec2, { fresh = false } = {}) {
+    async function loadSpec(input, { fresh = false } = {}) {
+      const spec2 = await importConfirmedSpec(input);
       const { cache, id, existing, sameName } = await store.open(createProjectRouter(spec2), { fresh });
       refresh(cache);
       const message = sameName ? "\u5DF2\u5EFA\u7ACB\u72EC\u7ACB\u8FD0\u884C\uFF0C\u539F\u6709\u8FD0\u884C\u53EF\u5728\u9879\u76EE\u5217\u8868\u4E2D\u6253\u5F00\u3002" : "\u5DF2\u5BFC\u5165\u786E\u8BA4\u89C4\u683C\u5E76\u5EFA\u7ACB\u6A21\u5757\u4F9D\u8D56\u3002";
@@ -862,7 +1804,7 @@
       if (busy2 || initializing) return;
       const run2 = projects.get(active2);
       const { state } = run2;
-      const nextModule = state.modules.find((module) => module.status === "ready") ?? state.modules.find((module) => module.status === "failed");
+      const nextModule = state.modules.find((module) => module.id === dispatchSelect.value && dispatchable(module));
       if (!nextModule) return;
       await action(async () => {
         feedback.textContent = "\u6A21\u62DF Worker \u6B63\u5728\u6267\u884C " + nextModule.id + " \xB7 " + nextModule.title;
@@ -880,8 +1822,8 @@
       ));
       if (saved && approved && !stepButton.disabled) stepButton.focus({ preventScroll: true });
     }
-    exampleButton.addEventListener("click", () => action(() => loadSpec(router_spec_default)));
-    newExampleButton.addEventListener("click", () => action(() => loadSpec(router_spec_default, { fresh: true })));
+    exampleButton.addEventListener("click", () => action(() => loadSpec(examples2[exampleSelect.value])));
+    newExampleButton.addEventListener("click", () => action(() => loadSpec(examples2[exampleSelect.value], { fresh: true })));
     importInput.addEventListener("change", () => {
       const file2 = importInput.files[0];
       importInput.value = "";
@@ -1438,11 +2380,11 @@
         btn.setAttribute("aria-selected", String(idx === sel.selectedIndex));
         const text2 = document.createElement("span");
         text2.textContent = opt.textContent;
-        const check4 = document.createElement("span");
-        check4.className = "neu-select-check";
-        check4.setAttribute("aria-hidden", "true");
-        check4.textContent = "\u2713";
-        btn.append(text2, check4);
+        const check5 = document.createElement("span");
+        check5.className = "neu-select-check";
+        check5.setAttribute("aria-hidden", "true");
+        check5.textContent = "\u2713";
+        btn.append(text2, check5);
         btn.addEventListener("click", () => {
           if (sel.disabled) return;
           const changed = sel.selectedIndex !== idx;
@@ -1782,8 +2724,8 @@
       lines.push("- " + row.name + " \xB7 " + row.stanceLabel + (row.point ? " \xB7 " + row.point : "") + (row.note ? " \xB7 " + row.note : ""));
     }
     lines.push("", "### G2 \u8BA8\u8BBA\u95E8\u63A7", "", model.gate.passed ? "- \u7ED3\u8BBA\uFF1A\u901A\u8FC7" : "- \u7ED3\u8BBA\uFF1A\u672A\u901A\u8FC7");
-    for (const check3 of model.gate.checks) {
-      lines.push("- " + (check3.ok ? "[\u901A\u8FC7] " : "[\u5F85\u529E] ") + check3.id + " " + check3.label + " \u2014\u2014 " + check3.detail);
+    for (const check5 of model.gate.checks) {
+      lines.push("- " + (check5.ok ? "[\u901A\u8FC7] " : "[\u5F85\u529E] ") + check5.id + " " + check5.label + " \u2014\u2014 " + check5.detail);
     }
     if (discussion?.transcript) {
       lines.push("", "### \u8BA8\u8BBA\u539F\u6587", "", ...discussion.transcript.split(/\r?\n/).map((line, index) => index + 1 + "  " + line));
@@ -2046,7 +2988,7 @@
         discussion = { transcript: source, mainline, points, confirmed: false };
         renderDiscussion();
         renderDistill();
-        recordEvent({
+        recordEvent2({
           event_type: EVENT_TYPES.DISCUSSION_DISTILLED,
           entity_ref: "discussion",
           actor: "agent",
@@ -2091,7 +3033,7 @@
       if (!model.decisions.length) {
         container.append(node("p", "\u5C1A\u672A\u63D0\u70BC\u51FA\u660E\u786E\u610F\u89C1", "distill-empty"));
       } else {
-        const list = node("ul", "", "distill-list");
+        const list2 = node("ul", "", "distill-list");
         for (const item of model.decisions) {
           const row = node("li");
           row.dataset.status = "ready";
@@ -2103,15 +3045,15 @@
           if (detailed) {
             for (const evidence of item.evidence) row.append(node("em", "\u7B2C " + evidence.line + " \u884C \xB7 " + evidence.quote));
           }
-          list.append(row);
+          list2.append(row);
         }
-        container.append(list);
+        container.append(list2);
       }
       container.append(node("h3", "\u5F85\u786E\u8BA4 " + model.opens.length + " \u9879"));
       if (!model.opens.length) {
         container.append(node("p", "\u6CA1\u6709\u5F85\u786E\u8BA4\u9879", "distill-empty"));
       } else {
-        const list = node("ul", "", "distill-list");
+        const list2 = node("ul", "", "distill-list");
         for (const item of model.opens) {
           const row = node("li");
           row.dataset.status = item.resolution ? "ready" : "pending";
@@ -2123,9 +3065,9 @@
           if (detailed) {
             for (const evidence of item.evidence) row.append(node("em", "\u7B2C " + evidence.line + " \u884C \xB7 " + evidence.quote));
           }
-          list.append(row);
+          list2.append(row);
         }
-        container.append(list);
+        container.append(list2);
       }
       container.append(node("h3", "\u7ACB\u573A \xB7 \u7B2C " + (model.current || 0) + " \u8F6E"));
       const stances = node("div", "", "distill-stances");
@@ -2141,23 +3083,23 @@
       }
       container.append(stances);
       if (detailed && model.stances.rows.length) {
-        const list = node("ul", "", "distill-list");
+        const list2 = node("ul", "", "distill-list");
         for (const row of model.stances.rows) {
           const item = node("li");
           item.append(
             node("strong", row.name + " \xB7 " + row.stanceLabel),
             node("span", row.note ? (row.point ? row.point + " \xB7 " : "") + row.note : "\u672A\u586B\u5199\u610F\u89C1")
           );
-          list.append(item);
+          list2.append(item);
         }
-        container.append(list);
+        container.append(list2);
       }
       container.append(node("h3", "G2 \u8BA8\u8BBA\u95E8\u63A7 \xB7 " + (model.gate.passed ? "\u901A\u8FC7" : "\u672A\u901A\u8FC7")));
       const gate = node("ul", "", "distill-gate");
-      for (const check3 of model.gate.checks) {
+      for (const check5 of model.gate.checks) {
         const row = node("li");
-        row.dataset.ok = String(check3.ok);
-        row.append(node("b", check3.ok ? "\u2713" : "\u25CB"), node("span", check3.id + " \xB7 " + check3.label + " \xB7 " + check3.detail));
+        row.dataset.ok = String(check5.ok);
+        row.append(node("b", check5.ok ? "\u2713" : "\u25CB"), node("span", check5.id + " \xB7 " + check5.label + " \xB7 " + check5.detail));
         gate.append(row);
       }
       container.append(gate);
@@ -2177,7 +3119,7 @@
         distillBadge.dataset.state = model.state;
       }
       if (distillCount) {
-        distillCount.textContent = model.gate.passed ? "\u5DF2\u901A\u8FC7" : model.state === "empty" ? "\u5F85\u63D0\u70BC" : model.gate.checks.filter((check3) => !check3.ok).length + " \u9879\u5F85\u529E";
+        distillCount.textContent = model.gate.passed ? "\u5DF2\u901A\u8FC7" : model.state === "empty" ? "\u5F85\u63D0\u70BC" : model.gate.checks.filter((check5) => !check5.ok).length + " \u9879\u5F85\u529E";
       }
       if (distillRailBody) drawDistill(distillRailBody, model, false);
       if (distillDialogBody) drawDistill(distillDialogBody, model, true);
@@ -2252,7 +3194,7 @@
           "\u7B2C " + current.number + " \u8F6E\u83B7 " + discussion.participants.length + " \u4F4D\u53C2\u4E0E\u8005\u540C\u610F\uFF0C\u5DF2\u8F6C\u5165\u4EA7\u54C1\u60F3\u6CD5",
           { round: current.number, participants: discussion.participants }
         );
-        recordEvent({
+        recordEvent2({
           event_type: EVENT_TYPES.DISCUSSION_DISTILLED,
           entity_ref: "discussion",
           actor: "human",
@@ -2844,55 +3786,55 @@
     if (task.role === "\u6D4B\u8BD5") return "\u6D4B\u8BD5";
     return isImplementation(task) ? "\u7F16\u7801" : "\u8BBE\u8BA1\u4E0E\u5951\u7EA6";
   }
-  function check2(condition, message) {
+  function check3(condition, message) {
     if (!condition) throw new Error(message);
   }
   function present(value) {
     return typeof value === "string" && Boolean(value.trim());
   }
   function validate(plan) {
-    check2(present(plan?.project), "\u7F3A\u5C11\u9879\u76EE\u540D\u79F0");
-    check2(Array.isArray(plan.requirements) && plan.requirements.length > 0, "\u7F3A\u5C11\u9700\u6C42");
-    check2(Array.isArray(plan.tasks) && plan.tasks.length >= 2 && plan.tasks.length <= 40, "\u4EFB\u52A1\u6570\u91CF\u5E94\u5728 2 \u81F3 40 \u4E4B\u95F4");
+    check3(present(plan?.project), "\u7F3A\u5C11\u9879\u76EE\u540D\u79F0");
+    check3(Array.isArray(plan.requirements) && plan.requirements.length > 0, "\u7F3A\u5C11\u9700\u6C42");
+    check3(Array.isArray(plan.tasks) && plan.tasks.length >= 2 && plan.tasks.length <= 40, "\u4EFB\u52A1\u6570\u91CF\u5E94\u5728 2 \u81F3 40 \u4E4B\u95F4");
     const requirements = /* @__PURE__ */ new Set();
     for (const req of plan.requirements) {
-      check2(/^R\d+$/.test(req.id) && !requirements.has(req.id) && present(req.text) && present(req.acceptance), "\u9700\u6C42\u7F16\u53F7\u91CD\u590D\u3001\u65E0\u6548\u6216\u7F3A\u5C11\u9A8C\u6536\u6807\u51C6");
+      check3(/^R\d+$/.test(req.id) && !requirements.has(req.id) && present(req.text) && present(req.acceptance), "\u9700\u6C42\u7F16\u53F7\u91CD\u590D\u3001\u65E0\u6548\u6216\u7F3A\u5C11\u9A8C\u6536\u6807\u51C6");
       requirements.add(req.id);
     }
     const tasksById = /* @__PURE__ */ new Map();
     const covered = /* @__PURE__ */ new Set();
     const tested = /* @__PURE__ */ new Set();
     for (const task of plan.tasks) {
-      check2(/^T\d+$/.test(task.id) && !tasksById.has(task.id), "\u4EFB\u52A1\u7F16\u53F7\u91CD\u590D\u6216\u65E0\u6548");
-      check2(present(task.title) && present(task.acceptance) && roles2.includes(task.role), task.id + " \u7F3A\u5C11\u4EFB\u52A1\u540D\u79F0\u3001\u89D2\u8272\u6216\u9A8C\u6536\u6807\u51C6");
-      check2(Array.isArray(task.requirements) && task.requirements.length > 0 && task.requirements.every((id) => requirements.has(id)), task.id + " \u5F15\u7528\u4E86\u672A\u77E5\u9700\u6C42");
+      check3(/^T\d+$/.test(task.id) && !tasksById.has(task.id), "\u4EFB\u52A1\u7F16\u53F7\u91CD\u590D\u6216\u65E0\u6548");
+      check3(present(task.title) && present(task.acceptance) && roles2.includes(task.role), task.id + " \u7F3A\u5C11\u4EFB\u52A1\u540D\u79F0\u3001\u89D2\u8272\u6216\u9A8C\u6536\u6807\u51C6");
+      check3(Array.isArray(task.requirements) && task.requirements.length > 0 && task.requirements.every((id) => requirements.has(id)), task.id + " \u5F15\u7528\u4E86\u672A\u77E5\u9700\u6C42");
       for (const id of task.requirements) {
         if (task.role === "\u6D4B\u8BD5") tested.add(id);
         else covered.add(id);
       }
-      check2(Array.isArray(task.inputs) && task.inputs.every(present) && present(task.output), task.id + " \u7684\u8F93\u5165\u6216\u4EA4\u4ED8\u7269\u65E0\u6548");
+      check3(Array.isArray(task.inputs) && task.inputs.every(present) && present(task.output), task.id + " \u7684\u8F93\u5165\u6216\u4EA4\u4ED8\u7269\u65E0\u6548");
       tasksById.set(task.id, task);
     }
     for (const task of plan.tasks) {
       if (task.review !== void 0 || task.role === "\u8BC4\u5BA1") {
         const target = tasksById.get(task.review?.target);
-        check2(
+        check3(
           task.role === "\u8BC4\u5BA1" && isImplementation(target) && task.inputs.includes(target.output),
           task.id + " \u7684\u8BC4\u5BA1\u5FC5\u987B\u5173\u8054\u5BF9\u5E94\u7684\u7F16\u7801\u4EA4\u4ED8\u7269"
         );
       }
       if (task.test === void 0) continue;
       const { level, targets } = task.test ?? {};
-      check2(task.role === "\u6D4B\u8BD5" && Object.hasOwn(testLevelLabels, level) && Array.isArray(targets) && new Set(targets).size === targets.length && targets.length >= (level === "integration" ? 2 : 1) && (level !== "unit" || targets.length === 1), task.id + " \u7684\u6D4B\u8BD5\u5C42\u6B21\u6216\u5B9E\u73B0\u76EE\u6807\u65E0\u6548");
-      check2(targets.every((id) => {
+      check3(task.role === "\u6D4B\u8BD5" && Object.hasOwn(testLevelLabels, level) && Array.isArray(targets) && new Set(targets).size === targets.length && targets.length >= (level === "integration" ? 2 : 1) && (level !== "unit" || targets.length === 1), task.id + " \u7684\u6D4B\u8BD5\u5C42\u6B21\u6216\u5B9E\u73B0\u76EE\u6807\u65E0\u6548");
+      check3(targets.every((id) => {
         const target = tasksById.get(id);
         return isImplementation(target) && task.inputs.includes(target.output);
       }), task.id + " \u5FC5\u987B\u4F9D\u8D56\u5176\u6D4B\u8BD5\u76EE\u6807\u7684\u5B9E\u73B0\u4EA4\u4ED8\u7269");
       if (task.test.cases !== void 0) {
-        check2(Array.isArray(task.test.cases) && task.test.cases.length > 0 && new Set(task.test.cases).size === task.test.cases.length && task.test.cases.every((id) => /^TC[1-9]\d*$/.test(id)), task.id + " \u7684\u6D4B\u8BD5\u7528\u4F8B\u7F16\u53F7\u65E0\u6548");
+        check3(Array.isArray(task.test.cases) && task.test.cases.length > 0 && new Set(task.test.cases).size === task.test.cases.length && task.test.cases.every((id) => /^TC[1-9]\d*$/.test(id)), task.id + " \u7684\u6D4B\u8BD5\u7528\u4F8B\u7F16\u53F7\u65E0\u6548");
       }
     }
-    check2([...requirements].every((id) => covered.has(id) && tested.has(id)), "\u6BCF\u6761\u9700\u6C42\u90FD\u5E94\u6709\u975E\u6D4B\u8BD5\u4EFB\u52A1\u548C\u6D4B\u8BD5\u4EFB\u52A1\u8986\u76D6");
+    check3([...requirements].every((id) => covered.has(id) && tested.has(id)), "\u6BCF\u6761\u9700\u6C42\u90FD\u5E94\u6709\u975E\u6D4B\u8BD5\u4EFB\u52A1\u548C\u6D4B\u8BD5\u4EFB\u52A1\u8986\u76D6");
   }
   function downstreamPriority(plan, dependencies) {
     const children = new Map(plan.tasks.map((task) => [task.id, []]));
@@ -2911,53 +3853,53 @@
   }
   function validateArrangement(plan, arrangement2) {
     const tasks = new Map(plan.tasks.map((task) => [task.id, task]));
-    check2(
+    check3(
       Number.isInteger(arrangement2?.capacity) && arrangement2.capacity >= 1 && arrangement2.capacity <= 8,
       "\u6267\u884C\u6279\u6B21\u7684\u5E76\u884C\u4E0A\u9650\u65E0\u6548"
     );
-    check2(Array.isArray(arrangement2.rounds) && arrangement2.rounds.length > 0, "\u7F3A\u5C11\u6267\u884C\u6279\u6B21");
+    check3(Array.isArray(arrangement2.rounds) && arrangement2.rounds.length > 0, "\u7F3A\u5C11\u6267\u884C\u6279\u6B21");
     const batchOf = /* @__PURE__ */ new Map();
     arrangement2.rounds.forEach((batch, index) => {
-      check2(
+      check3(
         Array.isArray(batch) && batch.length > 0 && batch.length <= arrangement2.capacity,
         "\u7B2C " + (index + 1) + " \u6279\u4E3A\u7A7A\u6216\u8D85\u8FC7\u5E76\u884C\u4E0A\u9650"
       );
       for (const id of batch) {
-        check2(tasks.has(id) && !batchOf.has(id), "\u6279\u6B21\u4E2D\u7684\u4EFB\u52A1\u7F16\u53F7\u91CD\u590D\u6216\u65E0\u6548\uFF1A" + id);
+        check3(tasks.has(id) && !batchOf.has(id), "\u6279\u6B21\u4E2D\u7684\u4EFB\u52A1\u7F16\u53F7\u91CD\u590D\u6216\u65E0\u6548\uFF1A" + id);
         batchOf.set(id, index);
       }
     });
-    check2(batchOf.size === tasks.size, "\u6709\u4EFB\u52A1\u672A\u8FDB\u5165\u6267\u884C\u6279\u6B21");
+    check3(batchOf.size === tasks.size, "\u6709\u4EFB\u52A1\u672A\u8FDB\u5165\u6267\u884C\u6279\u6B21");
     const dependencies = arrangement2.dependencies;
-    check2(dependencies && typeof dependencies === "object" && !Array.isArray(dependencies), "\u7F3A\u5C11\u4EFB\u52A1\u4F9D\u8D56");
+    check3(dependencies && typeof dependencies === "object" && !Array.isArray(dependencies), "\u7F3A\u5C11\u4EFB\u52A1\u4F9D\u8D56");
     for (const task of plan.tasks) {
       const parents = dependencies[task.id];
-      check2(
+      check3(
         Array.isArray(parents) && new Set(parents).size === parents.length,
         task.id + " \u7684\u524D\u7F6E\u4EFB\u52A1\u91CD\u590D\u6216\u65E0\u6548"
       );
-      check2(parents.every((id) => tasks.has(id) && id !== task.id), task.id + " \u5F15\u7528\u4E86\u65E0\u6548\u6216\u81EA\u8EAB\u7684\u524D\u7F6E\u4EFB\u52A1");
-      check2(parents.every((id) => batchOf.get(id) < batchOf.get(task.id)), task.id + " \u7684\u524D\u7F6E\u4EFB\u52A1\u4E0D\u5728\u66F4\u65E9\u7684\u6279\u6B21");
+      check3(parents.every((id) => tasks.has(id) && id !== task.id), task.id + " \u5F15\u7528\u4E86\u65E0\u6548\u6216\u81EA\u8EAB\u7684\u524D\u7F6E\u4EFB\u52A1");
+      check3(parents.every((id) => batchOf.get(id) < batchOf.get(task.id)), task.id + " \u7684\u524D\u7F6E\u4EFB\u52A1\u4E0D\u5728\u66F4\u65E9\u7684\u6279\u6B21");
     }
-    check2(Object.keys(dependencies).length === tasks.size, "\u4EFB\u52A1\u4F9D\u8D56\u4E0E\u4EFB\u52A1\u6E05\u5355\u4E0D\u4E00\u81F4");
-    check2(Array.isArray(arrangement2.edges), "\u7F3A\u5C11\u4EA4\u4ED8\u8FB9");
+    check3(Object.keys(dependencies).length === tasks.size, "\u4EFB\u52A1\u4F9D\u8D56\u4E0E\u4EFB\u52A1\u6E05\u5355\u4E0D\u4E00\u81F4");
+    check3(Array.isArray(arrangement2.edges), "\u7F3A\u5C11\u4EA4\u4ED8\u8FB9");
     const covered = /* @__PURE__ */ new Set();
     for (const edge of arrangement2.edges) {
-      check2(tasks.has(edge?.from) && tasks.has(edge?.to) && present(edge.artifact) && dependencies[edge.to].includes(edge.from), "\u4EA4\u4ED8\u8FB9\u4E0E\u4EFB\u52A1\u4F9D\u8D56\u4E0D\u4E00\u81F4");
+      check3(tasks.has(edge?.from) && tasks.has(edge?.to) && present(edge.artifact) && dependencies[edge.to].includes(edge.from), "\u4EA4\u4ED8\u8FB9\u4E0E\u4EFB\u52A1\u4F9D\u8D56\u4E0D\u4E00\u81F4");
       covered.add(edge.from + ">" + edge.to);
     }
     for (const task of plan.tasks) {
       for (const parent of dependencies[task.id]) {
-        check2(covered.has(parent + ">" + task.id), "\u524D\u7F6E\u4EFB\u52A1\u7F3A\u5C11\u4EA4\u4ED8\u8FB9\uFF1A" + parent + " \u2192 " + task.id);
+        check3(covered.has(parent + ">" + task.id), "\u524D\u7F6E\u4EFB\u52A1\u7F3A\u5C11\u4EA4\u4ED8\u8FB9\uFF1A" + parent + " \u2192 " + task.id);
       }
     }
   }
   function schedule(plan, capacity2) {
-    check2(Number.isInteger(capacity2) && capacity2 >= 1 && capacity2 <= 8, "\u5E76\u884C\u4E0A\u9650\u987B\u5728 1 \u81F3 8 \u4E4B\u95F4");
+    check3(Number.isInteger(capacity2) && capacity2 >= 1 && capacity2 <= 8, "\u5E76\u884C\u4E0A\u9650\u987B\u5728 1 \u81F3 8 \u4E4B\u95F4");
     validate(plan);
     const producers = /* @__PURE__ */ new Map();
     for (const task of plan.tasks) {
-      check2(!producers.has(task.output), "\u4EA4\u4ED8\u7269\u6709\u591A\u4E2A\u751F\u4EA7\u4EFB\u52A1\uFF1A" + task.output);
+      check3(!producers.has(task.output), "\u4EA4\u4ED8\u7269\u6709\u591A\u4E2A\u751F\u4EA7\u4EFB\u52A1\uFF1A" + task.output);
       producers.set(task.output, task.id);
     }
     const dependencies = {};
@@ -2974,8 +3916,8 @@
       const parents = /* @__PURE__ */ new Map();
       for (const input of inputs) {
         const from = producers.get(input);
-        check2(from, task.id + " \u7684\u8F93\u5165\u7F3A\u5C11\u751F\u4EA7\u4EFB\u52A1\uFF1A" + input);
-        check2(from !== task.id, task.id + " \u4F9D\u8D56\u81EA\u5DF1\u7684\u4EA4\u4ED8\u7269");
+        check3(from, task.id + " \u7684\u8F93\u5165\u7F3A\u5C11\u751F\u4EA7\u4EFB\u52A1\uFF1A" + input);
+        check3(from !== task.id, task.id + " \u4F9D\u8D56\u81EA\u5DF1\u7684\u4EA4\u4ED8\u7269");
         if (!parents.has(from)) parents.set(from, input);
       }
       artifacts.set(task.id, parents);
@@ -2987,7 +3929,7 @@
     const rounds = [];
     while (completed.size < plan.tasks.length) {
       const ready = plan.tasks.filter((task) => !completed.has(task.id) && dependencies[task.id].every((id) => completed.has(id))).map((task) => task.id).sort(priority);
-      check2(ready.length > 0, "\u68C0\u6D4B\u5230\u5FAA\u73AF\u4F9D\u8D56\uFF0C\u5269\u4F59\u4EFB\u52A1\uFF1A" + plan.tasks.filter((task) => !completed.has(task.id)).map((task) => task.id).join("\u3001"));
+      check3(ready.length > 0, "\u68C0\u6D4B\u5230\u5FAA\u73AF\u4F9D\u8D56\uFF0C\u5269\u4F59\u4EFB\u52A1\uFF1A" + plan.tasks.filter((task) => !completed.has(task.id)).map((task) => task.id).join("\u3001"));
       const batch = ready.slice(0, capacity2);
       rounds.push(batch);
       for (const id of batch) completed.add(id);
@@ -3005,17 +3947,17 @@
   }
 
   // pipeline.mjs
-  function check3(condition, message) {
+  function check4(condition, message) {
     if (!condition) throw new Error(message);
   }
   function text(value, limit = 500) {
     return typeof value === "string" && value.trim() && value.length <= limit;
   }
   function entries(list2, prefix, label, limit = 12) {
-    check3(Array.isArray(list2) && list2.length > 0 && list2.length <= limit, label + "\u9700\u8981 1 \u81F3 " + limit + " \u4E2A\u6761\u76EE");
+    check4(Array.isArray(list2) && list2.length > 0 && list2.length <= limit, label + "\u9700\u8981 1 \u81F3 " + limit + " \u4E2A\u6761\u76EE");
     const ids = /* @__PURE__ */ new Set();
     for (const item of list2) {
-      check3(typeof item?.id === "string" && new RegExp("^" + prefix + "[1-9]\\d*$").test(item.id) && !ids.has(item.id), label + "\u6761\u76EE\u7F16\u53F7\u65E0\u6548\u6216\u91CD\u590D");
+      check4(typeof item?.id === "string" && new RegExp("^" + prefix + "[1-9]\\d*$").test(item.id) && !ids.has(item.id), label + "\u6761\u76EE\u7F16\u53F7\u65E0\u6548\u6216\u91CD\u590D");
       ids.add(item.id);
     }
     return ids;
@@ -3024,50 +3966,50 @@
     return Array.isArray(ids) && ids.length > 0 && new Set(ids).size === ids.length && ids.every((id) => available.has(id));
   }
   function validateRequirements(document2) {
-    check3(text(document2?.project, 120) && text(document2.goal) && text(document2.scope), "\u9700\u6C42\u89C4\u683C\u7F3A\u5C11\u9879\u76EE\u540D\u79F0\u3001\u76EE\u6807\u6216\u8303\u56F4");
+    check4(text(document2?.project, 120) && text(document2.goal) && text(document2.scope), "\u9700\u6C42\u89C4\u683C\u7F3A\u5C11\u9879\u76EE\u540D\u79F0\u3001\u76EE\u6807\u6216\u8303\u56F4");
     entries(document2.requirements, "R", "\u9700\u6C42\u89C4\u683C");
     for (const req of document2.requirements) {
-      check3(text(req.text) && text(req.acceptance), req.id + " \u7F3A\u5C11\u9700\u6C42\u63CF\u8FF0\u6216\u53EF\u9A8C\u8BC1\u7684\u9A8C\u6536\u6761\u4EF6");
+      check4(text(req.text) && text(req.acceptance), req.id + " \u7F3A\u5C11\u9700\u6C42\u63CF\u8FF0\u6216\u53EF\u9A8C\u8BC1\u7684\u9A8C\u6536\u6761\u4EF6");
     }
   }
   function validateDesign(design, requirements) {
     validateRequirements(requirements);
-    check3(text(design?.summary, 1e3), "\u8BBE\u8BA1\u89C4\u683C\u7F3A\u5C11\u603B\u4F53\u8BBE\u8BA1");
+    check4(text(design?.summary, 1e3), "\u8BBE\u8BA1\u89C4\u683C\u7F3A\u5C11\u603B\u4F53\u8BBE\u8BA1");
     entries(design.components, "D", "\u8BBE\u8BA1\u89C4\u683C");
     const known = new Set(requirements.requirements.map((req) => req.id));
     const covered = /* @__PURE__ */ new Set();
     for (const part of design.components) {
-      check3(
+      check4(
         text(part.title, 120) && text(part.design, 800) && text(part.contract, 600),
         part.id + " \u7F3A\u5C11\u6A21\u5757\u540D\u79F0\u3001\u5B9E\u73B0\u8BBE\u8BA1\u6216\u63A5\u53E3\u4E0E\u6570\u636E\u7EA6\u5B9A"
       );
-      check3(references(part.requirements, known), part.id + " \u5F15\u7528\u4E86\u4E0D\u5B58\u5728\u6216\u91CD\u590D\u7684\u9700\u6C42\u7F16\u53F7");
+      check4(references(part.requirements, known), part.id + " \u5F15\u7528\u4E86\u4E0D\u5B58\u5728\u6216\u91CD\u590D\u7684\u9700\u6C42\u7F16\u53F7");
       for (const id of part.requirements) covered.add(id);
     }
-    check3(covered.size === known.size, "\u5B58\u5728\u5C1A\u672A\u5173\u8054\u8BBE\u8BA1\u6A21\u5757\u7684\u9700\u6C42");
+    check4(covered.size === known.size, "\u5B58\u5728\u5C1A\u672A\u5173\u8054\u8BBE\u8BA1\u6A21\u5757\u7684\u9700\u6C42");
   }
   function validateTaskLinks(plan, design) {
     const components = new Map(design.components.map((part) => [part.id, part]));
     const development = /* @__PURE__ */ new Set();
     const tests = /* @__PURE__ */ new Set();
     for (const task of plan.tasks) {
-      check3(references(task.designs, components), task.id + " \u9700\u8981\u5173\u8054\u6709\u6548\u7684\u8BBE\u8BA1\u7F16\u53F7");
+      check4(references(task.designs, components), task.id + " \u9700\u8981\u5173\u8054\u6709\u6548\u7684\u8BBE\u8BA1\u7F16\u53F7");
       const implied = new Set(task.designs.flatMap((id) => components.get(id).requirements));
-      check3(task.requirements.every((id) => implied.has(id)), task.id + " \u7684\u9700\u6C42\u7F16\u53F7\u8D85\u51FA\u5173\u8054\u8BBE\u8BA1\u8986\u76D6\u7684\u8303\u56F4");
-      check3(
+      check4(task.requirements.every((id) => implied.has(id)), task.id + " \u7684\u9700\u6C42\u7F16\u53F7\u8D85\u51FA\u5173\u8054\u8BBE\u8BA1\u8986\u76D6\u7684\u8303\u56F4");
+      check4(
         task.designs.every((id) => components.get(id).requirements.some((req) => task.requirements.includes(req))),
         task.id + " \u7684\u5173\u8054\u8BBE\u8BA1\u548C\u9700\u6C42\u9700\u8981\u6709\u4EA4\u96C6"
       );
       const target = task.role === "\u6D4B\u8BD5" ? tests : development;
       for (const id of task.designs) target.add(id);
     }
-    check3(
+    check4(
       development.size === components.size && tests.size === components.size,
       "\u6BCF\u9879\u8BBE\u8BA1\u90FD\u9700\u8981\u5F00\u53D1\u4EFB\u52A1\u548C\u9A8C\u6536\u6D4B\u8BD5"
     );
   }
   function validateTestPlan(value, design, plan) {
-    check3(text(value?.strategy, 1e3), "\u6D4B\u8BD5\u65B9\u6848\u7F3A\u5C11\u8303\u56F4\u4E0E\u65B9\u6CD5");
+    check4(text(value?.strategy, 1e3), "\u6D4B\u8BD5\u65B9\u6848\u7F3A\u5C11\u8303\u56F4\u4E0E\u65B9\u6CD5");
     entries(value.cases, "TC", "\u6D4B\u8BD5\u65B9\u6848", 48);
     const designById = new Map((design?.components ?? []).map((part) => [part.id, part]));
     const testers = new Map(plan.tasks.filter((task) => task.role === "\u6D4B\u8BD5").map((task) => [task.id, task]));
@@ -3077,16 +4019,16 @@
     for (const test of value.cases) {
       const task = testers.get(test.task);
       const parts = test.designs ?? (test.design ? [test.design] : []);
-      check3(
+      check4(
         task && (design ? references(parts, designById) && parts[0] === test.design && parts.every((id) => task.designs.includes(id)) : !parts.length && test.design === void 0),
         test.id + " \u7684\u8BBE\u8BA1\u7F16\u53F7\u4E0E\u6D4B\u8BD5\u4EFB\u52A1\u4E0D\u5339\u914D"
       );
       const applicable = new Set(parts.flatMap((id) => designById.get(id).requirements));
-      check3(
+      check4(
         references(test.requirements, new Set(task.requirements.filter((id) => !design || applicable.has(id)))) && parts.every((id) => designById.get(id).requirements.some((req) => test.requirements.includes(req))),
         test.id + " \u5F15\u7528\u4E86\u4E0E\u8BBE\u8BA1\u6216\u6D4B\u8BD5\u4EFB\u52A1\u65E0\u5173\u7684\u9700\u6C42"
       );
-      check3(
+      check4(
         text(test.title, 120) && text(test.setup) && text(test.expected) && Array.isArray(test.steps) && test.steps.length > 0 && test.steps.length <= 10 && test.steps.every((step) => text(step, 300)),
         test.id + " \u7F3A\u5C11\u6807\u9898\u3001\u524D\u7F6E\u6761\u4EF6\u3001\u53EF\u6267\u884C\u6B65\u9AA4\u6216\u9884\u671F\u7ED3\u679C"
       );
@@ -3094,8 +4036,8 @@
       parts.forEach((id) => coveredDesigns.add(id));
       coveredTasks.add(task.id);
     }
-    check3(plan.requirements.every((req) => coveredRequirements.has(req.id)), "\u5B58\u5728\u672A\u88AB\u7528\u4F8B\u8986\u76D6\u7684\u9700\u6C42");
-    check3(
+    check4(plan.requirements.every((req) => coveredRequirements.has(req.id)), "\u5B58\u5728\u672A\u88AB\u7528\u4F8B\u8986\u76D6\u7684\u9700\u6C42");
+    check4(
       coveredDesigns.size === designById.size && coveredTasks.size === testers.size,
       "\u6BCF\u9879\u8BBE\u8BA1\u53CA\u6D4B\u8BD5\u4EFB\u52A1\u90FD\u9700\u8981\u5173\u8054\u6D4B\u8BD5\u7528\u4F8B"
     );
@@ -3103,12 +4045,12 @@
       if (!task.test?.cases) continue;
       const cases = value.cases.filter((test) => test.task === task.id);
       const ids = cases.map((test) => test.id);
-      check3(
+      check4(
         ids.length === task.test.cases.length && task.test.cases.every((id) => ids.includes(id)),
         task.id + " \u7684\u7528\u4F8B\u6E05\u5355\u4E0E\u6D4B\u8BD5\u65B9\u6848\u4E0D\u4E00\u81F4"
       );
       const covered = new Set(cases.flatMap((test) => test.requirements));
-      check3(task.requirements.every((id) => covered.has(id)), task.id + " \u7684\u7528\u4F8B\u672A\u8986\u76D6\u4EFB\u52A1\u7684\u5168\u90E8\u9700\u6C42");
+      check4(task.requirements.every((id) => covered.has(id)), task.id + " \u7684\u7528\u4F8B\u672A\u8986\u76D6\u4EFB\u52A1\u7684\u5168\u90E8\u9700\u6C42");
     }
   }
   function designMarkdown(requirements, design) {

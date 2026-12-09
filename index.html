@@ -141,6 +141,10 @@
             <span>导入已确认规格 JSON</span>
             <input type="file" id="router-import" accept=".json,application/json">
           </label>
+          <select id="router-example-case" class="router-compact-select" aria-label="课堂示例">
+            <option value="travel">旅行规划 v1.0</option>
+            <option value="campus">校园活动报名</option>
+          </select>
           <button id="router-example" type="button">载入课堂示例</button>
         </div>
       </div>
@@ -150,7 +154,7 @@
           <div class="router-project-select" id="router-project-select" hidden>
             <label for="router-project">已保存的项目</label>
             <select id="router-project"></select>
-            <button id="router-new-example" type="button" hidden>新建示例运行</button>
+            <button id="router-new-example" type="button">新建所选示例运行</button>
           </div>
           <p id="router-message" class="hint" role="status"></p>
         </div>
@@ -175,6 +179,7 @@
             <div>
               <h3 id="router-project-name"></h3>
               <p id="router-project-summary"></p>
+              <div id="router-baseline" class="router-baseline" hidden></div>
             </div>
             <span class="router-tag" id="router-project-status"></span>
           </div>
@@ -185,7 +190,10 @@
                   <h3 id="router-modules-title">模块调度</h3>
                   <p id="router-modules-summary" class="hint"></p>
                 </div>
-                <button id="router-step" class="btn-solid" type="button">运行一次模拟 Worker</button>
+                <div class="router-actions">
+                  <select id="router-dispatch-module" class="router-compact-select" aria-label="选择派发模块"></select>
+                  <button id="router-step" class="btn-solid" type="button">运行一次模拟 Worker</button>
+                </div>
               </div>
               <div id="router-modules" class="router-modules"></div>
             </section>

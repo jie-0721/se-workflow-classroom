@@ -21,6 +21,10 @@ function normalizeSpec(spec) {
     check(Array.isArray(module.dependencies), `${id} 的依赖需使用数组`);
     const dependencies = module.dependencies.map(value => requiredText(value, `${id} 的依赖编号`));
     check(new Set(dependencies).size === dependencies.length, `${id} 的依赖编号重复`);
+    const contractDependencies = module.contractDependencies ?? [];
+    check(Array.isArray(contractDependencies) && contractDependencies.every(ref =>
+      typeof ref === 'string' && ref !== id && !dependencies.includes(ref)) &&
+      new Set(contractDependencies).size === contractDependencies.length, `${id} 的契约依赖无效或重复`);
     check(Array.isArray(module.acceptance) && module.acceptance.length, `${id} 缺少验收标准`);
     const acceptanceIds = new Set();
     const acceptance = module.acceptance.map((value, index) => {
@@ -39,9 +43,16 @@ function normalizeSpec(spec) {
       return criterion;
     });
     return {id, title: requiredText(module.title, `${id} 的名称`), design: requiredText(module.design, `${id} 的设计`),
-      contract: requiredText(module.contract, `${id} 的接口约定`), dependencies, acceptance};
+      contract: requiredText(module.contract, `${id} 的接口约定`), dependencies, acceptance,
+      ...(contractDependencies.length ? {contractDependencies: [...contractDependencies]} : {}),
+      ...(module.trace ? {trace: structuredClone(module.trace)} : {})};
   });
   const modulesById = new Map(modules.map(module => [module.id, module]));
+  for (const module of modules) {
+    for (const ref of module.contractDependencies ?? []) {
+      check(modulesById.has(ref), `${module.id} 的契约来源 ${ref} 不存在`);
+    }
+  }
   const visiting = new Set();
   const visited = new Set();
   function visit(id) {
@@ -54,7 +65,9 @@ function normalizeSpec(spec) {
     visited.add(id);
   }
   modules.forEach(module => visit(module.id));
-  return {project, summary, confirmed: true, modules};
+  return {project, summary, confirmed: true, modules,
+    ...(spec.source ? {source: structuredClone(spec.source)} : {}),
+    ...(spec.reference ? {reference: structuredClone(spec.reference)} : {})};
 }
 
 function recordEvent(state, event) {
@@ -114,9 +127,17 @@ export function beginModuleDispatch(state, moduleId, {executor = 'mock', allowMo
   }
   const provenance = inputs.every(input => inputProvenance(input) === executor) ? executor : 'mixed';
   const running = {...module, status: 'running', attempts: module.attempts + 1, evidence: null, error: null};
+  const contractInputs = (module.contractDependencies ?? []).map(id => {
+    const provider = getModule(state, id);
+    return {moduleId: id, revision: provider.revision, contract: provider.contract};
+  });
   const job = structuredClone({runId: state.runId, project: state.spec.project, module: running, inputs,
+    contractInputs, ...(state.spec.source ? {source: state.spec.source} : {}),
+    ...(state.spec.reference ? {reference: state.spec.reference} : {}),
     attempt: running.attempts, executor, provenance});
-  const detail = inputs.length ? `已传入直接依赖：${inputs.map(input => `${input.moduleId} v${input.revision}`).join('、')}。` : '无前置模块。';
+  const describe = refs => refs.map(ref => `${ref.moduleId} v${ref.revision}`).join('、');
+  const detail = (inputs.length ? `已传入交付物：${describe(inputs)}。` : '无需等待上游实现。') +
+    (contractInputs.length ? `已传入冻结契约：${describe(contractInputs)}。` : '');
   const next = recordEvent(replaceModule(state, running), {type: 'module_dispatched', moduleId,
     attempt: running.attempts, executor, provenance, revision: module.revision, detail});
   return {state: next, job};
@@ -172,12 +193,13 @@ export function finishModuleDispatch(state, job, {result, error}) {
     detail: issue ?? evidence.summary});
 }
 
-export function mockModuleRunner({module, inputs}) {
+export function mockModuleRunner({module, inputs, contractInputs = []}) {
   const summary = `已模拟 ${module.title} v${module.revision} 的交付与验收。`;
   const inputSummary = inputs.map(input => `- ${input.moduleId} v${input.revision}：${input.contract}`);
   const acceptance = module.acceptance.map(criterion => ({criterion, result: 'passed',
     evidence: `${module.id} v${module.revision} 模拟验收记录：${criterion}`}));
   const content = [`# ${module.title} v${module.revision}`, summary, '', '## 本模块接口', module.contract,
+    ...contractInputs.flatMap(input => ['', `## 冻结接口 · ${input.moduleId} v${input.revision}`, input.contract]),
     '', '## 直接依赖', ...(inputSummary.length ? inputSummary : ['无']), '', '## 模拟验收',
     ...acceptance.map(item => `- ${item.evidence}`)].join('\n');
   return {summary, files: [{path: `${module.id}/simulation.md`, content}], acceptance};
@@ -200,7 +222,9 @@ function affectedModules(state, moduleId) {
   const ids = new Set([moduleId]);
   const dependents = new Map(state.modules.map(module => [module.id, []]));
   for (const module of state.modules) {
-    for (const dependency of module.dependencies) dependents.get(dependency).push(module.id);
+    for (const dependency of [...module.dependencies, ...(module.contractDependencies ?? [])]) {
+      dependents.get(dependency).push(module.id);
+    }
   }
   for (const id of ids) {
     dependents.get(id).forEach(dependent => ids.add(dependent));

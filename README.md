@@ -12,7 +12,7 @@
 
 ## 2 号交接 · 主 Router 与跨模块协调
 
-打开「协调 Router」可离线演示活动管理和报名管理的依赖等待、名额接口变更审批及恢复。命令行复验运行 `node scripts/demo-router.mjs`。规格格式和真实模块主 DEV 的接入方法见 [2 号主 Router 交接](docs/2号主Router交接.md)。
+打开「协调 Router」，载入默认的「旅行规划 v1.0」课堂示例，即可离线演示冻结 Trip 契约、跨模块等待、Plan 接口变更审批和重跑。也可直接导入 [1 号已确认规格](spec/cases/travel/spec.confirmed.json)，或在示例选择框切回「校园活动报名」。命令行运行 `node scripts/demo-router.mjs` 复验。本轮实测、验收编号和真实 DEV 接入见 [2 号主 Router 交接](docs/2号主Router交接.md)。
 
 ## 分工时从哪里改
 

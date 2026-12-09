@@ -1,9 +1,12 @@
-import example from './examples/router-spec.json';
+import campusExample from './examples/router-spec.json';
+import travelExample from './spec/cases/travel/spec.confirmed.json';
 import { createProjectRouter, dispatchModule, requestModuleChange, resolveModuleChange } from './project-router.mjs';
 import { createRouterStore, openRouterDatabase } from './router-store.mjs';
 import { statusBadge } from './status.mjs';
+import { importConfirmedSpec } from './travel-spec.mjs';
 
 const preferenceKey = 'se-workflow.router.preferences.v1';
+const examples = {travel: travelExample, campus: campusExample};
 const statusLabels = {
   ready: ['ready', '可调度'],
   waiting: ['waiting', '等待依赖'],
@@ -58,11 +61,17 @@ function moduleView(module, modulesById) {
   heading.append(element('h4', module.id + ' · ' + module.title), statusBadge(...statusLabels[module.status]));
   const dependencies = module.dependencies.map(id => modulesById.get(id));
   const description = dependencies.map(item => item.id + ' ' + item.title + '（' + statusLabels[item.status][1] + '）');
+  const contracts = (module.contractDependencies ?? []).map(id => modulesById.get(id));
   node.append(heading,
-    element('p', '版本 v' + module.revision + ' · 执行 ' + module.attempts + ' 次', 'hint'),
-    element('p', '前置模块：' + (description.join('、') || '无'), 'router-dependencies'),
-    detail('设计内容、接口约定与验收条件', element('p', module.design), element('p', module.contract),
-      list(module.acceptance)));
+    element('p', '运行修订 v' + module.revision + ' · 执行 ' + module.attempts + ' 次', 'hint'),
+    element('p', '交付依赖：' + (description.join('、') || '无'), 'router-dependencies'));
+  if (contracts.length) {
+    node.append(detail('契约引用 · ' + contracts.map(item => item.id + ' ' + item.title).join('、'),
+      element('p', '调度时读取当前接口约定，无需等待对应模块交付。'),
+      ...contracts.map(item => detail(item.id + ' · 运行修订 v' + item.revision, element('p', item.contract)))));
+  }
+  node.append(detail('设计内容、接口约定与验收条件', element('p', module.design), element('p', module.contract),
+    list(module.acceptance)));
   if (module.error) node.append(element('p', module.error, 'error'));
   if (module.evidence) node.append(evidenceView(module.evidence));
   return node;
@@ -122,13 +131,19 @@ function parseSpec(source) {
   try { return JSON.parse(source); } catch { throw new Error('设计规格不是有效的 JSON。'); }
 }
 
+function dispatchable(module) {
+  return module.status === 'ready' || module.status === 'failed';
+}
+
 export function createRouterPanel(root) {
   const byId = id => root.querySelector('#router-' + id);
   const importInput = byId('import');
+  const exampleSelect = byId('example-case');
   const exampleButton = byId('example');
   const newExampleButton = byId('new-example');
   const projectSelect = byId('project');
   const moduleSelect = byId('change-module');
+  const dispatchSelect = byId('dispatch-module');
   const changeForm = byId('change-form');
   const reasonInput = byId('change-reason');
   const contractInput = byId('change-contract');
@@ -139,7 +154,6 @@ export function createRouterPanel(root) {
   const draftConfirm = byId('draft-confirm');
   const feedback = byId('message');
   const errorText = byId('error');
-  const exampleSource = JSON.stringify(createProjectRouter(example).spec);
   const store = createRouterStore({getItem: key => localStorage.getItem(key)}, () => openRouterDatabase(indexedDB));
   let projects = new Map();
   let active;
@@ -173,7 +187,7 @@ export function createRouterPanel(root) {
     byId('empty').hidden = initializing || Boolean(state);
     byId('workspace').hidden = !state;
     byId('project-select').hidden = !state;
-    importInput.disabled = exampleButton.disabled = newExampleButton.disabled = projectSelect.disabled =
+    importInput.disabled = exampleSelect.disabled = exampleButton.disabled = newExampleButton.disabled = projectSelect.disabled =
       draftForm.querySelector('button[type="submit"]').disabled = busy || initializing;
     if (!state) return;
 
@@ -190,16 +204,29 @@ export function createRouterPanel(root) {
       indexes.set(name, index);
       return [run.id, counts.get(name) > 1 ? name + ' · 运行 ' + index : name];
     }), active);
-    newExampleButton.hidden = ![...projects.values()].some(run => run.source === exampleSource);
     byId('project-name').textContent = spec.project;
     byId('project-summary').textContent = spec.summary;
     byId('project-status').textContent = projectStatus(modules, changes);
+    const baseline = byId('baseline');
+    baseline.hidden = !spec.source;
+    baseline.replaceChildren();
+    if (spec.source) {
+      const {specId, version, digest, confirmedBy, confirmedAt} = spec.source;
+      const label = '确认规格基线 · ' + specId + ' · ' + version;
+      baseline.append(detail(label, element('p', [confirmedBy, confirmedAt].filter(Boolean).join(' · ')),
+        element('p', '确认规格摘要'), element('code', digest)));
+    }
     const complete = modules.filter(module => module.status === 'completed').length;
-    const available = modules.filter(module => module.status === 'ready' || module.status === 'failed').length;
+    const available = modules.filter(dispatchable);
     const waiting = modules.filter(module => module.status === 'waiting' || module.status === 'suspended').length;
     byId('modules-summary').textContent = complete + ' / ' + modules.length + ' 个模块已完成 · ' +
-      available + ' 个可派发或重试 · ' + waiting + ' 个等待或挂起';
-    stepButton.disabled = busy || !available;
+      available.length + ' 个可派发或重试 · ' + waiting + ' 个等待或挂起';
+    const availableOptions = available.map(module => [module.id, module.id + ' · ' + module.title +
+      (module.status === 'failed' ? '（可重试）' : '')]);
+    const selectedDispatch = available.find(module => module.id === dispatchSelect.value) ??
+      available.find(module => module.status === 'ready') ?? available[0];
+    fillSelect(dispatchSelect, availableOptions.length ? availableOptions : [['', '暂无可派发模块']], selectedDispatch?.id);
+    stepButton.disabled = dispatchSelect.disabled = busy || !available.length;
     const modulesById = new Map(modules.map(module => [module.id, module]));
     byId('modules').replaceChildren(...modules.map(module => moduleView(module, modulesById)));
     for (const control of changeForm.elements) control.disabled = busy;
@@ -223,11 +250,13 @@ export function createRouterPanel(root) {
     active = id;
     changeForm.reset();
     moduleSelect.replaceChildren();
+    dispatchSelect.replaceChildren();
     feedback.textContent = message;
     savePreference();
   }
 
-  async function loadSpec(spec, {fresh = false} = {}) {
+  async function loadSpec(input, {fresh = false} = {}) {
+    const spec = await importConfirmedSpec(input);
     const {cache, id, existing, sameName} = await store.open(createProjectRouter(spec), {fresh});
     refresh(cache);
     const message = sameName ? '已建立独立运行，原有运行可在项目列表中打开。' : '已导入确认规格并建立模块依赖。';
@@ -256,8 +285,7 @@ export function createRouterPanel(root) {
     if (busy || initializing) return;
     const run = projects.get(active);
     const {state} = run;
-    const nextModule = state.modules.find(module => module.status === 'ready') ??
-      state.modules.find(module => module.status === 'failed');
+    const nextModule = state.modules.find(module => module.id === dispatchSelect.value && dispatchable(module));
     if (!nextModule) return;
     await action(async () => {
       feedback.textContent = '模拟 Worker 正在执行 ' + nextModule.id + ' · ' + nextModule.title;
@@ -274,8 +302,8 @@ export function createRouterPanel(root) {
     if (saved && approved && !stepButton.disabled) stepButton.focus({preventScroll: true});
   }
 
-  exampleButton.addEventListener('click', () => action(() => loadSpec(example)));
-  newExampleButton.addEventListener('click', () => action(() => loadSpec(example, {fresh: true})));
+  exampleButton.addEventListener('click', () => action(() => loadSpec(examples[exampleSelect.value])));
+  newExampleButton.addEventListener('click', () => action(() => loadSpec(examples[exampleSelect.value], {fresh: true})));
   importInput.addEventListener('change', () => {
     const file = importInput.files[0];
     importInput.value = '';
