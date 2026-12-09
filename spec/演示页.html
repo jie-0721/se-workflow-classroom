@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>一号任务｜旧版实测与设计规格</title>
+<style>
+  :root { --ink:#1b2330; --muted:#5d6b7f; --line:#e2e7ef; --accent:#1f4e79; --bg:#f6f8fb; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif; line-height:1.7; }
+  .page { max-width:1120px; margin:0 auto; padding:36px 40px 64px; background:#fff;
+    box-shadow:0 0 0 1px var(--line); }
+  header { border-bottom:3px solid var(--accent); padding-bottom:18px; margin-bottom:26px; }
+  h1 { font-size:26px; margin:0 0 8px; letter-spacing:.5px; }
+  .sub { color:var(--muted); font-size:13.5px; }
+  h2 { font-size:18px; margin:34px 0 12px; padding-left:10px; border-left:4px solid var(--accent); }
+  h3 { font-size:15px; margin:20px 0 8px; color:var(--accent); }
+  p { margin:8px 0; font-size:14px; }
+  .cards { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:16px 0 6px; }
+  .card { border:1px solid var(--line); border-radius:10px; padding:14px 16px; background:#fbfcfe; }
+  .card b { display:block; font-size:24px; color:var(--accent); line-height:1.2; }
+  .card span { font-size:13px; font-weight:600; }
+  .card i { display:block; font-style:normal; color:var(--muted); font-size:12px; margin-top:4px; }
+  table { width:100%; border-collapse:collapse; margin:10px 0 4px; font-size:12.5px; }
+  th,td { border:1px solid var(--line); padding:7px 9px; text-align:left; vertical-align:top; }
+  th { background:#eef3f9; color:var(--accent); font-weight:600; }
+  td.num { text-align:center; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  td.strong { color:var(--accent); font-weight:700; }
+  .muted { color:var(--muted); }
+  .sev { display:inline-block; padding:0 7px; border-radius:99px; font-size:11.5px; font-weight:600; }
+  .sev.hi { background:#fde8e8; color:#a32020; }
+  .sev.mid { background:#fff3d6; color:#8a5b00; }
+  .sev.low { background:#e8f3ea; color:#2f6b3a; }
+  .quote { border-left:3px solid #c9d4e3; background:#f8fafc; padding:10px 14px; margin:12px 0;
+    color:#33415c; font-size:13.5px; }
+  code { font-family:Consolas,monospace; background:#f1f4f9; padding:1px 5px; border-radius:4px; font-size:12px; }
+  .foot { margin-top:36px; padding-top:14px; border-top:1px solid var(--line); color:var(--muted); font-size:12px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>一号任务｜旧版实测与设计规格</h1>
+    <div class="sub">软件工程与项目实践　本组（六人）　2026-12-08　被测版本 458df46（feature/discussion-distill）</div>
+  </header>
+
+  <h2>一　这份东西解决什么问题</h2>
+  <p>旧版工作台能把规格拆成任务、排成交付批次，但规格本身只有「需求一句话 + 一句话验收」。
+      数据、规则、边界、页面行为、待确认项在结构里没有位置，模型只能混写进自由文本，人也没法逐条确认。
+      一号做三件事：把旧版的断点测出来、给规格一个能导入的模板、用同一份材料验证模板到底减少了哪类错误。</p>
+
+  <div class="cards">
+    <div class="card"><b>9 条</b><span>旧版断点</span><i>全部由脚本跑出来，可复跑</i></div><div class="card"><b>6 条</b><span>需求 R1–R6</span><i>沿用老师见过的编号</i></div><div class="card"><b>8 条</b><span>编号化验收 AC-1–8</span><i>四段式 + 证据形式</i></div><div class="card"><b>4 个</b><span>模块 + 接口约定</span><i>inputs / outputs / errors</i></div>
+  </div>
+
+  <h2>二　旧版实测：9 条断点</h2>
+  <p class="muted">由 <code>spec/tools/probe-legacy.mjs</code> 调用旧版自己的校验函数生成，不是人工总结。基线 54 项测试通过。</p>
+  <table>
+    <tr><th style="width:52px">编号</th><th style="width:300px">断点</th><th style="width:60px">严重度</th><th>实测观察</th></tr>
+    <tr><td>F1</td><td>工作台的规格输入有 4000 字硬上限</td><td><span class="sev hi">高</span></td><td class="muted">完整规格 spec.json 序列化后 11226 字；工作台正文 spec.brief.md 3753 字（靠压缩才进得去上限；不压缩时 to-legacy.mjs 会先丢「页面行为」段落，丢段会记在转换报告里）。</td></tr>
+<tr><td>F2</td><td>没有密钥时在线生成整条链路不可用，只能离线回放</td><td><span class="sev mid">中</span></td><td class="muted">实测响应：200 静态页面 HTML；200 {&quot;model&quot;:&quot;deepseek-flash&quot;,&quot;configured&quot;:false}；503 {&quot;error&quot;:&quot;请点击右上角「DeepSeek 密钥」并填写</td></tr>
+<tr><td>F3</td><td>需求/规则对象没有依据字段：带依据与不带依据的条目通过同一道校验</td><td><span class="sev hi">高</span></td><td class="muted">两条都通过校验（validateRequirements 只查 id/text/acceptance，见 pipeline.mjs:27-33）</td></tr>
+<tr><td>F4</td><td>验收条件只校验「非空字符串」，不可执行也算通过</td><td><span class="sev hi">高</span></td><td class="muted">通过（pipeline.mjs:31 只做 text(req.acceptance) 判断）</td></tr>
+<tr><td>F5</td><td>接口约定字段有 600 字上限，超 1 个字整块被拒</td><td><span class="sev mid">中</span></td><td class="muted">600 字 → 通过；601 字 → 被拒：D1 缺少模块名称、实现设计或接口与数据约定（pipeline.mjs:42 的 text(part.contract, 600)）</td></tr>
+<tr><td>F6</td><td>TC 编号按测试任务的数组顺序生成，任务顺序一变编号就换人</td><td><span class="sev hi">高</span></td><td class="muted">顺序 A：TC1→T9、TC2→T10；顺序 B：TC1→T10、TC2→T9（pipeline.mjs:69-72 用 index 拼 TC 编号）</td></tr>
+<tr><td>F7</td><td>设计条目没有版本/确认人/确认时间/摘要字段</td><td><span class="sev hi">高</span></td><td class="muted">design 字段：summary/components；component 字段：id/title/requirements/design/contract（无 version / confirmedBy / confirmedAt / digest）</td></tr>
+<tr><td>F8</td><td>node --test 在受限沙箱下因 spawn EPERM 无法启动子进程</td><td><span class="sev low">低</span></td><td class="muted">node --test：所有测试文件报 Error: spawn EPERM；加 --test-isolation=none：54 项通过、0 失败。</td></tr>
+<tr><td>F9</td><td>「同名保留首次还是末次」这类歧义不影响任何校验结果</td><td><span class="sev hi">高</span></td><td class="muted">两种措辞都通过（校验只看编号、覆盖与依赖，不看业务语义，见 pipeline.mjs:50-65）</td></tr>
+  </table>
+  <div class="quote">最要紧的是 F9：把「同名景点保留首次」改成「保留末次」，旧版校验两次都通过。
+    说明校验全绿只能证明编号齐、覆盖全、依赖无环，不能证明业务规则已定。</div>
+
+  <h2>三　规格模板：把该由人定的交给人</h2>
+  <table>
+    <tr><th style="width:150px">层次</th><th>装什么</th><th style="width:250px">对应老师报告的要求</th></tr>
+    <tr><td>meta</td><td>版本、状态、确认人、确认时间、摘要（digest）、上一版</td><td>设计版本、决定人、确认时间、摘要</td></tr>
+    <tr><td>sources</td><td>四类依据：用户原话 / 讨论决定 / 技术事实 / 假设</td><td>区分事实与待确认假设</td></tr>
+    <tr><td>data / rules / boundaries</td><td>实体与字段约束、可判真假的规则（含决定与反例）、不做与异常</td><td>数据规则、反例、边界</td></tr>
+    <tr><td>pages / acceptance</td><td>触发→状态→可观察结果；given/when/then/evidence</td><td>界面行为、验收动作</td></tr>
+    <tr><td>modules</td><td>职责 + inputs / outputs / errors 三件套</td><td>接口约定（二号接手用）</td></tr>
+    <tr><td>open</td><td>问题、选项、影响、负责人、期限</td><td>只提交需要选择的分歧</td></tr>
+  </table>
+  <h3>五条硬判定（276 项校验里最关键的）</h3>
+  <p>① 规则没有 <code>source</code> 不通过；② 已确认规则必须写「冲突时怎么办」；③ 验收的 <code>then</code>
+     没有具体数值或可观察文案不通过；④ 已确认的规格里不许留待确认项；⑤ 摘要与内容不一致报错。</p>
+
+  <h2>四　案例：旅行行程分配（v1.0 已确认）</h2>
+  <div class="cards">
+    <div class="card"><b>4 个 / 10 字段</b><span>数据实体</span><i>含唯一键与 0.5 小时网格</i></div>
+    <div class="card"><b>6 条</b><span>规则</span><i>每条带决定与反例</i></div>
+    <div class="card"><b>5 条</b><span>边界与异常</span><i>异常都挂在页面上</i></div>
+    <div class="card"><b>2 页 / 9 条</b><span>页面行为</span><i>置灰、越界标签、撤销</i></div>
+  </div>
+  <p class="muted">版本 v1.0，状态 confirmed，确认人 成员1（主持人），
+     摘要 <code>sha256:479b249e83d1ee0254a363ba5cf7fcf2</code>。草稿 v0.9 有 4 条待确认项，确认动作只改状态与决定，
+     规则正文与验收期望一个字未改，可用 <code>diff-spec.mjs</code> 逐字段复算。</p>
+
+  <h3>编号化验收（AC 不随排程变，TC 会变）</h3>
+  <table>
+    <tr><th style="width:60px">验收</th><th style="width:70px">需求</th><th style="width:110px">规则</th><th>预期结果</th><th style="width:170px">能否派工</th></tr>
+    <tr><td class="num">AC-1</td><td>R1</td><td>RULE-6</td><td class="muted">输入框下方出现「天数需为 1 至 14 的整数」，「生成行程」按钮为 disabled，页面停留在录入页。</td><td>可直接派工</td></tr>
+<tr><td class="num">AC-2</td><td>R2</td><td>RULE-4、RULE-5</td><td class="muted">第 1 天合计 8 小时且含两个景点，第 2 天合计 0 小时且为空，未排入列表为空。</td><td>草稿态被 OPEN-4 阻塞</td></tr>
+<tr><td class="num">AC-3</td><td>R2、R4</td><td>RULE-4、RULE-5</td><td class="muted">第 1 天合计 8 小时含 A、B，第 2 天合计 4 小时含 C，未排入列表为空；不出现任何越界标签。</td><td>草稿态被 OPEN-4 阻塞</td></tr>
+<tr><td class="num">AC-4</td><td>R3</td><td>RULE-1</td><td class="muted">第 1 天为「博物馆 2 小时 + 公园 6 小时」合计 8 小时，第 2 天为空，未排入列表为空，并出现「已合并同名景点 1 条，保留首次时长」。</td><td>草稿态被 OPEN-1 阻塞</td></tr>
+<tr><td class="num">AC-5</td><td>R4</td><td>RULE-5</td><td class="muted">第 1 天为空，未排入列表含 1 条「大峡谷 9 小时」，原因文本为「单日超过 8 小时上限」。</td><td>可直接派工</td></tr>
+<tr><td class="num">AC-6</td><td>R5、R6</td><td>RULE-2、RULE-3</td><td class="muted">第 1 天卡片显示「当天合计 10 小时」并出现「超出上限 2 小时」，第 2 天显示「当天合计 0 小时」，撤销按钮可见。</td><td>草稿态被 OPEN-2 阻塞</td></tr>
+<tr><td class="num">AC-7</td><td>R6</td><td>RULE-2</td><td class="muted">第 1 天恢复为 8 小时（A、B），第 2 天恢复为 2 小时（C），「超出上限」标签消失，撤销按钮消失。</td><td>草稿态被 OPEN-2 阻塞</td></tr>
+<tr><td class="num">AC-8</td><td>R4</td><td>—</td><td class="muted">未排入区域显示「全部景点已排入」，不含任何景点条目。</td><td>可直接派工</td></tr>
+  </table>
+
+  <h2>五　对照：同一份材料，两种生成方式</h2>
+  <p>同一段产品想法原话、同一个模型（deepseek-flash），唯一差别是提示词里有没有这份模板。
+      机械计数由 <code>spec/tools/score-experiment.mjs</code> 算出。</p>
+  <table>
+    <tr><th>指标</th><th style="width:130px">直接生成</th><th style="width:150px">模板约束生成</th></tr>
+    <tr><td>需求条数</td><td class="num">4</td><td class="num strong">6</td></tr>
+<tr><td>验收条件条数</td><td class="num">4</td><td class="num strong">8</td></tr>
+<tr><td>验收带编号（AC/TC）</td><td class="num">0</td><td class="num strong">8</td></tr>
+<tr><td>验收写明证据形式</td><td class="num">0</td><td class="num strong">8</td></tr>
+<tr><td>数据实体字段数</td><td class="num">0</td><td class="num strong">10</td></tr>
+<tr><td>规则条目数</td><td class="num">0</td><td class="num strong">6</td></tr>
+<tr><td>页面行为条目数</td><td class="num">0</td><td class="num strong">9</td></tr>
+<tr><td>异常/边界条目数</td><td class="num">0</td><td class="num strong">5</td></tr>
+<tr><td>模块契约三件套齐全</td><td class="num">0</td><td class="num strong">4</td></tr>
+<tr><td>待人工确认项（草稿态）</td><td class="num">0</td><td class="num strong">4</td></tr>
+<tr><td>旧版校验通过（经转换后）</td><td class="num">1</td><td class="num strong">1</td></tr>
+  </table>
+  <div class="quote">两组输出都能通过旧版校验（最后一行都是 1）。差别在：无依据业务规则 3 条 + 1 条轻度 → 0；
+    遗漏异常 6 条 → 1 条；验收条件不可执行 4/4 → 0/8。代价是多三条命令（确认、转换、校验），
+    以及正文要压到 4000 字以内（实测 3753 字）。</div>
+
+  <h2>六　怎么验证（在 repo 根目录跑）</h2>
+  <p><code>node spec/tools/validate-spec.mjs spec/cases/travel/spec.confirmed.json</code>　→ 判定：通过，276 项，摘要一致<br>
+     <code>node spec/tools/to-legacy.mjs spec/cases/travel/spec.confirmed.json spec/cases/travel</code>　→ 旧版校验通过，正文 3753/4000 字<br>
+     <code>node spec/tools/probe-legacy.mjs</code>　→ 重跑 9 条断点<br>
+     <code>node spec/tools/score-experiment.mjs</code>　→ 重跑对照计数</p>
+
+  <div class="foot">
+    产物位置：<code>repo/spec/</code>（报告 REPORT-一号任务.md、交接 HANDOFF-给2号.md、规格 cases/travel/、
+    模板 template/、实验 experiments/、脚本 tools/）。本页由 <code>spec/tools/build-demo-page.py</code> 从上述真实数据生成。
+  </div>
+</div>
+</body>
+</html>
